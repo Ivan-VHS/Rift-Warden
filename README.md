@@ -15,7 +15,7 @@ The current engineering slice contains:
 - Strike startup, combo, Perfect Parry, Perfect Shift and Counter timing;
 - three boss phases and multi-hit attack sequences;
 - a presentation-only visual cue bridge for phase materials, attack telegraphs and camera impulses;
-- an editable 18 × 18 metre low-poly arena OBJ/MTL blockout with 163 named modular pieces;
+- an editable 18 × 18 metre low-poly arena OBJ/MTL blockout with 162 named modular pieces;
 - versioned arena, boss attack, combat, input and visual profiles;
 - unit tests and an optional HopeYouRise input adapter;
 - Reaper policy and assertion fixtures.
