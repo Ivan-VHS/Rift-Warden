@@ -2,13 +2,16 @@ name: Rift Warden
 
 on:
   push:
-    branches: [main, "work/**"]
+    branches: [main, "work/**", "feat/**"]
     paths:
       - "CMakeLists.txt"
       - "include/rift_warden/**"
       - "src/**"
       - "tests/**"
       - "data/**"
+      - "assets/**"
+      - "tools/**"
+      - "docs/**"
       - ".github/workflows/ci.yml"
   pull_request:
     paths:
@@ -17,6 +20,9 @@ on:
       - "src/**"
       - "tests/**"
       - "data/**"
+      - "assets/**"
+      - "tools/**"
+      - "docs/**"
       - ".github/workflows/ci.yml"
   workflow_dispatch:
 
@@ -40,6 +46,10 @@ jobs:
           python3 -m json.tool data/boss-attacks.v1.json >/dev/null
           python3 -m json.tool data/arena.v1.json >/dev/null
           python3 -m json.tool data/input-profile.v1.json >/dev/null
+          python3 -m json.tool data/arena-visuals.v1.json >/dev/null
+          python3 -m json.tool data/boss-visuals.v1.json >/dev/null
+      - name: Validate low-poly OBJ and MTL assets
+        run: python3 tools/validate_assets.py
 
   hope-you-rise-integration:
     runs-on: ubuntu-latest
