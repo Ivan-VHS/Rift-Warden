@@ -11,10 +11,10 @@ This repository consolidates the current Rift Warden implementation from the DAK
 The initial committed slice contains:
 - a deterministic 120 Hz fixed-duel C17 combat core;
 - fixed player and boss root anchors, with body-only dodges;
-- a bounded three-frame action queue;
+- a bounded three-frame FIFO action queue (submission order is part of replay identity);
 - Strike startup, combo, Perfect Parry, Perfect Shift and Counter timing;
 - three boss phases and multi-hit attack sequences;
-- arena, boss attack, combat and input profiles;
+- arena, boss attack, combat, input and tactile dark-fantasy visual profiles;
 - unit tests and an optional HopeYouRise input adapter;
 - Reaper policy and assertion fixtures.
 
@@ -28,7 +28,7 @@ This is the first engineering slice, not a claim that the full 3D production gam
 - **DAK** is the intended native desktop host: application lifecycle, device input, render-surface presentation and packaging.
 - **VentuSample** is the audio-production and game-audio runtime owner. Audio remains a separately versioned integration; no Suno-generated assets are included.
 
-## Fixed-duel invariants
+## Visual direction\n\nThe game-owned art contract lives in `data/visual-profile.v1.json`; the primary cathedral arena follows it in `data/arena.v1.json`. The intended look is tactile medieval dark fantasy: weathered stone and wrought iron, warm visible braziers against cold moonlight, controlled Rift-violet emissives, readable silhouettes and restrained ornament. The live arena stays landscape for combat readability; portrait/triptych layouts are reserved for dossiers and presentation art.\n\n`docs/PORTFOLIO_INTEGRATION_MATRIX.md` records the contribution and ownership boundary for all 14 accessible portfolio repositories.\n\n## Fixed-duel invariants
 
 | Property | Canonical value |
 | --- | --- |
