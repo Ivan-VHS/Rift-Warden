@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(RiftWarden VERSION 0.1.0 LANGUAGES C)
+project(RiftWarden VERSION 0.2.0 LANGUAGES C)
 
 include(CTest)
 include(FetchContent)
@@ -28,7 +28,13 @@ endif()
 
 add_library(rift_warden_core STATIC
     src/fixed_duel.c
+    src/presentation.c
+    src/visual_mesh.c
+    src/arena_geometry.c
     include/rift_warden/fixed_duel.h
+    include/rift_warden/presentation.h
+    include/rift_warden/visual_mesh.h
+    include/rift_warden/arena_geometry.h
 )
 target_include_directories(rift_warden_core PUBLIC include)
 target_compile_features(rift_warden_core PUBLIC c_std_17)
@@ -38,8 +44,18 @@ set_target_properties(rift_warden_core PROPERTIES
     C_EXTENSIONS OFF
     POSITION_INDEPENDENT_CODE ON
 )
+
+if(NOT MSVC)
+    target_link_libraries(rift_warden_core PUBLIC m)
+endif()
+
 if(TARGET hyr)
-    target_sources(rift_warden_core PRIVATE src/hyr_input_adapter.c)
+    target_sources(rift_warden_core PRIVATE
+        src/hyr_input_adapter.c
+        src/hyr_visual_renderer.c
+        include/rift_warden/hyr_input_adapter.h
+        include/rift_warden/hyr_visual_renderer.h
+    )
     target_link_libraries(rift_warden_core PUBLIC hyr)
     target_compile_definitions(rift_warden_core PUBLIC RW_HAS_HYR=1)
 endif()
@@ -60,31 +76,44 @@ if(RW_ENABLE_SANITIZERS AND NOT MSVC)
 endif()
 
 if(BUILD_TESTING)
-    add_executable(rift_warden_tests tests/test_fixed_duel.c)
-    target_link_libraries(rift_warden_tests PRIVATE rift_warden_core)
-    if(MSVC)
-        target_compile_options(rift_warden_tests PRIVATE /W4 /UNDEBUG)
-    else()
-        target_compile_options(rift_warden_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
-        )
-    endif()
-    add_test(NAME rift-warden-fixed-duel COMMAND rift_warden_tests)
-
-    if(TARGET hyr)
-        add_executable(rift_warden_hyr_input_tests tests/test_hyr_input_adapter.c)
-        target_link_libraries(rift_warden_hyr_input_tests PRIVATE rift_warden_core)
+    function(rw_add_test target source test_name)
+        add_executable(${target} ${source})
+        target_link_libraries(${target} PRIVATE rift_warden_core)
         if(MSVC)
-            target_compile_options(rift_warden_hyr_input_tests PRIVATE /W4 /UNDEBUG)
+            target_compile_options(${target} PRIVATE /W4 /UNDEBUG)
         else()
-            target_compile_options(rift_warden_hyr_input_tests PRIVATE
+            target_compile_options(${target} PRIVATE
                 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
             )
         endif()
-        add_test(NAME rift-warden-hyr-input COMMAND rift_warden_hyr_input_tests)
+        add_test(NAME ${test_name} COMMAND ${target})
+    endfunction()
+
+    rw_add_test(rift_warden_tests tests/test_fixed_duel.c rift-warden-fixed-duel)
+    rw_add_test(rift_warden_presentation_tests tests/test_presentation.c rift-warden-presentation)
+    rw_add_test(rift_warden_visual_tests tests/test_visual_mesh.c rift-warden-visual-mesh)
+    rw_add_test(rift_warden_geometry_tests tests/test_arena_geometry.c rift-warden-arena-geometry)
+
+    set_tests_properties(rift-warden-visual-mesh PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    )
+
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME rift-warden-content
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_content.py)
+        add_test(NAME rift-warden-assets
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_assets.py)
+    endif()
+
+    if(TARGET hyr)
+        rw_add_test(rift_warden_hyr_input_tests tests/test_hyr_input_adapter.c rift-warden-hyr-input)
+        rw_add_test(rift_warden_hyr_visual_tests tests/test_hyr_visual_renderer.c rift-warden-hyr-visual-renderer)
     endif()
 endif()
 
 install(TARGETS rift_warden_core ARCHIVE DESTINATION lib)
 install(DIRECTORY include/rift_warden DESTINATION include)
 install(DIRECTORY data/ DESTINATION share/rift-warden)
+install(DIRECTORY assets/ DESTINATION share/rift-warden/assets)
+install(FILES audio/cues.v1.json DESTINATION share/rift-warden/audio)

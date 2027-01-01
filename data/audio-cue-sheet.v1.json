@@ -1,0 +1,136 @@
+{
+  "schema": "rift-warden.audio-cue-sheet.v1",
+  "production_owner": "VentuSample",
+  "production_method": "No Suno generation or assets. Original sound design and synthesis through VentuSample internal/repository tools only.",
+  "mix_identity": "original medieval dark-fantasy score: low strings, solemn brass, frame drums, distant iron bells, restrained choral texture and icy transient detail",
+  "music_states": [
+    {
+      "id": "frost_court",
+      "phase": "examination",
+      "tempo_bpm": 92,
+      "feel": "half-time ceremonial pulse",
+      "layers": [
+        "low string drone",
+        "distant frozen choir",
+        "muted metal bell",
+        "sub-bass heartbeat"
+      ],
+      "transition": "A single cold bell opens the encounter; leave room for attack tells."
+    },
+    {
+      "id": "fractured_abyss",
+      "phase": "fracture",
+      "tempo_bpm": 140,
+      "feel": "double-time pressure with syncopated impacts",
+      "layers": [
+        "granular choir",
+        "bowed metal",
+        "tight kick pulse",
+        "short distorted bass",
+        "reverse frost sweep"
+      ],
+      "transition": "Introduce the rift layer only after the phase-change event."
+    },
+    {
+      "id": "last_eclipse",
+      "phase": "last_warden",
+      "tempo_bpm": 160,
+      "feel": "relentless pulse with deliberate half-time drops",
+      "layers": [
+        "low brass mass",
+        "industrial toms",
+        "sub drop",
+        "coal crackle",
+        "dissonant choir"
+      ],
+      "transition": "Mute the groove for the Final Silence tell; let the impact own the downbeat."
+    }
+  ],
+  "cues": [
+    {
+      "id": "echo_trail",
+      "trigger": "RW_EVENT_ECHO_TELL",
+      "sound": "delayed spectral duplicate with filtered high end",
+      "mix_rule": "never mask the true attack"
+    },
+    {
+      "id": "false_verdict",
+      "trigger": "RW_EVENT_GUARD_BAIT",
+      "sound": "short descending court chime with a dry latch snap",
+      "mix_rule": "keep the bait warning distinct from the player's damage feedback"
+    },
+    {
+      "id": "impact",
+      "trigger": "RW_EVENT_ATTACK_ACTIVE",
+      "sound": "heavyweight low impact plus sharp upper-metal transient",
+      "mix_rule": "short tail; preserve attack direction"
+    },
+    {
+      "id": "judgment_release",
+      "trigger": "RW_EVENT_BOSS_DEFEATED",
+      "sound": "seal release, descending choir and open-air tail",
+      "mix_rule": "let the tail breathe"
+    },
+    {
+      "id": "phase_reveal",
+      "trigger": "RW_EVENT_PHASE_CHANGED",
+      "sound": "large-format low brass swell and falling ice",
+      "mix_rule": "wide stereo transition, mono-safe center"
+    },
+    {
+      "id": "rage_surge",
+      "trigger": "RW_EVENT_RAGE_STARTED",
+      "sound": "sub-bass pressure pulse and choir lift",
+      "mix_rule": "one-shot; do not loop as constant noise"
+    },
+    {
+      "id": "rift_slip",
+      "trigger": "RW_EVENT_PERFECT_SHIFT",
+      "sound": "fast air cut, granular reverse and glassy tail",
+      "mix_rule": "fast attack, short decay"
+    },
+    {
+      "id": "sentence_closed",
+      "trigger": "RW_EVENT_PLAYER_DEFEATED",
+      "sound": "cut to near-silence, then one distant bell",
+      "mix_rule": "no repeated failure sting"
+    },
+    {
+      "id": "verdict_shatter",
+      "trigger": "RW_EVENT_PERFECT_PARRY",
+      "sound": "bell split into reversed metallic shards",
+      "mix_rule": "briefly clear the music bed"
+    },
+    {
+      "id": "verdict_telegraph",
+      "trigger": "RW_EVENT_ATTACK_TELEGRAPH",
+      "sound": "pitched iron draw-in with a short icy air release",
+      "mix_rule": "clear transient; duck music by 2 dB"
+    },
+    {
+      "id": "wax_brand",
+      "trigger": "RW_EVENT_PLAYER_HIT",
+      "sound": "dry wax stamp and low chest impact",
+      "mix_rule": "avoid prolonged ringing"
+    },
+    {
+      "id": "wax_seal_break",
+      "trigger": "RW_EVENT_BOSS_HIT",
+      "sound": "cracking seal, brittle stone and descending low tone",
+      "mix_rule": "confirm the hit with a short bright transient"
+    }
+  ],
+  "stems": [
+    "music_low",
+    "music_rhythm",
+    "music_harmony",
+    "foley_ice",
+    "foley_wax",
+    "foley_metal",
+    "rift_texture",
+    "combat_impacts",
+    "choir"
+  ],
+  "loudness_policy": "Set final integrated loudness and true-peak targets during platform mix validation; do not hard-code a streaming-service master target into the game design brief.",
+  "runtime_policy": "All cues are semantic event consumers. Audio cannot change combat state, input windows, health or damage."
+}
