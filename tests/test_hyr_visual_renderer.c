@@ -66,7 +66,7 @@ static void test_camera_and_triangle_render(void)
         assert(stats.triangles_drawn == 0u);
         for(index=0u;index<64u*64u;++index) assert(color[index] == 0u);
 
-        hidden_groups[0] = 1u;
+        hidden_groups[mesh.triangles[0].group_index] = 1u;
         assert(rw_hyr_render_mesh(&mesh,world,view_projection,target,&style,
             &stats) == RW_VISUAL_OK);
         assert(stats.triangles_hidden == 0u);
