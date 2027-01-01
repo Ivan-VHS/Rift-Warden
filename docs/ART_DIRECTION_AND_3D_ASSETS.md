@@ -1,6 +1,6 @@
 # RIFT WARDEN — Visual Direction and Low-Poly Asset Slice
 
-Status: first production-oriented visual asset slice with a bounded in-memory OBJ/MTL loader. The DAK host does not yet display these assets in a running scene.
+Status: the first production-oriented visual asset slice includes source geometry, a bounded in-memory OBJ/MTL loader and a HopeYouRise raster presentation adapter. The DAK host does not yet display the assets in a running game.
 
 ## Identity
 
@@ -68,8 +68,14 @@ Keep the three existing combat phases and all existing attack timings authoritat
 - Keep decorative effects bounded. The current visual profile caps the conceptual budget at 24 decorative particles; the combat simulation does not depend on them.
 - Preserve the 120 Hz fixed combat tick. Rendering may run at a different frame rate.
 
-## Loader and integration boundary
+## Loader and raster integration
 
-The repository now has a bounded C17 OBJ/MTL parser. It accepts the small geometry subset used by the source meshes, fan-triangulates faces, resolves positive and negative vertex indices, limits total vertices/triangles/materials/groups, and loads diffuse material colors. Tests parse the actual boss, champion and arena files.
+The bounded C17 OBJ/MTL parser accepts the project’s small geometry subset, fan-triangulates faces, resolves positive and negative vertex indices, and limits total vertices, triangles, materials, groups, line lengths and face sizes.
 
-HopeYouRise exposes 3D clipping, rasterization, depth testing and matrix helpers. The next gate is a presentation adapter that transforms the loaded mesh triangles into the HopeYouRise raster path, followed by DAK scene-host integration. Rendering remains presentation-only and cannot affect combat state.
+The HopeYouRise adapter:
+- builds a right-handed look-at camera with Vulkan-style clip depth;
+- uses reversed-Z (near plane -> 1, far plane -> 0), matching HopeYouRise depth writes;
+- clips triangles before perspective division;
+- applies simple flat material lighting and draws into HopeYouRise color/depth buffers.
+
+It deliberately does not introduce textures, GPU shaders, skeletal skinning, physics or a complex material graph. The remaining integration gate is the DAK host: create the target surface, load the arena and character assets, select the frost/ember material palette, and update the presentation camera from the game's fixed combat events. Rendering must remain presentation-only.
