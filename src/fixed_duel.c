@@ -124,21 +124,6 @@ static uint8_t attack_for_phase(RwPhase phase, uint32_t cursor)
     return phase_three[cursor % (uint32_t)(sizeof(phase_three) / sizeof(phase_three[0]))];
 }
 
-static uint8_t action_priority(uint8_t action)
-{
-    switch ((RwAction)action) {
-    case RW_ACTION_COUNTER: return 5u;
-    case RW_ACTION_PARRY: return 4u;
-    case RW_ACTION_SHIFT: return 3u;
-    case RW_ACTION_STRIKE: return 2u;
-    case RW_ACTION_SPACING_LEFT:
-    case RW_ACTION_SPACING_RIGHT:
-    case RW_ACTION_SPACING_FORWARD:
-    case RW_ACTION_SPACING_BACK: return 1u;
-    default: return 0u;
-    }
-}
-
 static int32_t clamp_q15(int32_t value)
 {
     if (value < -32767) return -32767;
@@ -473,28 +458,24 @@ static void process_action(RwState *state, const RwConfig *config, RwInput input
 
 static void consume_input(RwState *state, const RwConfig *config)
 {
-    uint8_t index;
-    int selected = -1;
-    uint8_t best_priority = 0u;
-    for (index = 0u; index < state->input_count; ++index) {
-        const uint8_t priority = action_priority(state->input_queue[index].action);
-        if (priority > best_priority) {
-            best_priority = priority;
-            selected = (int)index;
-        }
+    RwInput input;
+
+    if (state->input_count == 0u) return;
+
+    /* Consume exactly the oldest submitted command. Do not reorder a player's
+     * short command buffer by action class: command order is part of replay. */
+    input = state->input_queue[0];
+    if (state->input_count > 1u) {
+        memmove(&state->input_queue[0], &state->input_queue[1],
+                (size_t)(state->input_count - 1u) * sizeof(state->input_queue[0]));
     }
-    if (selected >= 0) {
-        RwInput input = state->input_queue[(uint8_t)selected];
-        uint8_t write = 0u;
-        for (index = 0u; index < state->input_count; ++index) {
-            if ((int)index == selected) continue;
-            state->input_queue[write++] = state->input_queue[index];
-        }
-        state->input_count = write;
-        if (input.submitted_tick + config->input_buffer_ticks >= state->tick)
-            process_action(state, config, input);
-    } else if (state->input_count != 0u) {
-        state->input_count = 0u;
+    --state->input_count;
+    memset(&state->input_queue[state->input_count], 0,
+           sizeof(state->input_queue[state->input_count]));
+
+    if (input.submitted_tick <= state->tick &&
+        state->tick - input.submitted_tick <= config->input_buffer_ticks) {
+        process_action(state, config, input);
     }
 }
 
@@ -691,17 +672,41 @@ RwStatus rw_step(RwState *state, const RwConfig *config_in)
 
 RwStatus rw_validate_state(const RwState *state)
 {
+    const uint32_t known_events =
+        RW_EVENT_ATTACK_TELEGRAPH | RW_EVENT_ATTACK_ACTIVE |
+        RW_EVENT_ATTACK_RECOVERED | RW_EVENT_PLAYER_HIT | RW_EVENT_BOSS_HIT |
+        RW_EVENT_PERFECT_PARRY | RW_EVENT_PERFECT_SHIFT | RW_EVENT_COUNTER |
+        RW_EVENT_PHASE_CHANGED | RW_EVENT_RAGE_STARTED | RW_EVENT_BOSS_DEFEATED |
+        RW_EVENT_PLAYER_DEFEATED | RW_EVENT_COMBO | RW_EVENT_ECHO_TELL |
+        RW_EVENT_GUARD_BAIT;
+    uint64_t previous_sequence = 0u;
+    uint64_t previous_tick = 0u;
+    size_t index;
+
     if (state == NULL || state->phase < RW_PHASE_EXAMINATION ||
         state->phase > RW_PHASE_LAST_WARDEN ||
         state->boss_mode > RW_BOSS_DEFEATED ||
+        state->boss_attack > RW_ATTACK_FINAL_SILENCE ||
+        state->boss_attack_shape > RW_ATTACK_SHAPE_BAIT ||
+        state->armed_shift_kind > RW_SHIFT_RIFT ||
         state->input_count > RW_INPUT_BUFFER_CAPACITY ||
         state->player_health > state->player_max_health ||
         state->boss_health > state->boss_max_health ||
         state->player_max_health == 0u || state->boss_max_health == 0u ||
+        state->player_max_health > RW_MAX_HEALTH ||
+        state->boss_max_health > RW_MAX_HEALTH ||
         state->adaptive_scale_permille < 850 ||
         state->adaptive_scale_permille > 1150 ||
         state->player_combo_count > 3u ||
         state->strike_pending > 1u ||
+        state->parry_armed > 1u || state->shift_armed > 1u ||
+        state->counter_available > 1u || state->rage_active > 1u ||
+        state->echo_afterimage > 1u || state->empty_guard_active > 1u ||
+        state->defeated > 1u || state->parry_quality > 2u ||
+        state->sequence_length > 3u ||
+        (state->sequence_length != 0u && state->sequence_step >= state->sequence_length) ||
+        (state->event_mask & ~known_events) != 0u ||
+        state->next_input_sequence == 0u ||
         state->player_combo_multiplier_permille < 1000u ||
         state->player_combo_multiplier_permille > 1500u ||
         state->player_root_q16[0] != 0 || state->player_root_q16[1] != 0 ||
@@ -711,6 +716,24 @@ RwStatus rw_validate_state(const RwState *state)
         state->stance_bias_x_q15 < -32767 || state->stance_bias_x_q15 > 32767 ||
         state->stance_bias_z_q15 < -32767 || state->stance_bias_z_q15 > 32767)
         return RW_ILLEGAL_STATE;
+
+    for (index = 0u; index < state->input_count; ++index) {
+        const RwInput *input = &state->input_queue[index];
+        if (input->sequence == 0u ||
+            input->sequence <= previous_sequence ||
+            input->sequence >= state->next_input_sequence ||
+            input->submitted_tick > state->tick ||
+            (index != 0u && input->submitted_tick < previous_tick) ||
+            input->action < RW_ACTION_STRIKE ||
+            input->action > RW_ACTION_SPACING_BACK ||
+            input->pressed != 1u || input->reserved != 0u ||
+            (input->action == RW_ACTION_SHIFT &&
+                (input->shift_kind < RW_SHIFT_SLIP || input->shift_kind > RW_SHIFT_RIFT)) ||
+            (input->action != RW_ACTION_SHIFT && input->shift_kind != RW_SHIFT_NONE))
+            return RW_ILLEGAL_STATE;
+        previous_sequence = input->sequence;
+        previous_tick = input->submitted_tick;
+    }
     return RW_OK;
 }
 

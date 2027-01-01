@@ -1,0 +1,55 @@
+newmtl stone
+Ka 0.05 0.05 0.05
+Kd 0.365 0.251 0.216
+Ks 0.16 0.13 0.11
+Ns 20
+illum 2
+
+newmtl stone_dark
+Ka 0.05 0.05 0.05
+Kd 0.129 0.129 0.129
+Ks 0.18 0.18 0.18
+Ns 24
+illum 2
+
+newmtl iron
+Ka 0.05 0.05 0.05
+Kd 0.149 0.196 0.220
+Ks 0.42 0.40 0.36
+Ns 58
+illum 2
+
+newmtl gold
+Ka 0.05 0.05 0.05
+Kd 1.000 0.702 0.000
+Ks 0.76 0.60 0.32
+Ns 82
+illum 2
+
+newmtl crimson
+Ka 0.05 0.05 0.05
+Kd 0.718 0.110 0.110
+Ks 0.18 0.08 0.07
+Ns 12
+illum 2
+
+newmtl ember
+Ka 0.05 0.05 0.05
+Kd 1.000 0.561 0.000
+Ks 0.34 0.20 0.08
+Ns 18
+illum 2
+
+newmtl ice
+Ka 0.05 0.05 0.05
+Kd 0.843 0.800 0.784
+Ks 0.42 0.44 0.48
+Ns 42
+illum 2
+
+newmtl rift_violet
+Ka 0.05 0.05 0.05
+Kd 0.290 0.078 0.549
+Ks 0.55 0.42 0.72
+Ns 48
+illum 2

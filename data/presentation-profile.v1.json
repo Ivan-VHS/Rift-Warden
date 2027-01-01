@@ -1,0 +1,166 @@
+{
+  "schema": "rift-warden.presentation-profile.v1",
+  "visual_identity": {
+    "name": "EARTH / FORGE / RIFT",
+    "contrast": "high but not crushed",
+    "silhouette_priority": "boss and player must remain readable in every phase",
+    "brand_marks": "Use original Rift Warden insignia only; no third-party studio logos or marks."
+  },
+  "palettes": {
+    "frost_court": {
+      "primary": "#212121",
+      "secondary": "#263238",
+      "stone": "#5D4037",
+      "bone": "#D7CCC8",
+      "accent": "#FFB300",
+      "warmth": "#FF8F00"
+    },
+    "fractured_abyss": {
+      "primary": "#212121",
+      "secondary": "#3E2723",
+      "rift": "#4A148C",
+      "spectral": "#006064",
+      "ash": "#8D6E63",
+      "wax": "#BCAAA4"
+    },
+    "last_eclipse": {
+      "primary": "#212121",
+      "secondary": "#263238",
+      "ember": "#FF8F00",
+      "coal": "#3E2723",
+      "bone": "#EFEBE9",
+      "rift": "#7B1FA2"
+    }
+  },
+  "phase_moods": [
+    {
+      "phase": "examination",
+      "mood": "frost_court",
+      "fog_density_permille": 220,
+      "frost_density_permille": 760,
+      "ash_density_permille": 20,
+      "rift_emission_permille": 260,
+      "eclipse": false
+    },
+    {
+      "phase": "fracture",
+      "mood": "fractured_abyss",
+      "fog_density_permille": 420,
+      "frost_density_permille": 420,
+      "ash_density_permille": 210,
+      "rift_emission_permille": 700,
+      "eclipse": false
+    },
+    {
+      "phase": "last_warden",
+      "mood": "last_eclipse",
+      "fog_density_permille": 520,
+      "frost_density_permille": 120,
+      "ash_density_permille": 680,
+      "rift_emission_permille": 1000,
+      "eclipse": true
+    }
+  ],
+  "materials": [
+    {
+      "id": "weathered_stone",
+      "roughness": 0.82,
+      "metallic": 0.02,
+      "notes": "Chipped edges, moss in recesses and water streaks; wetness darkens albedo and adds localized reflections."
+    },
+    {
+      "id": "wrought_iron",
+      "roughness": 0.62,
+      "metallic": 0.74,
+      "notes": "Oxidized edges, rivets and polished contact scars; warm reflections come from visible fire."
+    },
+    {
+      "id": "aged_leather",
+      "roughness": 0.78,
+      "metallic": 0,
+      "notes": "Creases, worn folds, patch seams and darkened wet areas."
+    },
+    {
+      "id": "aged_wood",
+      "roughness": 0.76,
+      "metallic": 0,
+      "notes": "Raised grain, splits, repair marks and dark rain streaks."
+    },
+    {
+      "id": "sealing_wax",
+      "roughness": 0.3,
+      "metallic": 0,
+      "subsurface": "warm translucent",
+      "notes": "Thick pooled rims and stamped faces."
+    },
+    {
+      "id": "rift_resin",
+      "roughness": 0.22,
+      "metallic": 0.08,
+      "subsurface": "violet",
+      "notes": "Local, restrained violet internal scattering; never obscures telegraphs."
+    }
+  ],
+  "camera": {
+    "presentation": "large-format theatrical framing",
+    "aspect_targets": [
+      "16:9",
+      "21:9"
+    ],
+    "establishing_focal_length_mm": 28,
+    "duel_focal_length_mm": 50,
+    "closeup_focal_length_mm": 85,
+    "rules": [
+      "Never crop the active tell or the player's answer.",
+      "Motion blur follows confirmed action only; keep attack silhouettes crisp.",
+      "Use scale through architecture, depth and sound perspective, not oversized HUD.",
+      "Do not shake the camera during precision defense windows."
+    ]
+  },
+  "post_process": {
+    "vignette_max_permille": 340,
+    "chromatic_aberration_max_permille": 80,
+    "motion_streak_max_permille": 900,
+    "depth_of_field": "cinematic inserts only",
+    "grain": "subtle",
+    "exposure": "preserve black detail and emissive sign readability"
+  },
+  "vfx": {
+    "semantic_cues": [
+      "verdict_telegraph",
+      "impact",
+      "wax_brand",
+      "wax_seal_break",
+      "verdict_shatter",
+      "rift_slip",
+      "echo_trail",
+      "false_verdict",
+      "phase_reveal",
+      "rage_surge",
+      "judgment_release",
+      "sentence_closed"
+    ],
+    "echo_rule": "Afterimages are presentation-only and never create hidden combat hitboxes.",
+    "impact_rule": "Damage flashes and hit-stop may begin only after the fixed-duel core confirms an event.",
+    "budgets": {
+      "maximum_particles": 500,
+      "maximum_bloom_layers": 2,
+      "maximum_fullscreen_passes": 3
+    }
+  },
+  "ui": {
+    "voice": "court registry / archival evidence",
+    "type": "engraved display serif plus readable humanist body and technical monospace",
+    "health": "clear segmented bars",
+    "telegraph": "shape, weapon direction and motion cue plus optional icon; never color alone",
+    "subtitles": "bottom safe area with speaker label and high contrast"
+  },
+  "accessibility": {
+    "reduce_camera_shake": true,
+    "reduce_flashes": true,
+    "high_contrast_telegraphs": true,
+    "subtitles": true,
+    "remappable_input": true,
+    "hold_or_toggle_options": true
+  }
+}

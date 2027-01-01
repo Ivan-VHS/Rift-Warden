@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Rift-Warden/blob/main/data/visual-profile.v1.schema.json",
+  "title": "RIFT WARDEN Visual Profile v1",
+  "type": "object",
+  "required": [
+    "schema", "revision", "art_direction", "color", "lighting", "materials",
+    "environment", "character_direction", "composition", "diegetic_interface", "performance"
+  ],
+  "properties": {
+    "schema": {"const": "rift-warden.visual-profile.v1"},
+    "revision": {"const": 1},
+    "art_direction": {"type": "object", "required": ["name", "world_tone", "core_rule", "avoid"]},
+    "color": {
+      "type": "object",
+      "required": ["distribution_percent", "base", "accents", "rules"],
+      "properties": {
+        "distribution_percent": {
+          "type": "object",
+          "required": ["earth_and_shadow", "material_midtones", "sacred_accents"],
+          "properties": {
+            "earth_and_shadow": {"const": 60},
+            "material_midtones": {"const": 30},
+            "sacred_accents": {"const": 10}
+          },
+          "additionalProperties": false
+        },
+        "base": {"type": "object"},
+        "accents": {"type": "object"}
+      },
+      "additionalProperties": true
+    },
+    "lighting": {"type": "object", "required": ["warm_practical_kelvin", "cool_fill_kelvin", "techniques"]},
+    "materials": {"type": "object"},
+    "environment": {"type": "object"},
+    "character_direction": {"type": "object"},
+    "composition": {"type": "object"},
+    "diegetic_interface": {"type": "object"},
+    "performance": {"type": "object"}
+  },
+  "additionalProperties": false
+}

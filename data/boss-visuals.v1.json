@@ -1,0 +1,118 @@
+{
+  "schema": "rift-warden.boss-visuals.v1",
+  "id": "rift_warden_judge",
+  "title_en": "Keeper of the Unfinished Gate",
+  "title_ru": "Хранитель Незавершённых Врат",
+  "model": "assets/models/warden_lowpoly.obj",
+  "material_library": "assets/models/warden_lowpoly.mtl",
+  "scale_m": [
+    1,
+    1,
+    1
+  ],
+  "approximate_height_m": 3.8,
+  "style": "broad medieval judge silhouette; hood, blindfold, blunt crown, layered iron and a heavy execution maul",
+  "construction": {
+    "technique": "rigid_part_lowpoly",
+    "materials_only": true,
+    "texture_maps_required": false,
+    "normal_maps_required": false,
+    "cloth_simulation": false,
+    "skeletal_skinning_required": false,
+    "primitives": [
+      "boxes",
+      "six_sided_cylinders",
+      "four_sided_pyramids"
+    ],
+    "target_triangles": 500
+  },
+  "animation": {
+    "authority": "fixed_duel_state",
+    "root_translation": false,
+    "channels": [
+      "torso_twist",
+      "shoulder_dip",
+      "head_lean",
+      "weight_shift"
+    ],
+    "method": "rigid_part_transforms_and_short_keyframed_weapon_arcs"
+  },
+  "phases": [
+    {
+      "id": "examination",
+      "health_range_percent": [
+        100,
+        67
+      ],
+      "material_mood": "worn_iron_crimson_gold",
+      "visual_state": "upright judge; hood and crown intact; warm torch rim",
+      "telegraph_readability": "raise maul above shoulder for high strike; point maul forward for thrust; rotate shoulders for sweep"
+    },
+    {
+      "id": "fracture",
+      "health_range_percent": [
+        66,
+        34
+      ],
+      "material_mood": "cold_iron_cracked_stone",
+      "visual_state": "dim the gold, brighten icy cracks with a single cyan material, add one short afterimage copy only on Rift Echo",
+      "telegraph_readability": "show the first thrust clearly; use one delayed duplicate silhouette for the echo hit"
+    },
+    {
+      "id": "last_warden",
+      "health_range_percent": [
+        33,
+        0
+      ],
+      "material_mood": "blackened_iron_deep_crimson_ember",
+      "visual_state": "shattered-crown look through material swap; ember edge on maul; reduce ambient fill",
+      "telegraph_readability": "hold a clear weapon pose before the unblockable strike; a flat warning ring is enough"
+    }
+  ],
+  "attack_visuals": [
+    {
+      "attack": "bell_strike",
+      "cue": "maul rises vertically; one broad shadow on the floor"
+    },
+    {
+      "attack": "iron_verdict",
+      "cue": "maul points directly at the player; narrow line highlight"
+    },
+    {
+      "attack": "broken_crown",
+      "cue": "shoulders turn; maul travels in one horizontal arc"
+    },
+    {
+      "attack": "double_ruin",
+      "cue": "two short forward thrust poses with a visible pause"
+    },
+    {
+      "attack": "rift_echo",
+      "cue": "one translucent afterimage; no simulated time distortion"
+    },
+    {
+      "attack": "hollow_bell",
+      "cue": "simple glowing bell-shaped mesh travels on a fixed path"
+    },
+    {
+      "attack": "kings_measure",
+      "cue": "three distinct weapon beats with readable pauses"
+    },
+    {
+      "attack": "empty_guard",
+      "cue": "boss deliberately opens the guard and waits"
+    },
+    {
+      "attack": "final_silence",
+      "cue": "maul held high; dark floor ring warns the player to use Rift Shift"
+    }
+  ],
+  "prohibited_visual_drift": [
+    "science-fiction armor",
+    "orbital or tether equipment",
+    "firearms",
+    "ranged weapon identity",
+    "complex cloth simulation",
+    "procedural volumetric destruction"
+  ]
+}

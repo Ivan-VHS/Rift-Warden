@@ -1,0 +1,133 @@
+{
+  "schema": "rift-warden.visual-profile.v1",
+  "revision": 1,
+  "art_direction": {
+    "name": "Post-Digital Romanticism / Maximalist Engineering Fairytale",
+    "world_tone": ["medieval dark fantasy", "industrial gothic", "folklore grotesque", "cinematic tragic grandeur"],
+    "core_rule": "Every material, light source and ornamental interface element must belong to the physical world of the duel.",
+    "avoid": ["neon gradients", "acid colors", "sterile flat minimalism", "unmotivated ambient glow", "science-fiction or orbital visual language"]
+  },
+  "color": {
+    "distribution_percent": {"earth_and_shadow": 60, "material_midtones": 30, "sacred_accents": 10},
+    "base": {
+      "umber": "#3E2723",
+      "raw_sienna": "#5D4037",
+      "weathered_leather": "#8D6E63",
+      "iron_charcoal": "#212121",
+      "blue_iron": "#263238",
+      "stone": "#37474F",
+      "parchment": "#EFEBE9",
+      "bone": "#D7CCC8"
+    },
+    "accents": {
+      "forge_gold": "#FFB300",
+      "forge_amber": "#FF8F00",
+      "rift_violet": "#4A148C",
+      "arcane_purple": "#7B1FA2",
+      "blood_crimson": "#B71C1C",
+      "spectral_cyan": "#006064"
+    },
+    "rules": [
+      "Keep the world desaturated; reserve high saturation for readable combat signals and motivated emissive sources.",
+      "Gold communicates heat, earned mastery and the Warden's exposed forge-metal.",
+      "Violet marks the Rift and its supernatural damage; it must not become a full-screen wash.",
+      "Crimson marks danger and confirmed wounds, not generic decoration.",
+      "Cyan is a rare cold reflection or spectral counterpoint, never a neon primary."
+    ]
+  },
+  "lighting": {
+    "key_sources": "Visible practical sources: candles, braziers, lanterns, forge vents and lightning through the broken oculus.",
+    "warm_practical_kelvin": [2700, 3500],
+    "cool_fill_kelvin": [6500, 9000],
+    "techniques": [
+      "high-contrast chiaroscuro with colored, readable shadow detail",
+      "golden or bone-white rim light for the fighter and boss silhouettes",
+      "short-lived impact flashes that illuminate nearby stone, steel and cloth",
+      "local emissive spill from Rift cracks and heated metal",
+      "volumetric shafts only where a visible opening or practical source explains them",
+      "fog and particles visible in light cones, with restrained bloom"
+    ],
+    "post_process": {
+      "tone_mapping": "filmic_aces_or_agx_when_supported",
+      "bloom": "subtle_emissive_only",
+      "chromatic_aberration": "off_by_default",
+      "motion_blur": "minimal_and_accessible",
+      "grain": "subtle_optional",
+      "exposure": "stable_combat_readability"
+    }
+  },
+  "materials": {
+    "weathered_stone": {
+      "surface_story": ["chisel marks", "chips", "water streaks", "moss in recesses", "old impact scars"],
+      "roughness_range": [0.68, 0.96],
+      "wet_state": "darkened albedo and stronger, localized specular reflections"
+    },
+    "wrought_iron": {
+      "surface_story": ["oxidized edges", "bright steel at contact points", "dents", "rivets", "uneven repair seams"],
+      "roughness_range": [0.24, 0.88],
+      "metalness": 1.0
+    },
+    "aged_leather_and_cloth": {
+      "surface_story": ["creased folds", "frayed seams", "patches", "mud and rain wear"],
+      "roughness_range": [0.58, 0.94]
+    },
+    "old_wood": {
+      "surface_story": ["raised grain", "splits", "dark water marks", "worn corners"],
+      "roughness_range": [0.55, 0.92]
+    },
+    "rift_substance": {
+      "appearance": "deep violet translucent fracture with soft internal scattering",
+      "emissive": true,
+      "spill_radius": "local",
+      "pulse": "slow and readable; never competes with attack telegraphs"
+    }
+  },
+  "environment": {
+    "primary_arena": "Court of Unfinished Stories",
+    "mood": "A rain-dark cathedral courtyard, abandoned after a failed coronation.",
+    "weather": ["cold rain", "low ground mist", "occasional distant lightning"],
+    "story_details": ["fallen statuary", "embedded swords", "torn pages", "broken benches", "weathered stained glass"],
+    "lighting_logic": "Warm candles and braziers illuminate nearby wet stone; cold moonlight and lightning define the distant silhouette.",
+    "depth_layers": ["foreground debris and rain", "duel platform and combatants", "cathedral facade and broken oculus", "storm sky and low-contrast distant ruins"]
+  },
+  "character_direction": {
+    "warden": {
+      "identity": "Keeper of the Unfinished Gate",
+      "silhouette": "Monumental medieval armored executioner; heavy shoulders, a readable head silhouette and a weapon whose shape is legible before detail.",
+      "material_story": "Aged wrought iron, worn leather, cracked stone-like plates and small, controlled Rift emissives.",
+      "emotion": "Implacable judgment, not a technological or orbital machine."
+    },
+    "combat_readability": [
+      "Each boss attack has a distinct anticipation pose and silhouette.",
+      "Weapon direction and shoulder line communicate the attack family.",
+      "VFX must never obscure hit windows, weapon contact or the player's body pose.",
+      "The player remains visually small enough to communicate the Warden's scale, but never lost in the frame."
+    ]
+  },
+  "composition": {
+    "gameplay": "Landscape arena framing with both fighters, weapon arcs and arena boundary readable at once.",
+    "character_cards": "Portrait 3:4 or 9:16 compositions for boss dossiers and collection art.",
+    "presentation_panels": "Optional ornate triptych for boss selection and lore; not a constraint on the live combat camera.",
+    "camera": "Cinematic and weighty, but combat framing must preserve attack telegraphs and player orientation."
+  },
+  "diegetic_interface": {
+    "frame_material": "dark bronze, worn iron and engraved stone",
+    "health": "etched metal or a restrained gold-filled vessel",
+    "phase": "rune or stained-glass state marker",
+    "combat_prompts": "short glyph-backed labels with plain-language accessibility equivalents",
+    "typography": {
+      "display": ["Cinzel", "Playfair Display", "custom engraved serif"],
+      "body": ["Lora", "Source Serif", "humanist sans-serif"],
+      "technical": ["JetBrains Mono", "IBM Plex Mono"],
+      "text_colors": ["#EFEBE9", "#D7CCC8", "#FFB300"],
+      "minimum_mobile_body_px": 16
+    },
+    "rules": ["Ornament is secondary to contrast and legibility.", "Never encode critical combat information by color alone.", "Offer reduced-motion, reduced-flash and high-contrast presentation settings."]
+  },
+  "performance": {
+    "particles_default_max": 500,
+    "effect_texture_max_dimension": 1024,
+    "quality_levels": ["low", "medium", "high", "ultra"],
+    "fallback_policy": "Reduce particles, volumetrics, reflections and texture resolution before reducing combat clarity or telegraph contrast."
+  }
+}

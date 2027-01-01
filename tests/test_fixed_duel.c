@@ -73,6 +73,39 @@ static void test_input_capacity(void)
     assert(s.player_root_q16[0] == 0 && s.player_root_q16[2] == 0);
 }
 
+static void test_input_fifo_preserves_submission_order(void)
+{
+    RwState s;
+    RwConfig c = rw_default_config();
+    init(&s, &c);
+    s.boss_mode = RW_BOSS_RECOVERY;
+    s.boss_attack = RW_ATTACK_BELL_STRIKE;
+    s.recovery_remaining = 1000u;
+
+    assert(rw_submit_action(&s, RW_ACTION_SPACING_LEFT, RW_SHIFT_NONE) == RW_OK);
+    assert(rw_submit_action(&s, RW_ACTION_STRIKE, RW_SHIFT_NONE) == RW_OK);
+    tick(&s, &c);
+
+    assert(s.stance_bias_x_q15 == -8192);
+    assert(s.strike_pending == 0u);
+    assert(s.input_count == 1u);
+    assert(s.input_queue[0].action == RW_ACTION_STRIKE);
+
+    tick(&s, &c);
+    assert(s.strike_pending == 1u);
+    assert(s.input_count == 0u);
+}
+
+static void test_state_rejects_corrupt_queued_input(void)
+{
+    RwState s;
+    RwConfig c = rw_default_config();
+    init(&s, &c);
+    assert(rw_submit_action(&s, RW_ACTION_STRIKE, RW_SHIFT_NONE) == RW_OK);
+    s.input_queue[0].sequence = 0u;
+    assert(rw_validate_state(&s) == RW_ILLEGAL_STATE);
+}
+
 static void test_perfect_parry_and_counter(void)
 {
     RwState s;
@@ -243,6 +276,8 @@ int main(void)
     assert(rw_config_validate(&c) == RW_INVALID_ARGUMENT);
     test_profile_and_roots();
     test_input_capacity();
+    test_input_fifo_preserves_submission_order();
+    test_state_rejects_corrupt_queued_input();
     test_perfect_parry_and_counter();
     test_normal_parry_no_counter();
     test_perfect_shift_is_body_motion_only();
