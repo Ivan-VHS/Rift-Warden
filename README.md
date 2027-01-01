@@ -68,11 +68,12 @@ ctest --test-dir build/hyr --output-on-failure
 ## Repository layout
 
 - `include/rift_warden/` — public game and HopeYouRise adapter headers.
-- `src/` — deterministic combat implementation and input bridge.
+- `src/` — deterministic combat implementation, input bridge and presentation resolver.
 - `tests/` — headless combat and engine-adapter tests.
-- `data/` — versioned combat, attack, arena and input profiles.
+- `data/` — versioned combat, attack, arena, input, world, level, presentation, audio and thematic-tag profiles.
 - `integrations/reaper/` — policy source and assertion fixtures.
-- `docs/` — engine boundaries, status and cross-repository integration notes.
+- `docs/` — engine boundaries, status, cross-repository integration and creative-direction notes.
+- `tools/` — standard-library content validation.
 - `.github/workflows/` — CI build/test gates.
 
 ## Design pillars

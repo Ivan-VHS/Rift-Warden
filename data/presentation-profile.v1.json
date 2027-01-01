@@ -1,0 +1,160 @@
+{
+  "schema": "rift-warden.presentation-profile.v1",
+  "visual_identity": {
+    "name": "FROST / WAX / ABYSS",
+    "contrast": "high but not crushed",
+    "silhouette_priority": "boss and player must remain readable in every phase",
+    "brand_marks": "Use original Rift Warden insignia only; no third-party studio logos or marks."
+  },
+  "palettes": {
+    "frost_court": {
+      "primary": "#0C1119",
+      "secondary": "#202B38",
+      "ice": "#B7D5E8",
+      "silver": "#D7DCE2",
+      "accent": "#6C8DAD",
+      "warmth": "#B58B58"
+    },
+    "fractured_abyss": {
+      "primary": "#08070D",
+      "secondary": "#21172B",
+      "rift": "#8C48C8",
+      "plasma": "#41D8E8",
+      "ash": "#77717A",
+      "wax": "#A95845"
+    },
+    "last_eclipse": {
+      "primary": "#030305",
+      "secondary": "#171316",
+      "ember": "#D05B35",
+      "coal": "#252225",
+      "bone": "#C4BEB4",
+      "rift": "#B64CEB"
+    }
+  },
+  "phase_moods": [
+    {
+      "phase": "examination",
+      "mood": "frost_court",
+      "fog_density_permille": 220,
+      "frost_density_permille": 760,
+      "ash_density_permille": 20,
+      "rift_emission_permille": 260,
+      "eclipse": false
+    },
+    {
+      "phase": "fracture",
+      "mood": "fractured_abyss",
+      "fog_density_permille": 420,
+      "frost_density_permille": 420,
+      "ash_density_permille": 210,
+      "rift_emission_permille": 700,
+      "eclipse": false
+    },
+    {
+      "phase": "last_warden",
+      "mood": "last_eclipse",
+      "fog_density_permille": 520,
+      "frost_density_permille": 120,
+      "ash_density_permille": 680,
+      "rift_emission_permille": 1000,
+      "eclipse": true
+    }
+  ],
+  "materials": [
+    {
+      "id": "cold_marble",
+      "roughness": 0.78,
+      "metallic": 0.05,
+      "notes": "Broken edges, frost in cracks, no mirror-floor glare."
+    },
+    {
+      "id": "black_ice",
+      "roughness": 0.18,
+      "metallic": 0.22,
+      "notes": "Slick visual read with a controlled highlight; no gameplay traction change in the locked-root duel."
+    },
+    {
+      "id": "sealing_wax",
+      "roughness": 0.3,
+      "metallic": 0,
+      "subsurface": "warm translucent",
+      "notes": "Slow drips, stamped faces, thick pooled rims."
+    },
+    {
+      "id": "rift_resin",
+      "roughness": 0.12,
+      "metallic": 0.08,
+      "subsurface": "violet-cyan",
+      "notes": "Viscous, glossy, elastic movement; restrained so it does not resemble generic slime."
+    },
+    {
+      "id": "soot_iron",
+      "roughness": 0.62,
+      "metallic": 0.74,
+      "notes": "Heavy dark metal with ember pinpoints."
+    }
+  ],
+  "camera": {
+    "presentation": "large-format theatrical framing",
+    "aspect_targets": [
+      "16:9",
+      "21:9"
+    ],
+    "establishing_focal_length_mm": 28,
+    "duel_focal_length_mm": 50,
+    "closeup_focal_length_mm": 85,
+    "rules": [
+      "Never crop the active tell or the player's answer.",
+      "Motion blur follows confirmed action only; keep attack silhouettes crisp.",
+      "Use scale through architecture, depth and sound perspective, not oversized HUD.",
+      "Do not shake the camera during precision defense windows."
+    ]
+  },
+  "post_process": {
+    "vignette_max_permille": 340,
+    "chromatic_aberration_max_permille": 80,
+    "motion_streak_max_permille": 900,
+    "depth_of_field": "cinematic inserts only",
+    "grain": "subtle",
+    "exposure": "preserve black detail and emissive sign readability"
+  },
+  "vfx": {
+    "semantic_cues": [
+      "verdict_telegraph",
+      "impact",
+      "wax_brand",
+      "wax_seal_break",
+      "verdict_shatter",
+      "rift_slip",
+      "echo_trail",
+      "false_verdict",
+      "phase_reveal",
+      "rage_surge",
+      "judgment_release",
+      "sentence_closed"
+    ],
+    "echo_rule": "Afterimages are presentation-only and never create hidden combat hitboxes.",
+    "impact_rule": "Damage flashes and hit-stop may begin only after the fixed-duel core confirms an event.",
+    "budgets": {
+      "maximum_particles": 500,
+      "maximum_bloom_layers": 2,
+      "maximum_fullscreen_passes": 3
+    }
+  },
+  "ui": {
+    "voice": "court registry / archival evidence",
+    "type": "high-legibility condensed sans plus restrained inscription serif",
+    "health": "clear segmented bars",
+    "telegraph": "shape and motion cue plus optional icon; never color alone",
+    "subtitles": "bottom safe area with speaker label and high contrast"
+  },
+  "accessibility": {
+    "reduce_camera_shake": true,
+    "reduce_flashes": true,
+    "high_contrast_telegraphs": true,
+    "subtitles": true,
+    "remappable_input": true,
+    "hold_or_toggle_options": true
+  }
+}

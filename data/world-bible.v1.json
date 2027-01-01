@@ -1,0 +1,115 @@
+{
+  "schema": "rift-warden.world-bible.v1",
+  "title": "THE COURT OF THE LAST VERDICT",
+  "tagline": "Every oath leaves a mark. Every silence has a cost.",
+  "premise": "A nameless challenger enters a frozen court built around a wound in reality. The court condemned its own kingdom to survive, and the Rift Warden remains as the last authority able to enforce that sentence.",
+  "tone": [
+    "solemn",
+    "hostile",
+    "mysterious",
+    "monumental",
+    "tragic",
+    "precise"
+  ],
+  "narrative_rules": [
+    "Judgment is an oppressive institution, not a moral statement about the player.",
+    "The Warden speaks in short verdicts and never explains the whole mystery.",
+    "The player is treated as an accused stranger; the story never assumes guilt.",
+    "Every revelation must be shown through architecture, props, animation or a short line.",
+    "Treasure is evidence and memory before it is a reward."
+  ],
+  "cast": [
+    {
+      "id": "rift_warden",
+      "role": "antagonist",
+      "title": "Keeper of the Unfinished Gate",
+      "voice": "measured, cold, ceremonial",
+      "thesis": "A verdict can outlive the kingdom that wrote it."
+    },
+    {
+      "id": "the_challenger",
+      "role": "player",
+      "title": "The Unnamed Witness",
+      "voice": "silent by default",
+      "thesis": "The court cannot sentence what it cannot understand."
+    },
+    {
+      "id": "wax_archivist",
+      "role": "environmental_narrator",
+      "title": "The Archivist of Seals",
+      "voice": "fragmented inscriptions",
+      "thesis": "A name pressed into wax is not the same as a life remembered."
+    },
+    {
+      "id": "frost_chorus",
+      "role": "environmental_presence",
+      "title": "The Exiled Choir",
+      "voice": "distant breath and layered silhouettes",
+      "thesis": "The condemned have become the court's walls."
+    }
+  ],
+  "chapters": [
+    {
+      "id": "white_causeway",
+      "title": "The White Causeway",
+      "beat": "The challenger crosses a winter approach under a moonless eclipse. Footprints appear ahead of the player, then stop at the court doors.",
+      "reveal": "The court is expecting a witness, not a prisoner."
+    },
+    {
+      "id": "hall_of_censure",
+      "title": "Hall of Censure",
+      "beat": "Frozen silhouettes occupy the galleries. Their gestures repeat like a trial that never reaches its final statement.",
+      "reveal": "The kingdom's public accusations were used to hide one private decision."
+    },
+    {
+      "id": "wax_archive",
+      "title": "The Archive of Seals",
+      "beat": "An antechamber of high shelves, locked cupboards, candle stubs, wet stone and wax impressions preserves the names removed from history.",
+      "reveal": "The Warden has been preserving evidence while pretending to preserve the sentence."
+    },
+    {
+      "id": "vault_beneath",
+      "title": "The Vault Beneath",
+      "beat": "A buried reliquary exposes the treasure of the old court: keys, coins, gems and broken insignia arranged around a sealed rift.",
+      "reveal": "The treasure is the record of the people who were erased."
+    },
+    {
+      "id": "last_verdict",
+      "title": "The Last Verdict",
+      "beat": "The arena opens into a cathedral-sized black court. The Warden's three combat phases tear away its ceremonial authority.",
+      "reveal": "The final battle decides whether the sentence is continued, broken or inherited."
+    }
+  ],
+  "endings": [
+    {
+      "id": "mercy_unsealed",
+      "title": "Mercy, Unsealed",
+      "condition": "Break the Warden's seal and refuse its authority.",
+      "meaning": "The archive opens; the condemned names return to the world."
+    },
+    {
+      "id": "inheritance_of_ash",
+      "title": "Inheritance of Ash",
+      "condition": "Take the court's key and accept the burden of keeping the gate.",
+      "meaning": "The challenger becomes the next keeper, but the sentence is no longer hidden."
+    },
+    {
+      "id": "silence_below",
+      "title": "Silence Below",
+      "condition": "Seal the rift without restoring the court.",
+      "meaning": "The threat ends, but the archive and its evidence remain buried."
+    }
+  ],
+  "implementation_scope": {
+    "current_slice": "The three-phase fixed duel, combat telemetry and presentation cue resolver.",
+    "authored_content": "World bible, chapter flow, arena dressing, visual profile and audio cue brief.",
+    "not_yet_implemented": [
+      "exploration locomotion",
+      "branching ending logic",
+      "production character rigs",
+      "final 3D environment assets",
+      "recorded dialogue",
+      "finished soundtrack"
+    ]
+  }
+}
