@@ -1,84 +1,75 @@
-# RIFT WARDEN — The Last Duel at the Rift
+# RIFT WARDEN — The Seven Seals of the Last Hearth
 
-A fixed-arena 3D boss duel built as an independent game project. The game uses **HopeYouRise** for reusable engine/runtime primitives and **Reaper** for versioned gameplay-policy validation.
+A melee-first, fixed-arena 3D dark-fantasy boss-fight game. The campaign contains seven combat rooms plus a separate home hub, The Last Hearth. Its visual direction is PARAMOUNT IMAX × FABLE × DARK FANTASY × PRATCHETT: monumental medieval environments, readable duel silhouettes, warm characterful safe spaces and dry fantasy humour.
 
 > Stand Your Ground. Master the Timing. Break the Warden.
 
-## Project status
+## Game structure
 
-This repository consolidates the current Rift Warden implementation from the DAK workstream into its own project.
+The Last Hearth is the home hub with a guide, blacksmith, merchant, archive and rest point. From there the player enters seven chambers in sequence:
 
-The initial committed slice contains:
-- a deterministic 120 Hz fixed-duel C17 combat core;
-- fixed player and boss root anchors, with body-only dodges;
-- a bounded three-frame action queue;
-- Strike startup, combo, Perfect Parry, Perfect Shift and Counter timing;
-- three boss phases and multi-hit attack sequences;
-- arena, boss attack, combat and input profiles;
-- unit tests and an optional HopeYouRise input adapter;
-- Reaper policy and assertion fixtures.
+1. Bellfoundry Steps — The Bell-Ringer.
+2. Ash Orchard — The Ash Matron.
+3. Drowned Gallery — The Drowned Knight.
+4. Tollkeeper's Causeway — The Tollkeeper.
+5. Chapel of Knotted Vows — The Vow-Eater.
+6. Crownless Court — The Crownless Regent.
+7. The Last Gate — RIFT WARDEN, the Keeper of the Unfinished Gate.
 
-This is the first engineering slice, not a claim that the full 3D production game is finished. A complete DAK desktop host, production character/environment models, animation rigs, cinematic presentation, audio integration, accessibility/UI and release packaging remain separate gates.
+The short story is about recovering seven seals to close a small Rift beneath a ruined abbey. The ending frees the former Keeper and restores the village.
 
-## Architecture and ownership
+## Gameplay and progression
 
-- **Rift Warden** owns game rules: combat state, damage, boss attacks/phases, hit confirmation, balance, arena and presentation content.
-- **HopeYouRise** supplies reusable deterministic runtime, input, animation/event, 3D geometry and rasterization primitives. It does not own Rift Warden-specific gameplay.
-- **Reaper** owns policy validation and command-admission contracts. It does not apply damage or authoritatively resolve combat.
-- **DAK** is the intended native desktop host: application lifecycle, device input, render-surface presentation and packaging.
-- **VentuSample** is the audio-production and game-audio runtime owner. Audio remains a separately versioned integration; no Suno-generated assets are included.
+- Deterministic 120 Hz melee duel: Strike, Parry, Slip, Pivot, Rift Shift and Counter.
+- Linear room unlocks, first-clear seals, coins and replay support without duplicate first-clear payouts.
+- Weapon upgrades increase outgoing damage; armour upgrades reduce incoming damage.
+- Potions restore up to 300 health during a duel; resting at the hub restores health for coins.
+- Player and boss world roots remain fixed. Spacing and defence affect body/stance presentation, not world-root translation.
 
-## Fixed-duel invariants
+## Architecture
 
-| Property | Canonical value |
-| --- | --- |
-| Player root | (0, 0, 0) m |
-| Rift Warden root | (0, 0, -4.5) m |
-| Simulation rate | 120 Hz |
-| Input buffer | 3 ticks |
-| Perfect Parry window | 140 ms |
-| Normal Parry window | 220 ms |
-| Perfect Shift window | 150 ms |
-| Counter window | 450–650 ms after perfect defense |
-| Root translation | Disabled |
-| Dodge motion | Torso, shoulders, head and weight-shift pose channels |
-
-WASD applies a bounded stance/spacing bias without moving either world-space root. The default mouse profile uses left-click for Strike and right-click for Parry; Shift activates contextual Slip/Pivot/Rift Shift. Space remains unassigned until the control-feel test establishes its role.
+- Rift Warden (C17): authoritative combat, campaign state, damage, health, boss phase, unlocks and rewards.
+- HopeYouRise: reusable deterministic runtime, input and 3D math/raster/presentation primitives.
+- Reaper (.rpr): project composition, campaign/art manifest validation and combat-policy checks.
+- DAK: intended future standalone desktop host/package; the game remains a user-space application.
 
 ## Build and test
 
-Requirements: CMake 3.20+, a C17 compiler, Git, and (for the HopeYouRise integration build) network access to fetch the pinned engine revision.
+Requirements: CMake 3.20+ and a C17 compiler. For the optional HopeYouRise input adapter, the configured dependency revision is fetched by CMake.
 
-Build the standalone deterministic core:
-
+Build the standalone core:
 ~~~sh
 cmake -S . -B build/core -DCMAKE_BUILD_TYPE=Debug -DRW_FETCH_HOPE_YOU_RISE=OFF -DBUILD_TESTING=ON
 cmake --build build/core --parallel
 ctest --test-dir build/core --output-on-failure
 ~~~
 
-Build with HopeYouRise and its input adapter:
-
+Build with the HopeYouRise adapter:
 ~~~sh
 cmake -S . -B build/hyr -DCMAKE_BUILD_TYPE=Debug -DRW_FETCH_HOPE_YOU_RISE=ON -DBUILD_TESTING=ON
 cmake --build build/hyr --parallel
 ctest --test-dir build/hyr --output-on-failure
 ~~~
 
+Validate Reaper source from the repository root:
+~~~sh
+python -m reaper --check RiftWarden.rpr
+python -m reaper --check integrations/reaper/campaign_content.rpr
+python -m reaper --check integrations/reaper/campaign_content_tests.rpr
+python -m reaper integrations/reaper/campaign_content_tests.rpr
+python -m reaper integrations/reaper/project_tests.rpr
+~~~
+
 ## Repository layout
 
-- `include/rift_warden/` — public game and HopeYouRise adapter headers.
-- `src/` — deterministic combat implementation and input bridge.
-- `tests/` — headless combat and engine-adapter tests.
-- `data/` — versioned combat, attack, arena and input profiles.
-- `integrations/reaper/` — policy source and assertion fixtures.
-- `docs/` — engine boundaries, status and cross-repository integration notes.
-- `.github/workflows/` — CI build/test gates.
+- src/ — C17 combat and campaign runtime.
+- include/rift_warden/ — public game contracts.
+- data/ — versioned arena, attack, input, campaign and concept profiles.
+- integrations/reaper/ — .rpr project/content validation and assertions.
+- assets/concepts/ — visual concept references.
+- docs/ — campaign, art direction, status and cross-repository ownership.
+- tests/ — deterministic headless combat, input and campaign tests.
 
-## Design pillars
+## Production boundary
 
-1. Readable telegraphs always precede attack resolution.
-2. Only the game combat authority can change health, phase or damage state.
-3. Camera, animation, sound and VFX consume confirmed events; they do not mutate combat state.
-4. Perfect defense must create a fair, reachable counter opportunity.
-5. Simulation determinism is independent of rendering frame rate.
+The campaign and systems source is an implementation increment, not a claim that a finished commercial 3D game is already shippable. Production 3D host/presentation, finished meshes and rigs, authored animation, room collision geometry, full NPC dialogue runtime, save-file I/O, controller/UI integration, final audio and DAK packaging remain explicit production gates. No Suno-generated material is included.

@@ -1,0 +1,112 @@
+# RIFT WARDEN — canonical campaign and art-content manifest v1.
+# Reaper validates content contracts; C17 remains the authoritative simulation.
+
+export make RW_GAME_CONTENT_SCHEMA := "rift-warden.game-content/v1"
+export make RW_GAME_TITLE := "RIFT WARDEN — The Seven Seals of the Last Hearth"
+export make RW_GAME_ENGINE := "HopeYouRise"
+export make RW_GAME_SOURCE_LANGUAGE := "Reaper"
+export make RW_GAME_TICK_RATE_HZ := 120
+export make RW_CAMPAIGN_ROOM_COUNT := 7
+export make RW_ART_CONCEPT_COUNT := 15
+export make RW_HUB_ID := "the_last_hearth"
+export make RW_HUB_TITLE := "The Last Hearth"
+
+export make RW_CAMPAIGN_ROOMS := [
+    ["bellfoundry", "Bellfoundry Steps", "bronze_and_slate", "The Bell-Ringer", "teach_parry_and_counter", 100],
+    ["ash_orchard", "Ash Orchard", "cinderwood", "The Ash Matron", "read_delayed_sweep", 125],
+    ["drowned_gallery", "Drowned Gallery", "flooded_marble", "The Drowned Knight", "read_echo_tell", 150],
+    ["tollkeepers_causeway", "Tollkeeper's Causeway", "mossed_bridge", "The Tollkeeper", "reject_false_opening", 175],
+    ["knotted_vows_chapel", "Chapel of Knotted Vows", "wax_and_glass", "The Vow-Eater", "perfect_defence_counter", 200],
+    ["crownless_court", "Crownless Court", "storm_worn_hall", "The Crownless Regent", "survive_three_hit_sequence", 225],
+    ["last_gate", "The Last Gate", "unfinished_cathedral", "RIFT WARDEN", "close_the_rift", 400]
+]
+
+export make RW_ART_CONCEPTS := [
+    ["rw-concept-01", "The Last Hearth", "home_hub", "assets/concepts/01_the_last_hearth.jpg"],
+    ["rw-concept-02", "Bellfoundry Steps", "environment", "assets/concepts/02_bellfoundry_steps.jpg"],
+    ["rw-concept-03", "Ash Orchard", "environment", "assets/concepts/03_ash_orchard.jpg"],
+    ["rw-concept-04", "Drowned Gallery", "environment", "assets/concepts/04_drowned_gallery.jpg"],
+    ["rw-concept-05", "Tollkeeper's Causeway", "environment", "assets/concepts/05_tollkeepers_causeway.jpg"],
+    ["rw-concept-06", "Oath-Bound Duelist", "hero", "assets/concepts/06_oathbound_duelist.jpg"],
+    ["rw-concept-07", "The Forge Companion", "npc", "assets/concepts/07_forge_companion.jpg"],
+    ["rw-concept-08", "The Witch Chronicler", "npc", "assets/concepts/08_witch_chronicler.jpg"],
+    ["rw-concept-09", "The Hooded Cartographer", "npc", "assets/concepts/09_hooded_cartographer.jpg"],
+    ["rw-concept-10", "Hearth-Crest Messenger", "mascot_prop", "assets/concepts/10_hearth_crest_messenger.jpg"],
+    ["rw-concept-11", "Chapel of Knotted Vows", "environment", "assets/concepts/11_chapel_of_knotted_vows.jpg"],
+    ["rw-concept-12", "Crownless Court", "environment", "assets/concepts/12_crownless_court.jpg"],
+    ["rw-concept-13", "The Last Gate", "environment", "assets/concepts/13_the_last_gate.jpg"],
+    ["rw-concept-14", "Rift Warden", "final_boss", "assets/concepts/14_rift_warden.jpg"],
+    ["rw-concept-15", "Dawn After the Rift", "ending", "assets/concepts/15_dawn_after_the_rift.jpg"]
+]
+
+export make RW_HUB_SERVICES := ["guide", "blacksmith", "merchant", "archive", "hearth"]
+export make RW_STORY_BEATS := [
+    "The abbey bell stops; a small Rift begins taking names and familiar things.",
+    "The oath-bearer clears six chambers and gathers six seal-fragments.",
+    "The seven seals open the Last Gate and reveal the former Keeper.",
+    "The Rift Warden is defeated, released from the oath and the breach is closed."
+]
+export make RW_COMBAT_MODIFIERS := [1000, 1125, 1250, 1375, 0, 75, 150, 225]
+
+export craft rwc_text_valid(value) {
+    yield kind(value) == "text" and size(value) > 0
+}
+
+export craft rwc_integer_between(value, minimum, maximum) {
+    when kind(value) != "number" or value % 1 != 0 { yield false }
+    yield value >= minimum and value <= maximum
+}
+
+export craft rwc_room_valid(room) {
+    when kind(room) != "list" or size(room) != 6 { yield false }
+    yield rwc_text_valid(room[0]) and rwc_text_valid(room[1]) and
+        rwc_text_valid(room[2]) and rwc_text_valid(room[3]) and
+        rwc_text_valid(room[4]) and rwc_integer_between(room[5], 1, 1000)
+}
+
+export craft rwc_concept_valid(concept) {
+    when kind(concept) != "list" or size(concept) != 4 { yield false }
+    yield rwc_text_valid(concept[0]) and rwc_text_valid(concept[1]) and
+        (concept[2] == "home_hub" or concept[2] == "environment" or
+         concept[2] == "hero" or concept[2] == "npc" or
+         concept[2] == "mascot_prop" or concept[2] == "final_boss" or
+         concept[2] == "ending") and rwc_text_valid(concept[3])
+}
+
+export craft rwc_combat_modifier_valid(damage_permille, reduction_permille) {
+    yield rwc_integer_between(damage_permille, 500, 2000) and
+        rwc_integer_between(reduction_permille, 0, 500)
+}
+
+export craft rw_game_content_valid() {
+    when RW_GAME_CONTENT_SCHEMA != "rift-warden.game-content/v1" or
+         RW_GAME_TICK_RATE_HZ != 120 or RW_CAMPAIGN_ROOM_COUNT != 7 or
+         RW_ART_CONCEPT_COUNT != 15 or RW_HUB_ID != "the_last_hearth" or
+         size(RW_CAMPAIGN_ROOMS) != 7 or size(RW_ART_CONCEPTS) != 15 or
+         size(RW_HUB_SERVICES) != 5 or size(RW_STORY_BEATS) != 4 {
+        yield false
+    }
+    yield rwc_room_valid(RW_CAMPAIGN_ROOMS[0]) and
+        rwc_room_valid(RW_CAMPAIGN_ROOMS[1]) and
+        rwc_room_valid(RW_CAMPAIGN_ROOMS[2]) and
+        rwc_room_valid(RW_CAMPAIGN_ROOMS[3]) and
+        rwc_room_valid(RW_CAMPAIGN_ROOMS[4]) and
+        rwc_room_valid(RW_CAMPAIGN_ROOMS[5]) and
+        rwc_room_valid(RW_CAMPAIGN_ROOMS[6]) and
+        rwc_concept_valid(RW_ART_CONCEPTS[0]) and
+        rwc_concept_valid(RW_ART_CONCEPTS[1]) and
+        rwc_concept_valid(RW_ART_CONCEPTS[2]) and
+        rwc_concept_valid(RW_ART_CONCEPTS[3]) and
+        rwc_concept_valid(RW_ART_CONCEPTS[4]) and
+        rwc_concept_valid(RW_ART_CONCEPTS[5]) and
+        rwc_concept_valid(RW_ART_CONCEPTS[6]) and
+        rwc_concept_valid(RW_ART_CONCEPTS[7]) and
+        rwc_concept_valid(RW_ART_CONCEPTS[8]) and
+        rwc_concept_valid(RW_ART_CONCEPTS[9]) and
+        rwc_concept_valid(RW_ART_CONCEPTS[10]) and
+        rwc_concept_valid(RW_ART_CONCEPTS[11]) and
+        rwc_concept_valid(RW_ART_CONCEPTS[12]) and
+        rwc_concept_valid(RW_ART_CONCEPTS[13]) and
+        rwc_concept_valid(RW_ART_CONCEPTS[14]) and
+        rwc_combat_modifier_valid(1375, 225)
+}

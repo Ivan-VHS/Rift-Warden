@@ -1,0 +1,57 @@
+{
+  "schema": "rift-warden.campaign.v1",
+  "title": "The Seven Seals of the Last Hearth",
+  "player_role": "A new oath-bearer tasked with closing the old Rift",
+  "home_hub": {
+    "id": "the_last_hearth",
+    "title": "The Last Hearth",
+    "type": "home_hub",
+    "services": [
+      {"id": "guide", "role": "quest briefing, room map and story recap"},
+      {"id": "blacksmith", "role": "weapon and armour upgrades"},
+      {"id": "merchant", "role": "healing potions and supplies"},
+      {"id": "archive", "role": "short lore notes and recovered records"},
+      {"id": "hearth", "role": "rest, recover health and prepare"}
+    ],
+    "loop": "hub -> choose unlocked chamber -> duel -> claim seal and reward -> return to hub"
+  },
+  "story": {
+    "premise": "The abbey bell has stopped ringing. A small Rift has opened beneath the ruined abbey and begins taking harmless but unsettling things from the village: first shadows, then names, then the baker's sense of direction.",
+    "goal": "Recover seven seal-fragments and close the breach before it widens.",
+    "tone": "Readable heroic fantasy, warm hub characters, dry observational humour and clear stakes.",
+    "ending": "The old Keeper is released from his duty, the Rift closes, and the village argues over who gets to keep the bell.",
+    "beats": [
+      "The Guide explains the broken bell and gives the first map-mark.",
+      "Six chambers teach increasingly demanding reads, parries, shifts and counters.",
+      "The seven seals open the Last Gate.",
+      "The player defeats the Rift Warden and returns to a living, restored Last Hearth."
+    ]
+  },
+  "rooms": [
+    {"index": 1, "id": "bellfoundry", "title": "Bellfoundry Steps", "biome": "bronze foundry and slate stairs", "guardian": "The Bell-Ringer", "challenge": "introductory timing duel", "reward_coins": 100, "seal": "Ember Seal"},
+    {"index": 2, "id": "ash_orchard", "title": "Ash Orchard", "biome": "cinderwood, red leaves and leaning walls", "guardian": "The Ash Matron", "challenge": "delayed sweep and Pivot read", "reward_coins": 125, "seal": "Root Seal"},
+    {"index": 3, "id": "drowned_gallery", "title": "Drowned Gallery", "biome": "submerged marble and cold stained glass", "guardian": "The Drowned Knight", "challenge": "echo tell and controlled spacing", "reward_coins": 150, "seal": "Tide Seal"},
+    {"index": 4, "id": "tollkeepers_causeway", "title": "Tollkeeper's Causeway", "biome": "mossed stone bridge over a black river", "guardian": "The Tollkeeper", "challenge": "bait recognition and recovery punish", "reward_coins": 175, "seal": "Iron Seal"},
+    {"index": 5, "id": "knotted_vows_chapel", "title": "Chapel of Knotted Vows", "biome": "wax, ash and fractured stained glass", "guardian": "The Vow-Eater", "challenge": "perfect defence and counter discipline", "reward_coins": 200, "seal": "Glass Seal"},
+    {"index": 6, "id": "crownless_court", "title": "Crownless Court", "biome": "storm-worn throne hall", "guardian": "The Crownless Regent", "challenge": "multi-hit sequence and phase control", "reward_coins": 225, "seal": "Crown Seal"},
+    {"index": 7, "id": "last_gate", "title": "The Last Gate", "biome": "unfinished cathedral at the Rift", "guardian": "RIFT WARDEN — Keeper of the Unfinished Gate", "challenge": "three-phase final duel", "reward_coins": 400, "seal": "Last Seal"}
+  ],
+  "progression": {
+    "unlock_rule": "linear: each chamber unlocks after the preceding chamber is cleared",
+    "replay": "cleared chambers may be replayed but do not pay a second first-clear reward",
+    "fail": "return to hub, retain earned seals and spend or recover before retrying",
+    "combat_authority": "fixed_duel.c remains the only authority for health, attack timing, hit confirmation and boss phase"
+  },
+  "systems": {
+    "combat": "120 Hz fixed duel; Strike, Parry, Slip, Pivot, Rift Shift and Counter",
+    "meta_progression": "coin rewards, weapon damage upgrade, armour damage reduction and potions",
+    "hub": "guide, blacksmith, merchant, archive and paid rest",
+    "save_contract": "versioned campaign state; deterministic field-by-field hash"
+  },
+  "content_limits": {
+    "rooms_in_campaign": 7,
+    "home_hub_is_additional": true,
+    "online_multiplayer": false,
+    "procedural_world_generation": false
+  }
+}

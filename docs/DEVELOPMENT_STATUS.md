@@ -1,25 +1,29 @@
 # Development status — 2027-01-01
 
-## Imported implementation
+## Existing fixed-duel slice
 
-- Deterministic 120 Hz fixed-duel C17 core and bounded input queue.
-- Three boss phases, telegraph/active/recovery state, sequenced attacks, adaptive timing and rage.
+- Deterministic 120 Hz C17 combat core and bounded input queue.
+- Three Warden phases, telegraph/active/recovery states, sequenced attacks, adaptive timing and rage.
 - Strike startup and combo chain; perfect/normal parry distinction; Slip/Pivot/Rift Shift; Counter window.
 - Root-lock validation and body-pose motion channels.
-- Headless combat and HopeYouRise input adapter test sources.
-- Versioned arena, boss attacks, combat and input JSON profiles.
-- Reaper policy and assertion fixtures.
-- HopeYouRise integration boundary and pinned dependency configuration.
+- Headless combat and HopeYouRise input-adapter test sources.
+- Versioned arena, boss-attack, combat and input profiles.
+- Reaper policy and assertion fixtures; pinned HopeYouRise dependency configuration.
 
-## Validation state
+## Added campaign increment
 
-The repository contains CMake and CI gates. The original DAK and Reaper GitHub Actions runs were observed queued at the time of transfer. A queued workflow is not a passing build. No local CMake compilation or CTest execution is claimed by this transfer.
+- Seven-room linear campaign plus a separate The Last Hearth home hub.
+- Campaign state machine with room unlocks, first-clear seals/rewards, replay-without-duplicate-payout and completion state.
+- Hub service visits, paid rest, weapon/armour upgrades and purchasable potions.
+- Weapon and armour levels feed bounded damage and damage-reduction modifiers into the fixed-duel config.
+- Live potion use applies to the active duel state; campaign health can be synchronized from it.
+- Versioned campaign JSON, fifteen 3D concept records, concept art direction and Reaper project composition.
+- C17 campaign regression test source.
 
-## Upstream trace
+## Validation boundary
 
-- DAK source workstream: `Ivan-VHS/DAK`, branch `feat/rift-warden-workstream`.
-- DAK draft PR at transfer time: `https://github.com/Ivan-VHS/DAK/pull/1308`.
-- Reaper policy workstream: `Ivan-VHS/Reaper`, branch `feat/rift-warden-workstream`.
-- HopeYouRise consumer boundary: `Ivan-VHS/HopeYouRise`, branch `feat/rift-warden-workstream`.
+The source and test files have been committed to the feature branch. A local build has not been run in this environment. GitHub Actions must confirm the CMake/CTest and Reaper checks before this increment is described as verified. Concept renders are visual references, not finished meshes or a production 3D build.
 
-This repository is the dedicated home for Rift Warden. The DAK PR remains an upstream integration record until the DAK host consumes this standalone project.
+## Remaining production gates
+
+Production 3D host/presentation, character rigs and authored animation, room geometry/collision, NPC dialogue runtime, save-file persistence, controller/UI integration, final audio, DAK user-space packaging and release qualification remain future implementation gates.

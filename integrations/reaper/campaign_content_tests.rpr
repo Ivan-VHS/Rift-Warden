@@ -1,0 +1,12 @@
+import "campaign_content.rpr" as game
+
+assert(game["rw_game_content_valid"](), "seven rooms and fifteen concepts satisfy the content manifest")
+assert(game["rwc_room_valid"](game["RW_CAMPAIGN_ROOMS"][0]), "first room contract accepted")
+assert(game["rwc_room_valid"](game["RW_CAMPAIGN_ROOMS"][6]), "final room contract accepted")
+assert(game["rwc_concept_valid"](game["RW_ART_CONCEPTS"][0]), "home hub concept accepted")
+assert(game["rwc_concept_valid"](game["RW_ART_CONCEPTS"][14]), "ending concept accepted")
+assert(game["rwc_combat_modifier_valid"](1375,225), "maximum campaign equipment modifier accepted")
+assert(not game["rwc_combat_modifier_valid"](2200,225), "excess weapon multiplier rejected")
+assert(not game["rwc_combat_modifier_valid"](1000,700), "excess armour reduction rejected")
+assert(game["RW_CAMPAIGN_ROOM_COUNT"] == 7, "campaign count is exactly seven rooms")
+assert(game["RW_ART_CONCEPT_COUNT"] == 15, "art catalogue contains fifteen concepts")

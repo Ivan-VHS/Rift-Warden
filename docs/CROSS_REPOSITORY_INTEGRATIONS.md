@@ -1,28 +1,31 @@
-# Cross-repository integration map
+# Cross-repository integrations
 
-Rift Warden is the canonical game project. Supporting repositories keep only reusable engine capabilities, language policy, host services and specialist production work.
+Rift Warden is the canonical game project. Supporting repositories contribute only reusable capabilities with an explicit owner, interface and evidence.
 
-| Repository | Ownership in this game | Current evidence |
+| Repository | Rift Warden contribution | Integration rule |
 | --- | --- | --- |
-| DAK | Native desktop host, device input, window/surface, packaging | Initial game source was developed under `src/projects/rift-warden` on `feat/rift-warden-workstream`; this repository now holds the game core. |
-| HopeYouRise | Reusable simulation/runtime, input API, 3D math and raster primitives | `docs/HOPEYOUSERISE_CONSUMER_INTEGRATION.md` and pinned FetchContent revision in `CMakeLists.txt`. |
-| Reaper | Attack/profile validation and command-admission policy | `integrations/reaper/`; companion source and tests remain in Reaper under `applications/rift_warden/`. |
-| VentuSample | Original music/audio production, DSP, offline print and bounded game-audio PCM runtime | No audio implementation or exported audio assets are included in this initial import. Audio work remains within VentuSample and will be integrated through versioned cue/PCM contracts. |
-| DIND | Cinematic shot, camera/motion editorial and final picture pipeline | Production handoff is a later stage; no duplicate audio engine is introduced. |
-| Pytyliki | Performance and hardware measurement evidence | Performance gate workstream; no hardware results claimed. |
-| OPlague | Input-device compatibility and HID evidence | Compatibility workstream; no device certification claimed. |
-| Kaskad | Deterministic timing/numeric analysis | Mathematical review workstream; no additional simulation authority. |
-| Potreby | Bounded combat-pattern comparison only | Remains a separate game; no content or game ownership merge. |
-| Kungen | Martial movement and training-reference material | Reference only; Rift Warden has no free locomotion. |
-| Noi | Look-development review | Presentation reference only. |
-| Builder-UPT | Reproducible build and release orchestration | Release gate workstream; no packaged release claimed. |
-| SAM | Cross-repository evidence, review and delivery traceability | Portfolio delivery workstream. |
+| Rift-Warden | Campaign, combat, seven rooms, hub, art manifests and gameplay tests | Sole game-domain authority |
+| HopeYouRise | Deterministic runtime, input, 3D math/raster and presentation primitives | Reusable engine; no game-specific boss rules |
+| Reaper | .rpr project composition, room/concept manifest validation and combat policy | Validates content/admission; never applies damage |
+| DIND | Storyboard, shot list and cinematic handoff data | Planning/picture pipeline only; no second renderer/audio engine |
+| Noi | Offline look-development review and image/video references | Review only; no game-state ownership |
+| VentuSample | Authored music/SFX and PCM cue production when enabled | No Suno assets; no duplicate mixer/device authority |
+| DAK | Future native desktop host, user-space lifecycle and package contract | Integrate only after game acceptance; never put game code in kernel |
+| Builder-UPT | Reproducible build and release orchestration | Package evidence only |
+| SAM | PR evidence, review, merge and delivery traceability | Delivery control only |
+| Pytyliki | Host performance measurement and test harness references | No performance claims without measured runs |
+| OPlague | Optional HID/device compatibility evidence | No device certification claimed |
+| Kaskad | Deterministic numeric and timing review reference | No second simulation authority |
+| Potreby | Combat-pattern comparison only | Separate game; no content or ownership merge |
+| Kungen | Martial movement reference | Reference only; fixed-root combat stays authoritative |
 
-## Authority rules
+## Authority and non-duplication
 
-1. Only Rift Warden's C17 game core changes health, damage, boss phase, hit confirmation and authoritative combat timers.
-2. HopeYouRise APIs provide reusable primitives and never receive Rift Warden-specific boss rules.
-3. Reaper validates data and action admission but does not resolve combat or apply damage.
-4. DAK owns the physical desktop host and device integration.
-5. Audio generation, mixing, playback engine and output-device ownership remain within VentuSample.
-6. Presentation, audio and cinematic cues consume semantic combat events; they never mutate authoritative game state.
+1. Only Rift Warden C17 code changes health, damage, boss phase, hit confirmation, campaign unlocks and rewards.
+2. HopeYouRise provides generic runtime/rendering/input primitives. It does not receive Rift Warden-specific boss rules.
+3. Reaper validates .rpr contracts and campaign data; it never resolves hits or applies damage.
+4. Presentation/camera/animation/VFX/audio consume confirmed semantic events and cannot alter combat state.
+5. DAK receives the game as a standalone user-space application only after the full game has passed its own acceptance gates.
+6. VentuSample is the sole planned audio-authoring/mixing owner. Suno remains disabled for this project.
+
+Repositories without a directly useful game boundary are not copied into Rift Warden. Portfolio breadth means traceable, purpose-fit use—not importing unrelated code.
