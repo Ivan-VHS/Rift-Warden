@@ -25,11 +25,6 @@
       "id": "frost_verdict",
       "title_en": "The Court of Verdict",
       "title_ru": "Двор Вердикта",
-      "enabled_groups": [
-        "ice_shard_left",
-        "ice_shard_right",
-        "ice_shard_rear"
-      ],
       "palette": {
         "stone": "#697783",
         "stone_dark": "#202A34",
@@ -45,13 +40,20 @@
         "fog": "thin_ground_haze",
         "weather": "light_snow",
         "ground": "frost_over_cracked_stone"
+      },
+      "group_visibility": {
+        "default_visible": true,
+        "overrides": {
+          "ice_shard_left": true,
+          "ice_shard_right": true,
+          "ice_shard_rear": true
+        }
       }
     },
     {
       "id": "ember_sentence",
       "title_en": "The Vault of Sentence",
       "title_ru": "Подземелье Приговора",
-      "enabled_groups": [],
       "palette": {
         "stone": "#413B38",
         "stone_dark": "#171414",
@@ -67,6 +69,14 @@
         "fog": "low_smoke_planes",
         "weather": "falling_ash",
         "ground": "wet_black_stone"
+      },
+      "group_visibility": {
+        "default_visible": true,
+        "overrides": {
+          "ice_shard_left": false,
+          "ice_shard_right": false,
+          "ice_shard_rear": false
+        }
       }
     }
   ],
