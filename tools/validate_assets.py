@@ -18,6 +18,12 @@ JSON_FILES = (
     Path("data/arena-visuals.v1.json"),
     Path("data/boss-visuals.v1.json"),
     Path("data/scene-presentation.v1.json"),
+    Path("data/boss-attacks.v1.json"),
+)
+MTL_FILES = (
+    Path("assets/arenas/arena_lowpoly.mtl"),
+    Path("assets/models/warden_lowpoly.mtl"),
+    Path("assets/models/champion_lowpoly.mtl"),
 )
 INDEX_RE = re.compile(r"^-?\d+(?:/[^/]*)?$")
 
@@ -86,6 +92,8 @@ def validate_obj(relative: Path) -> None:
     missing = sorted(used_materials - declared)
     if missing:
         fail(f"{relative}: undeclared materials: {', '.join(missing)}")
+    if "crimson" in used_materials or "crimson" in declared:
+        fail(f"{relative}: legacy crimson material is not part of the current visual identity")
     print(f"OK {relative}: {vertices} vertices, {faces} faces, {len(groups)} groups")
 
 
@@ -103,12 +111,58 @@ def validate_json(relative: Path) -> dict:
     return data
 
 
+def validate_palette() -> None:
+    for relative in MTL_FILES:
+        path = ROOT / relative
+        if not path.is_file():
+            fail(f"missing material library: {relative}")
+        materials: dict[str, tuple[float, float, float]] = {}
+        current = ""
+        for raw in path.read_text(encoding="utf-8").splitlines():
+            parts = raw.strip().split()
+            if len(parts) == 2 and parts[0] == "newmtl":
+                current = parts[1]
+            elif len(parts) == 4 and parts[0] == "Kd" and current:
+                try:
+                    materials[current] = tuple(float(value) for value in parts[1:])  # type: ignore[assignment]
+                except ValueError:
+                    fail(f"{relative}: non-numeric Kd for {current}")
+        gold = materials.get("gold")
+        ivory = materials.get("ivory")
+        if gold is None or gold[0] < 0.90 or gold[1] < 0.65 or gold[2] > 0.20:
+            fail(f"{relative}: gold must remain a readable signal-yellow material")
+        if ivory is None or min(ivory) < 0.80:
+            fail(f"{relative}: ivory must remain an ash-white material")
+        dark = materials.get("stone_dark")
+        if dark is not None and max(dark) > 0.15:
+            fail(f"{relative}: stone_dark is too bright for the black/white/yellow identity")
+
+def validate_visual_identity(arena: dict, boss: dict, attacks: dict) -> None:
+    discipline = arena.get("palette_discipline", {})
+    if discipline.get("signal") != "gold" or "ivory" not in discipline.get("secondary", []):
+        fail("arena palette must define signal-yellow gold and secondary ash-white ivory")
+    for variant in arena.get("variants", []):
+        palette = variant.get("palette", {})
+        if palette.get("gold") != "#FFC928" or "ivory" not in palette or "crimson" in palette:
+            fail(f"arena variant {variant.get('id')!r} breaks the black/white/yellow palette contract")
+    boss_palette = boss.get("palette", {})
+    if boss_palette.get("signal") != "#FFC928":
+        fail("boss visual profile must use #FFC928 as the signal-yellow accent")
+    fracture = next((phase for phase in attacks.get("phases", []) if phase.get("id") == "fracture"), {})
+    hollow_bell = next((attack for attack in fracture.get("attacks", []) if attack.get("id") == "hollow_bell"), {})
+    note = hollow_bell.get("presentation_note", "").lower()
+    if "maul" not in note or "ground ring" not in note:
+        fail("Hollow Bell must read as a maul strike with a ground-level ring")
+
 def main() -> int:
     for relative in OBJ_FILES:
         validate_obj(relative)
     arena = validate_json(JSON_FILES[0])
     boss = validate_json(JSON_FILES[1])
     scene = validate_json(JSON_FILES[2])
+    attacks = validate_json(JSON_FILES[3])
+    validate_palette()
+    validate_visual_identity(arena, boss, attacks)
 
     for key in ("source_model", "material_library"):
         if not (ROOT / arena.get(key, "")).is_file():

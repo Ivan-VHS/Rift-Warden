@@ -39,15 +39,28 @@ The target is a widescreen, IMAX-like presentation: strong silhouettes, layered 
 
 All OBJ files are intentionally texture-free and use named groups so that parts can be transformed or recolored independently. Material libraries use a small palette and can be replaced per arena variant.
 
+## Latest concept pass — Paramount-scale framing, primitive geometry
+
+The target is panoramic medieval spectacle, not a branded imitation: one monumental court, a distant gate behind the Warden, clear foreground-to-background layers, a controlled over-shoulder lens and hard silhouette separation. Keep the image scale cinematic while keeping the implementation deliberately cheap: the existing flat-shaded OBJ kit, seven named materials, two lights, no texture maps, no normal maps, no cloth simulation and no dynamic destruction.
+
+The visual identity is led by **black, ash-white and signal yellow**. Ice-white and ember-orange are limited to phase accents:
+
+- **The Court of Verdict / frost:** black cracked stone, ash-white frost, sparse ice shards, a distant gate, symmetrical judgement pillars and four restrained yellow braziers.
+- **The Vault of Sentence / ember:** reuse the same platform, pillars, gate, banners and camera; switch to charcoal stone, ash-white, yellow seals and a few small practical ember sources.
+
+The character concepts are silhouette studies, not a new cast. The canonical opponent remains the single Rift Warden: hood, blindfold, blunt crown, layered iron and a heavy execution maul. Greatsword and shield sketches are shape-language options for future weapon work, not extra bosses in the current one-opponent encounter.
+
+Use dry ceremonial absurdity and grotesque court details — a pompous verdict plaque, crooked scales, an overdecorated seal — in small doses. They add the ironic fairytale tone without obscuring combat reads. Keep the Fable-like storybook silhouette and dark-fantasy architecture as broad genre qualities; do not copy protected characters or assets.
+
 ## Arena variants
 
 ### The Court of Verdict — frost
 
-A snowbound fortress court with a cracked circular stone platform, gold judgement rings, red verdict banners, a high gate, thin ground haze and cold moonlight. Warm braziers provide local pools of amber light. Ice shards are simple static pyramids rather than simulated ice.
+A snowbound fortress court with a cracked circular stone platform, yellow judgement rings, ash-white verdict banners, a high gate, thin ground haze and cold moonlight. Warm braziers provide local pools of amber light. Ice shards are simple static pyramids rather than simulated ice.
 
 ### The Vault of Sentence — ember
 
-Reuse the same platform, wall kit, pillars, gate, banners and braziers. Shift the palette to charcoal, black iron, dark crimson and ember orange. Replace snow ambience with a low smoke plane and ash motes only if the host already has a cheap particle path. The first implementation does not need lava simulation.
+Reuse the same platform, wall kit, pillars, gate, banners and braziers. Shift the palette to charcoal, black iron, ash-white and ember orange. Replace snow ambience with a low smoke plane and ash motes only if the host already has a cheap particle path. The first implementation does not need lava simulation.
 
 ## Boss presentation
 
@@ -55,7 +68,7 @@ The Warden is broad and heavy, not a fast acrobatic monster. The blindfold, blun
 
 - **Examination:** intact iron, crimson cloth and restrained gold; attacks are taught with clear preparation poses.
 - **Fracture:** colder materials, visible cracks represented by color accents, and at most one simple afterimage for Rift Echo.
-- **Last Warden:** blackened metal, deep crimson and ember edges; the final attack receives a long, unmistakable anticipation pose whenever the combat timing allows it.
+- **Last Warden:** blackened metal, ash-white and ember edges; the final attack receives a long, unmistakable anticipation pose whenever the combat timing allows it.
 
 Keep the three existing combat phases and all existing attack timings authoritative. Visual timing must adapt to the combat event stream; never shorten or extend combat windows to match an animation.
 

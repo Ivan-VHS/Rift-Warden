@@ -44,8 +44,8 @@
         100,
         67
       ],
-      "material_mood": "worn_iron_crimson_gold",
-      "visual_state": "upright judge; hood and crown intact; warm torch rim",
+      "material_mood": "black_iron_ash_white_signal_yellow",
+      "visual_state": "upright judge; hood and blunt crown intact; narrow yellow edge on the maul and restrained warm brazier rim",
       "telegraph_readability": "raise maul above shoulder for high strike; point maul forward for thrust; rotate shoulders for sweep"
     },
     {
@@ -54,8 +54,8 @@
         66,
         34
       ],
-      "material_mood": "cold_iron_cracked_stone",
-      "visual_state": "dim the gold, brighten icy cracks with a single cyan material, add one short afterimage copy only on Rift Echo",
+      "material_mood": "cold_iron_ice_white_cracked_stone",
+      "visual_state": "dim the yellow trim, brighten cracks with pale ice-white material, add one short afterimage copy only on Rift Echo",
       "telegraph_readability": "show the first thrust clearly; use one delayed duplicate silhouette for the echo hit"
     },
     {
@@ -64,8 +64,8 @@
         33,
         0
       ],
-      "material_mood": "blackened_iron_deep_crimson_ember",
-      "visual_state": "shattered-crown look through material swap; ember edge on maul; reduce ambient fill",
+      "material_mood": "blackened_iron_ash_white_ember",
+      "visual_state": "shattered-crown look through material swap; restrained ember edge on maul; reduce ambient fill and preserve a clean weapon silhouette",
       "telegraph_readability": "hold a clear weapon pose before the unblockable strike; a flat warning ring is enough"
     }
   ],
@@ -92,7 +92,7 @@
     },
     {
       "attack": "hollow_bell",
-      "cue": "simple glowing bell-shaped mesh travels on a fixed path"
+      "cue": "the Warden strikes a fixed stone bell or iron gong with the maul; one low, pale ring travels across the floor, with no flying bell-shaped object"
     },
     {
       "attack": "kings_measure",
@@ -114,5 +114,23 @@
     "ranged weapon identity",
     "complex cloth simulation",
     "procedural volumetric destruction"
-  ]
+  ],
+  "palette": {
+    "dominant": [
+      "#151619",
+      "#2B2C30",
+      "#55575C"
+    ],
+    "secondary": [
+      "#E8E8E3",
+      "#EEF4F6"
+    ],
+    "signal": "#FFC928",
+    "phase_accents": {
+      "examination": "#FFC928",
+      "fracture": "#EEF4F6",
+      "last_warden": "#FF9624"
+    },
+    "rule": "Keep the Warden mostly black iron and ash-white. Yellow marks the maul edge and confirmed telegraphs; ice and ember remain phase accents."
+  }
 }
