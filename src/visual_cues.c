@@ -12,9 +12,18 @@ static uint16_t milliseconds_to_ticks(uint32_t milliseconds)
     return (uint16_t)((milliseconds * RW_TICK_RATE_HZ + 999u) / 1000u);
 }
 
+static uint16_t scaled_ticks(uint16_t base, int16_t scale_permille)
+{
+    uint32_t result = ((uint32_t)base * 1000u) / (uint32_t)scale_permille;
+    if (result == 0u) result = 1u;
+    if (result > UINT16_MAX) result = UINT16_MAX;
+    return (uint16_t)result;
+}
+
 static RwVisualAttackDef visual_attack_definition(const RwState *state)
 {
     RwVisualAttackDef def = { 1u, UINT32_C(0xffffc928) };
+    uint16_t windup;
     switch ((RwBossAttack)state->boss_attack) {
     case RW_ATTACK_BELL_STRIKE:
         def.base_windup_ticks = 84u;
@@ -58,6 +67,17 @@ static RwVisualAttackDef visual_attack_definition(const RwState *state)
     default:
         break;
     }
+
+    windup = scaled_ticks(def.base_windup_ticks, state->adaptive_scale_permille);
+    if (state->sequence_step > 0u && state->boss_attack == RW_ATTACK_DOUBLE_RUIN)
+        windup = milliseconds_to_ticks(250u);
+    else if (state->sequence_step > 0u && state->boss_attack == RW_ATTACK_RIFT_ECHO)
+        windup = milliseconds_to_ticks(150u);
+    if (state->phase == RW_PHASE_LAST_WARDEN)
+        windup = scaled_ticks(windup, 1250);
+    if (state->rage_active != 0u)
+        windup = scaled_ticks(windup, 1300);
+    def.base_windup_ticks = windup;
     return def;
 }
 
