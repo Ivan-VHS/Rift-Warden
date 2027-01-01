@@ -53,6 +53,25 @@ static void test_camera_and_triangle_render(void)
         if(color[index] != 0u && depth[index] != 0u) ++colored;
     }
     assert(colored > 100u);
+
+    memset(color,0,sizeof(color));
+    memset(depth,0,sizeof(depth));
+    {
+        uint8_t hidden_groups[RW_VISUAL_MAX_GROUPS] = {0u};
+        style.group_visibility = hidden_groups;
+        style.group_visibility_count = mesh.group_count;
+        assert(rw_hyr_render_mesh(&mesh,world,view_projection,target,&style,
+            &stats) == RW_VISUAL_OK);
+        assert(stats.triangles_hidden == 1u);
+        assert(stats.triangles_drawn == 0u);
+        for(index=0u;index<64u*64u;++index) assert(color[index] == 0u);
+
+        hidden_groups[0] = 1u;
+        assert(rw_hyr_render_mesh(&mesh,world,view_projection,target,&style,
+            &stats) == RW_VISUAL_OK);
+        assert(stats.triangles_hidden == 0u);
+        assert(stats.triangles_drawn >= 1u);
+    }
 }
 
 static void test_camera_rejects_degenerate_up(void)
