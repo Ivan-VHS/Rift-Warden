@@ -18,22 +18,29 @@
 - Added a modular circular Court of Verdict arena: wall blocks, pillars, gate, banners, braziers and judgement scales.
 - Added frost and ember material/ambience variants that reuse the same arena geometry.
 - Added boss phase presentation data aligned to Examination, Fracture and Last Warden.
+- Added a scene profile with combat-root bindings, establishing/duel cameras and render defaults.
 - Added art-direction documentation and low-complexity geometry budgets.
 - Added a bounded C17 OBJ/MTL loader with fixed vertex, triangle, material, group, line and face limits.
 - Added parser tests for fixture quads, negative indices, malformed faces and the actual three production OBJ assets.
+- Added a named material palette override API and per-group visibility mask for arena variants.
 - Added a HopeYouRise presentation adapter: camera builder, reversed-Z projection, triangle clipping, flat material lighting and depth-buffer rasterization.
-- Added a renderer test that checks visible color/depth writes on a headless surface.
+- Added headless tests for visible color/depth writes and group visibility.
 - Added CI checks for visual JSON, OBJ/MTL references, mesh loading, rendering, combat and the input adapter.
 
 ## Validation state
 
-The branch contains an expanded CI workflow that validates the visual JSON, OBJ face indices, material references, the standalone C17 core, visual mesh loading, HopeYouRise raster presentation and the input adapter. Results must be read from the GitHub Actions run for the latest PR head; no local build or passing CI result is claimed by this update.
+A structural audit of the three committed OBJ files now reports valid positive face indices and complete material references:
+- Warden: 299 vertices, 227 faces, 39 groups, 6 materials.
+- Champion: 189 vertices, 139 faces, 23 groups, 6 materials.
+- Court of Verdict: 851 vertices, 591 faces, 84 groups, 7 materials.
+
+GitHub Actions is configured to validate the JSON, OBJ/MTL assets, standalone C17 core, visual mesh loading, HopeYouRise raster presentation and input adapter. The current PR runs have not completed yet; no passing CI result is claimed.
 
 ## Remaining production gates
 
 1. DAK desktop host integration for window/surface lifecycle, scene loading, camera controls and packaging.
 2. Production character animation, combat-event-driven telegraphs, hit effects, HUD and accessibility.
-3. Full arena composition and encounter progression beyond the first Court of Verdict visual slice.
+3. Full arena progression beyond the first Court of Verdict visual slice, including wax-cellar and treasure-room encounters.
 4. Audio integration through the project's approved repository tooling; do not generate audio with Suno unless explicitly re-enabled.
 5. Performance checks, release builds and end-to-end boss-fight validation.
 
