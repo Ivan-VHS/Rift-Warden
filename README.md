@@ -29,15 +29,15 @@ The visual system follows the supplied 2027 art brief:
 - **Composition:** landscape framing keeps both fighters and every telegraph readable. Portrait dossiers and triptych boss-selection panels are presentation formats, not a restriction on the live combat camera.
 - **Interface:** diegetic bronze/iron frames and inscription details are allowed only when contrast, subtitles, remappable controls and accessibility remain clear.
 
-The game-owned visual contract lives in \`data/visual-profile.v1.json\` and \`data/visual-profile.v1.schema.json\`. The low-poly source geometry and presentation binding live under \`assets/\` and \`data/scene-presentation.v1.json\`.
+The game-owned visual contract lives in `data/visual-profile.v1.json` and `data/visual-profile.v1.schema.json`. The low-poly source geometry and presentation binding live under `assets/` and `data/scene-presentation.v1.json`.
 
 ### First asset set
 
-- \`assets/models/warden_lowpoly.obj\` — blindfolded medieval judge with a blunt crown, layered armor and execution maul.
-- \`assets/models/champion_lowpoly.obj\` — melee champion with sword and shield.
-- \`assets/arenas/court_of_verdict_lowpoly.obj\` — reusable circular court with gates, pillars, banners and braziers.
-- \`data/arena-visuals.v1.json\` and \`data/boss-visuals.v1.json\` — material variants and phase-aligned visual states.
-- \`data/scene-presentation.v1.json\` — model bindings, cameras and render defaults.
+- `assets/models/warden_lowpoly.obj` — blindfolded medieval judge with a blunt crown, layered armor and execution maul.
+- `assets/models/champion_lowpoly.obj` — melee champion with sword and shield.
+- `assets/arenas/court_of_verdict_lowpoly.obj` — reusable circular court with gates, pillars, banners and braziers.
+- `data/arena-visuals.v1.json` and `data/boss-visuals.v1.json` — material variants and phase-aligned visual states.
+- `data/scene-presentation.v1.json` — model bindings, cameras and render defaults.
 
 ## Combat invariants
 
@@ -77,7 +77,7 @@ See [Portfolio Integration Matrix](docs/PORTFOLIO_INTEGRATION_MATRIX.md) and [DA
 
 ## Audio direction
 
-\`data/audio-cue-sheet.v1.json\` defines three phase music states and semantic cues. It is a production brief for VentuSample, not a playable soundtrack or a claim that audio assets have already been authored. Music must leave space for telegraphs; attack cues cannot mask the direction or timing of a hit.
+`data/audio-cue-sheet.v1.json` defines three phase music states and semantic cues. It is a production brief for VentuSample, not a playable soundtrack or a claim that audio assets have already been authored. Music must leave space for telegraphs; attack cues cannot mask the direction or timing of a hit.
 
 ## Build and test
 
@@ -101,15 +101,15 @@ ctest --test-dir build/hyr --output-on-failure
 
 ## Repository layout
 
-- \`include/rift_warden/\` — public combat, presentation, mesh and HYR adapter interfaces.
-- \`src/\` — fixed duel, input bridge, presentation resolver, OBJ/MTL loader and HYR raster adapter.
-- \`tests/\` — combat, presentation, asset loader and renderer tests.
-- \`data/\` — versioned combat, arena, world, level, visual, presentation, input and audio profiles.
-- \`assets/\` — low-poly OBJ source meshes and MTL material libraries.
-- \`integrations/reaper/\` — policy source and assertion fixtures.
-- \`docs/\` — art direction, host contract, status and cross-repository integration notes.
-- \`tools/\` — standard-library content and asset validators.
-- \`.github/workflows/\` — core and HYR build/test gates.
+- `include/rift_warden/` — public combat, presentation, mesh and HYR adapter interfaces.
+- `src/` — fixed duel, input bridge, presentation resolver, OBJ/MTL loader and HYR raster adapter.
+- `tests/` — combat, presentation, asset loader and renderer tests.
+- `data/` — versioned combat, arena, world, level, visual, presentation, input and audio profiles.
+- `assets/` — low-poly OBJ source meshes and MTL material libraries.
+- `integrations/reaper/` — policy source and assertion fixtures.
+- `docs/` — art direction, host contract, status and cross-repository integration notes.
+- `tools/` — standard-library content and asset validators.
+- `.github/workflows/` — core and HYR build/test gates.
 
 ## Design pillars
 
