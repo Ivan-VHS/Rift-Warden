@@ -8,17 +8,19 @@ A fixed-arena 3D boss duel built as an independent game project. The game uses *
 
 This repository consolidates the current Rift Warden implementation from the DAK workstream into its own project.
 
-The initial committed slice contains:
+The current engineering slice contains:
 - a deterministic 120 Hz fixed-duel C17 combat core;
 - fixed player and boss root anchors, with body-only dodges;
 - a bounded three-frame action queue;
 - Strike startup, combo, Perfect Parry, Perfect Shift and Counter timing;
 - three boss phases and multi-hit attack sequences;
-- arena, boss attack, combat and input profiles;
+- a presentation-only visual cue bridge for phase materials, attack telegraphs and camera impulses;
+- an editable 18 × 18 metre low-poly arena OBJ/MTL blockout with 162 named modular pieces;
+- versioned arena, boss attack, combat, input and visual profiles;
 - unit tests and an optional HopeYouRise input adapter;
 - Reaper policy and assertion fixtures.
 
-This is the first engineering slice, not a claim that the full 3D production game is finished. A complete DAK desktop host, production character/environment models, animation rigs, cinematic presentation, audio integration, accessibility/UI and release packaging remain separate gates.
+This is a growing engineering vertical slice, not a claim that the full 3D production game is finished. Actual arena mesh assembly, a complete rendered host, production character models and animation rigs, cinematic presentation, audio integration, accessibility/UI and release packaging remain separate gates.
 
 ## Architecture and ownership
 
@@ -45,6 +47,14 @@ This is the first engineering slice, not a claim that the full 3D production gam
 
 WASD applies a bounded stance/spacing bias without moving either world-space root. The default mouse profile uses left-click for Strike and right-click for Parry; Shift activates contextual Slip/Pivot/Rift Shift. Space remains unassigned until the control-feel test establishes its role.
 
+## Visual direction and 3D production
+
+- `docs/ART_DIRECTION_AND_3D_CONCEPTS.md` translates the current concept sheets into a practical modular arena kit, a single reusable Warden model, three material-driven phases and clear melee telegraphs.
+- `data/visual-profile.v1.json` records palette, camera, module counts, material limits, attack cues and effect budgets.
+- `include/rift_warden/visual_cues.h` exposes a presentation-only frame derived from authoritative combat state. It never changes damage, health, phases or root positions.
+
+The target is cinematic scale through framing, lighting, fog and staging—not expensive geometry or simulation. The actual 3D render host remains a production gate.
+
 ## Build and test
 
 Requirements: CMake 3.20+, a C17 compiler, Git, and (for the HopeYouRise integration build) network access to fetch the pinned engine revision.
@@ -67,12 +77,14 @@ ctest --test-dir build/hyr --output-on-failure
 
 ## Repository layout
 
-- `include/rift_warden/` — public game and HopeYouRise adapter headers.
-- `src/` — deterministic combat implementation and input bridge.
-- `tests/` — headless combat and engine-adapter tests.
-- `data/` — versioned combat, attack, arena and input profiles.
+- `include/rift_warden/` — public game, visual cue and HopeYouRise adapter headers.
+- `src/` — deterministic combat, presentation cues and input bridge.
+- `assets/3d/` — editable low-poly OBJ/MTL arena, player and Warden blockouts.
+- `tests/` — headless combat, presentation and engine-adapter tests.
+- `data/` — versioned combat, attack, arena, input and visual profiles.
 - `integrations/reaper/` — policy source and assertion fixtures.
-- `docs/` — engine boundaries, status and cross-repository integration notes.
+- `docs/` — visual production bible, engine boundaries and development status.
+- `tools/` — dependency-free OBJ/MTL asset validator.
 - `.github/workflows/` — CI build/test gates.
 
 ## Design pillars

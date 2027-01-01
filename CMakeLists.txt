@@ -21,6 +21,7 @@ if(RW_FETCH_HOPE_YOU_RISE)
         GIT_REPOSITORY https://github.com/Ivan-VHS/HopeYouRise.git
         GIT_TAG 3a66ce6fe97b7a393c1bc4d063dd30db9b7eb17caa0ca326ea5c68cd053174c0
         GIT_SHALLOW FALSE
+        GIT_CONFIG init.defaultObjectFormat=sha256
         SOURCE_SUBDIR src/engine/hyr
     )
     FetchContent_MakeAvailable(hope_you_rise)
@@ -28,7 +29,9 @@ endif()
 
 add_library(rift_warden_core STATIC
     src/fixed_duel.c
+    src/visual_cues.c
     include/rift_warden/fixed_duel.h
+    include/rift_warden/visual_cues.h
 )
 target_include_directories(rift_warden_core PUBLIC include)
 target_compile_features(rift_warden_core PUBLIC c_std_17)
@@ -71,6 +74,17 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME rift-warden-fixed-duel COMMAND rift_warden_tests)
 
+    add_executable(rift_warden_visual_tests tests/test_visual_cues.c)
+    target_link_libraries(rift_warden_visual_tests PRIVATE rift_warden_core)
+    if(MSVC)
+        target_compile_options(rift_warden_visual_tests PRIVATE /W4 /UNDEBUG)
+    else()
+        target_compile_options(rift_warden_visual_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
+        )
+    endif()
+    add_test(NAME rift-warden-visual-cues COMMAND rift_warden_visual_tests)
+
     if(TARGET hyr)
         add_executable(rift_warden_hyr_input_tests tests/test_hyr_input_adapter.c)
         target_link_libraries(rift_warden_hyr_input_tests PRIVATE rift_warden_core)
@@ -88,3 +102,4 @@ endif()
 install(TARGETS rift_warden_core ARCHIVE DESTINATION lib)
 install(DIRECTORY include/rift_warden DESTINATION include)
 install(DIRECTORY data/ DESTINATION share/rift-warden)
+install(DIRECTORY assets/3d/ DESTINATION share/rift-warden/assets/3d)
