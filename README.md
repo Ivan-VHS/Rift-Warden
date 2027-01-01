@@ -42,6 +42,8 @@ This remains an engineering vertical slice, not a claim that the full production
 | Root translation | Disabled |
 | Dodge motion | Torso, shoulders, head and weight-shift pose channels |
 
+WASD applies a bounded stance/spacing bias without moving either world-space root. The default mouse profile uses left-click for Strike and right-click for Parry; Shift activates contextual Slip/Pivot/Rift Shift. Space remains unassigned until the control-feel test establishes its role.
+
 ## Build and test
 
 Requirements: CMake 3.20+, a C17 compiler, Git, and (for the HopeYouRise integration build) network access to fetch the pinned engine revision.

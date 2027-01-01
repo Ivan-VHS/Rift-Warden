@@ -113,6 +113,32 @@ static RwGeometryStatus add_cylinder_y(
     return RW_GEOMETRY_OK;
 }
 
+static RwGeometryStatus add_cylinder_z(
+    RwGeometryMesh *mesh, RwPoint3 center, float radius, float depth,
+    uint32_t color, unsigned segments)
+{
+    unsigned i;
+    const float half_depth = depth * 0.5f;
+    if (!(radius > 0.0f) || !(depth > 0.0f) || segments < 3u) {
+        return RW_GEOMETRY_INVALID_ARGUMENT;
+    }
+    for (i = 0u; i < segments; ++i) {
+        const float a0 = (2.0f * RW_PI_F * (float)i) / (float)segments;
+        const float a1 = (2.0f * RW_PI_F * (float)(i + 1u)) / (float)segments;
+        RwPoint3 f0 = point3(center.x + radius * cosf(a0), center.y + radius * sinf(a0), center.z + half_depth);
+        RwPoint3 f1 = point3(center.x + radius * cosf(a1), center.y + radius * sinf(a1), center.z + half_depth);
+        RwPoint3 b0 = point3(center.x + radius * cosf(a0), center.y + radius * sinf(a0), center.z - half_depth);
+        RwPoint3 b1 = point3(center.x + radius * cosf(a1), center.y + radius * sinf(a1), center.z - half_depth);
+        RwGeometryStatus status = push_quad(mesh, f0, f1, b1, b0, color);
+        if (status != RW_GEOMETRY_OK) return status;
+        status = push_triangle(mesh, point3(center.x, center.y, center.z + half_depth), f0, f1, color);
+        if (status != RW_GEOMETRY_OK) return status;
+        status = push_triangle(mesh, point3(center.x, center.y, center.z - half_depth), b1, b0, color);
+        if (status != RW_GEOMETRY_OK) return status;
+    }
+    return RW_GEOMETRY_OK;
+}
+
 static RwGeometryStatus add_cone_y(
     RwGeometryMesh *mesh, RwPoint3 center, float radius, float height,
     uint32_t color, unsigned segments)
@@ -382,15 +408,18 @@ RwGeometryStatus rw_geometry_build_boss(
     {
         const size_t first = mesh->count;
         if (style == RW_BOSS_VISUAL_FROST_BAILIFF) {
-            status = add_box(mesh, point3(-0.82f, 0.97f, 0.05f), point3(0.31f, 0.43f, 0.10f), trim);
+            status = add_cylinder_z(mesh, point3(-0.82f, 0.97f, 0.05f), 0.34f, 0.10f, trim, 12u);
             if (status != RW_GEOMETRY_OK) goto fail;
-            status = add_box(mesh, point3(-0.82f, 0.98f, 0.17f), point3(0.22f, 0.31f, 0.025f), armor);
+            status = add_cylinder_z(mesh, point3(-0.82f, 0.97f, 0.12f), 0.27f, 0.035f, armor, 12u);
             if (status != RW_GEOMETRY_OK) goto fail;
-            status = push_triangle(mesh, point3(-0.82f, 1.35f, 0.20f),
-                point3(-0.94f, 1.08f, 0.20f), point3(-0.70f, 1.08f, 0.20f), bright);
+            status = push_triangle(mesh, point3(-0.82f, 1.22f, 0.16f),
+                point3(-0.91f, 0.99f, 0.16f), point3(-0.73f, 0.99f, 0.16f), bright);
             if (status != RW_GEOMETRY_OK) goto fail;
-            status = push_triangle(mesh, point3(-0.82f, 0.61f, 0.20f),
-                point3(-0.94f, 0.88f, 0.20f), point3(-0.70f, 0.88f, 0.20f), bright);
+            status = push_triangle(mesh, point3(-0.91f, 0.99f, 0.16f),
+                point3(-0.82f, 0.72f, 0.16f), point3(-0.82f, 0.99f, 0.16f), bright);
+            if (status != RW_GEOMETRY_OK) goto fail;
+            status = push_triangle(mesh, point3(-0.73f, 0.99f, 0.16f),
+                point3(-0.82f, 0.99f, 0.16f), point3(-0.82f, 0.72f, 0.16f), bright);
             if (status != RW_GEOMETRY_OK) goto fail;
         } else {
             status = add_box(mesh, point3(-0.83f, 0.92f, 0.02f), point3(0.13f, 0.30f, 0.13f), armor);
