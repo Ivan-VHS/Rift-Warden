@@ -1,0 +1,100 @@
+{
+  "schema": "rift-warden.visual-profile",
+  "version": 1,
+  "rendering": {
+    "engine": "HopeYouRise",
+    "preferred_path": "hyr_render_plus CPU 3D rasterizer",
+    "simulation_rate_hz": 120,
+    "presentation_is_non_authoritative": true,
+    "camera": {
+      "mode": "fixed arena over-shoulder",
+      "fov_degrees": 48,
+      "intro_fov_degrees": 36,
+      "phase_transition_seconds": 0.9,
+      "max_trauma_impulse": 0.22
+    },
+    "lighting": {
+      "dynamic_key_lights": 2,
+      "baked_ambient_occlusion": true,
+      "volumetric_fog": false,
+      "use_simple_depth_fog": true,
+      "post_processing_stack": ["aces_tonemap", "subtle_vignette"]
+    }
+  },
+  "palette": {
+    "coal": "#17181B",
+    "iron": "#303238",
+    "stone": "#55575A",
+    "ash": "#D8DADD",
+    "bone": "#F2F2EE",
+    "warden_yellow": "#FFC928",
+    "forge_ember": "#ED6B35",
+    "ice_light": "#D8E8EF"
+  },
+  "arena": {
+    "id": "judgement_coliseum",
+    "combat_footprint_m": [18, 18],
+    "floor": {
+      "shape": "16-sided ring platform",
+      "radial_segments": 16,
+      "material_slots": ["stone", "iron", "warden_yellow"],
+      "damage_decals_max": 12
+    },
+    "modules": [
+      { "id": "wall_straight_4m", "primitive": "cuboid", "count": 8 },
+      { "id": "arch_round_4m", "primitive": "box_columns_plus_wedge_keystone", "count": 4 },
+      { "id": "pillar_square_3m", "primitive": "beveled_cuboid", "count": 6 },
+      { "id": "stair_3step", "primitive": "stacked_boxes", "count": 4 },
+      { "id": "banner_crown", "primitive": "plane_plus_rod", "count": 8 },
+      { "id": "brazier_low", "primitive": "octagonal_prism_plus_flame_billboard", "count": 4 },
+      { "id": "throne_dais", "primitive": "box_steps", "count": 1 },
+      { "id": "rift_ring", "primitive": "12_segment_ring", "count": 1 }
+    ],
+    "reusable_variants": ["frozen_ring", "fallen_forge", "forgotten_amphitheatre"],
+    "variant_changes": ["material_palette", "skybox", "fog_tint", "decal_set", "light_color"]
+  },
+  "player": {
+    "silhouette": "compact duelist with readable shoulder line and short ragged cloak",
+    "mesh_parts_max": 14,
+    "materials_max": 3,
+    "weapon": "single-handed longsword",
+    "root_translation": false,
+    "allowed_pose_channels": ["torso_twist", "shoulder_dip", "head_lean", "weight_shift"]
+  },
+  "boss": {
+    "id": "rift_warden",
+    "height_m": 2.55,
+    "silhouette": "broad iron judge, narrow crown helm, one oversized pauldron, long execution sword",
+    "mesh_parts_max": 24,
+    "materials_max": 4,
+    "weapon": "two-handed execution sword",
+    "root_translation": false,
+    "phase_materials": {
+      "EXAMINATION": { "base": "iron", "accent": "warden_yellow", "material_id": "IRON" },
+      "FRACTURE": { "base": "coal", "accent": "forge_ember", "material_id": "FRACTURED_IRON" },
+      "LAST_WARDEN": { "base": "ash", "accent": "warden_yellow", "material_id": "ASHEN_STEEL" }
+    },
+    "phase_changes_use": ["material_swap", "emissive_crack_decals", "banner_state", "light_color"],
+    "phase_changes_do_not_use": ["new_skeleton", "unique_high_poly_model", "dynamic_cloth_simulation"]
+  },
+  "telegraphs": {
+    "BELL_STRIKE": { "shape": "high", "cue": "blade held overhead; yellow edge light" },
+    "IRON_VERDICT": { "shape": "thrust", "cue": "pointed blade and narrow white floor line" },
+    "BROKEN_CROWN": { "shape": "sweep", "cue": "wide shoulder turn and curved floor marker" },
+    "DOUBLE_RUIN": { "shape": "sequence", "cue": "two short yellow pulses with a readable gap" },
+    "RIFT_ECHO": { "shape": "delayed_sweep", "cue": "one translucent after-image; no shield or tether" },
+    "HOLLOW_BELL": { "shape": "projectile", "cue": "single visible bell-wave disc" },
+    "KINGS_MEASURE": { "shape": "three_part_sweep", "cue": "three floor ticks with irregular cadence" },
+    "EMPTY_GUARD": { "shape": "bait", "cue": "open guard and brief neutral pause" },
+    "FINAL_SILENCE": { "shape": "unblockable", "cue": "white blade silhouette and strong floor flash" }
+  },
+  "effect_budgets": {
+    "simultaneous_sparks_max": 48,
+    "simultaneous_smoke_puffs_max": 12,
+    "simultaneous_embers_max": 24,
+    "after_images_max": 1,
+    "screen_shake_events_per_hit": 1,
+    "destructible_environment": false,
+    "runtime_generated_geometry": false
+  }
+}
