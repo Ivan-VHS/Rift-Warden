@@ -17,6 +17,7 @@ OBJ_FILES = (
 JSON_FILES = (
     Path("data/arena-visuals.v1.json"),
     Path("data/boss-visuals.v1.json"),
+    Path("data/scene-presentation.v1.json"),
 )
 INDEX_RE = re.compile(r"^-?\d+(?:/[^/]*)?$")
 
@@ -107,6 +108,7 @@ def main() -> int:
         validate_obj(relative)
     arena = validate_json(JSON_FILES[0])
     boss = validate_json(JSON_FILES[1])
+    scene = validate_json(JSON_FILES[2])
 
     for key in ("source_model", "material_library"):
         if not (ROOT / arena.get(key, "")).is_file():
@@ -114,6 +116,30 @@ def main() -> int:
     for key in ("model", "material_library"):
         if not (ROOT / boss.get(key, "")).is_file():
             fail(f"boss profile points to missing {key}: {boss.get(key)!r}")
+
+    arena_data = scene.get("arena", {})
+    for key in ("model", "material_library", "visual_profile"):
+        if not (ROOT / arena_data.get(key, "")).is_file():
+            fail(f"scene profile points to missing arena {key}: {arena_data.get(key)!r}")
+    for key in ("boss_visual_profile",):
+        if not (ROOT / scene.get(key, "")).is_file():
+            fail(f"scene profile points to missing {key}: {scene.get(key)!r}")
+    actors = scene.get("actors", [])
+    if len(actors) < 2:
+        fail("scene profile must contain the champion and the boss")
+    for actor in actors:
+        for key in ("model", "material_library"):
+            if not (ROOT / actor.get(key, "")).is_file():
+                fail(f"scene actor {actor.get('id')!r} points to missing {key}: {actor.get(key)!r}")
+    cameras = scene.get("cameras", [])
+    if len(cameras) < 2:
+        fail("scene profile must include establishing and duel cameras")
+    for camera in cameras:
+        fov = camera.get("vertical_fov_degrees", 0)
+        near = camera.get("near_plane", 0)
+        far = camera.get("far_plane", 0)
+        if not (10 < fov < 120 and 0 < near < far):
+            fail(f"invalid camera projection in scene profile: {camera.get('id')!r}")
 
     print("RIFT WARDEN visual assets: OK")
     return 0
