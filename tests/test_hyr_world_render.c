@@ -1,0 +1,61 @@
+#include "rift_warden/hyr_world_render.h"
+#include "rift_warden/campaign.h"
+
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+
+#define TEST_WIDTH 160u
+#define TEST_HEIGHT 120u
+#define TEST_PIXELS (TEST_WIDTH * TEST_HEIGHT)
+
+static uint64_t image_hash(const uint32_t *pixels, size_t count)
+{
+    uint64_t hash = UINT64_C(1469598103934665603);
+    size_t i;
+    for (i=0u;i<count;++i) hash = (hash ^ pixels[i]) * UINT64_C(1099511628211);
+    return hash;
+}
+
+int main(void)
+{
+    uint32_t color[TEST_PIXELS];
+    uint32_t depth[TEST_PIXELS];
+    Hyr3DTarget target;
+    RwWorldRenderState state;
+    uint64_t first_hash;
+    unsigned room;
+    memset(&target,0,sizeof(target));
+    memset(&state,0,sizeof(state));
+    target.color_argb=color;
+    target.depth24=depth;
+    target.color_bytes=sizeof(color);
+    target.depth_bytes=sizeof(depth);
+    target.width=TEST_WIDTH;
+    target.height=TEST_HEIGHT;
+    target.pitch_pixels=TEST_WIDTH;
+
+    assert(rw_hyr_world_render(target,RW_WORLD_HOME_HUB,0u,&state)==RW_WORLD_RENDER_OK);
+    first_hash=image_hash(color,TEST_PIXELS);
+    assert(first_hash!=0u);
+    {
+        size_t nonzero_depth=0u;
+        size_t i;
+        for(i=0u;i<TEST_PIXELS;++i) if(depth[i]!=0u) ++nonzero_depth;
+        assert(nonzero_depth>250u);
+    }
+    for(room=0u;room<RW_CAMPAIGN_ROOM_COUNT;++room){
+        uint64_t hash;
+        memset(color,0,sizeof(color));
+        memset(depth,0,sizeof(depth));
+        assert(rw_hyr_world_render(target,(uint8_t)room,(uint64_t)room*120u+1u,&state)==RW_WORLD_RENDER_OK);
+        hash=image_hash(color,TEST_PIXELS);
+        assert(hash!=first_hash);
+    }
+    assert(rw_hyr_world_render(target,250u,1000u,&state)==RW_WORLD_RENDER_INVALID_ARGUMENT);
+    target.depth_bytes=1u;
+    assert(rw_hyr_world_render(target,RW_WORLD_HOME_HUB,1001u,&state)==RW_WORLD_RENDER_INVALID_ARGUMENT);
+    puts("Rift Warden HopeYouRise world render tests passed.");
+    return 0;
+}
