@@ -1,0 +1,75 @@
+# RIFT WARDEN — Visual Direction and Low-Poly Asset Slice
+
+Status: first production-oriented visual asset slice. This document turns the concept frames into a buildable art direction; it does not claim that the DAK host already displays these OBJ files.
+
+## Identity
+
+RIFT WARDEN is a medieval fantasy arena boss-fight game built around close-quarters melee combat. Its visual mix is storybook-scale fantasy, ominous winter folklore, grotesque court ritual and dry, darkly comic pomp. The world should feel old, inhabited, slightly absurd and dangerous.
+
+The target is a widescreen, IMAX-like *presentation*: strong silhouettes, layered foreground/midground/background, monumental architecture, sharp light-dark separation and a restrained color accent. This is a composition and camera goal, not a requirement for expensive geometry or photorealistic materials.
+
+## Visual pillars
+
+1. **Judgment and stigma:** scales, verdict seals, blindfolds, worn banners, public notice boards, scarred stone and ceremonial weapons.
+2. **Darkness with readable silhouettes:** black iron, cold moonlight, low ground haze and warm brazier pools. Keep the fighter and weapon edges readable against the background.
+3. **Winter and punishment:** snow caps, simple ice shards, frost-colored stone, breath haze and a small number of sharp white accents.
+4. **Hell and wax:** charcoal vaults, ember grates, soot, candles, melted wax and wet stone. Use flat geometry and material changes instead of fluid simulation.
+5. **Speed and impact:** anticipation poses, weapon arcs, one-frame hit flashes, short camera impulse and a few simple streak meshes. Do not rely on expensive motion blur.
+6. **Treasure and hidden rooms:** reusable chests, barrels, shelves, wax-sealed ledgers, coins and simple clustered props.
+
+## Geometry doctrine: cinematic image, cheap scene
+
+- Use flat-shaded meshes built from boxes, six- or eight-sided cylinders, four-sided pyramids and simple planes.
+- Reuse one circular arena kit for multiple encounters. Change materials, lighting, group visibility and a small number of props to produce the frost and ember variants.
+- Keep all important surfaces readable without textures. Base color plus a roughness-like material preset is enough for the first playable slice.
+- Prefer rigid-part character construction and short keyed transforms. The cape is a fixed panel; it is not cloth-simulated.
+- Use static braziers and low-count mesh flames before considering particles. No volumetric smoke, fluid wax, dynamic chains, procedural fractures or complex destruction in the first pass.
+- Reserve detail for the silhouette, weapon, boss face and arena focal point. Background stonework may be repeated modules.
+- The combat core remains authoritative. Scene meshes, lighting, animation, camera, HUD and effects may observe combat events but may not change health, phase, hit confirmation or root positions.
+
+## First asset set
+
+| Asset | File | Construction |
+| --- | --- | --- |
+| Rift Warden / Judge | `assets/models/warden_lowpoly.obj` | Box-built armor, blunt crown, blindfold, rigid cape panel and maul |
+| Player champion | `assets/models/champion_lowpoly.obj` | Simple armor, sword and eight-sided shield |
+| Court of Verdict | `assets/arenas/court_of_verdict_lowpoly.obj` | Circular platform, repeated walls and pillars, gate, banners, braziers and scales |
+| Frost / ember variants | `data/arena-visuals.v1.json` | Shared geometry with material and group toggles |
+| Boss phase look | `data/boss-visuals.v1.json` | Three visual states mapped to existing combat phases |
+
+All OBJ files are intentionally texture-free and use named groups so that parts can be transformed or recolored independently. Material libraries use a small palette and can be replaced per arena variant.
+
+## Arena variants
+
+### The Court of Verdict — frost
+
+A snowbound fortress court with a cracked circular stone platform, gold judgement rings, red verdict banners, a high gate, thin ground haze and cold moonlight. Warm braziers provide local pools of amber light. Ice shards are simple static pyramids rather than simulated ice.
+
+### The Vault of Sentence — ember
+
+Reuse the same platform, wall kit, pillars, gate, banners and braziers. Shift the palette to charcoal, black iron, dark crimson and ember orange. Replace snow ambience with a low smoke plane and ash motes only if the host already has a cheap particle path. The first implementation does not need lava simulation.
+
+## Boss presentation
+
+The Warden is broad and heavy, not a fast acrobatic monster. The blindfold, blunt crown, shield-like breastplate and execution maul make its judgement motif readable at a distance.
+
+- **Examination:** intact iron, crimson cloth and restrained gold; attacks are taught with clear preparation poses.
+- **Fracture:** colder materials, visible cracks represented by color accents, and at most one simple afterimage for Rift Echo.
+- **Last Warden:** blackened metal, deep crimson and ember edges; the final attack receives a long, unmistakable anticipation pose whenever the combat timing allows it.
+
+Keep the three existing combat phases and all existing attack timings authoritative. Visual timing must adapt to the combat event stream; never shorten or extend combat windows to match an animation.
+
+## Camera and performance targets
+
+- Deliver a 16:9 establishing composition and a readable close combat framing.
+- Use one primary directional light and one warm fill source in the first scene.
+- Use static geometry and baked/material color variation before adding dynamic shadows.
+- The initial scene budget is approximately 1,200 arena triangles and 500 boss triangles; these are targets, not claims about final raster cost.
+- Keep decorative effects bounded. The current visual profile caps the conceptual budget at 24 decorative particles; the combat simulation does not depend on them.
+- Preserve the 120 Hz fixed combat tick. Rendering may run at a different frame rate.
+
+## Integration boundary and next gate
+
+The current HopeYouRise consumer boundary exposes 3D triangle clipping, rasterization, depth testing and matrix helpers, but this repository does not yet contain an OBJ importer or a production DAK scene host. The current files are valid source assets and a tested content contract, not a claim that the models are already visible in a running game.
+
+Next engineering gate: add a bounded OBJ/MTL loader or a compile-time mesh baker, feed the resulting triangles to the HopeYouRise raster path, then wire the scene presentation into the DAK host. Keep the combat core unchanged and add screenshot/regression coverage for both arena palettes.
