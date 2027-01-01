@@ -1,0 +1,101 @@
+{
+  "schema": "rift-warden.arena-visuals.v1",
+  "source_model": "assets/arenas/court_of_unfinished_stories_lowpoly.obj",
+  "material_library": "assets/arenas/arena_lowpoly.mtl",
+  "geometry_style": "flat_shaded_modular_lowpoly",
+  "reuse_policy": "one_mesh_two_material_and_group_variants",
+  "camera": {
+    "aspect_ratio": "16:9",
+    "vertical_fov_degrees": 42,
+    "framing": "wide establishing shot; close combat framing keeps both fighters readable",
+    "camera_motion": "presentation_only_never_changes_combat_roots"
+  },
+  "render_budget": {
+    "target_triangles": 1200,
+    "material_count": 7,
+    "dynamic_lights": 2,
+    "shadow_casters": 8,
+    "maximum_decorative_particles": 24,
+    "texture_maps_required": false,
+    "normal_maps_required": false,
+    "volumetric_fog_required": false
+  },
+  "variants": [
+    {
+      "id": "frost_court",
+      "title_en": "The Court of Unfinished Stories — Frost",
+      "title_ru": "Двор Незавершённых Историй — Иней",
+      "palette": {
+        "stone": "#697783",
+        "stone_dark": "#202A34",
+        "iron": "#394A57",
+        "gold": "#C89A45",
+        "crimson": "#6C1E2D",
+        "ember": "#FF7A35",
+        "ice": "#C5E4F2"
+      },
+      "atmosphere": {
+        "key_light": "cold_moon",
+        "fill_light": "warm_braziers",
+        "fog": "thin_ground_haze",
+        "weather": "light_snow",
+        "ground": "frost_over_cracked_stone"
+      },
+      "group_visibility": {
+        "default_visible": true,
+        "overrides": {
+          "ice_shard_left": true,
+          "ice_shard_right": true,
+          "ice_shard_rear": true
+        }
+      }
+    },
+    {
+      "id": "last_eclipse",
+      "title_en": "The Court of Unfinished Stories — Last Eclipse",
+      "title_ru": "Двор Незавершённых Историй — Последнее затмение",
+      "palette": {
+        "stone": "#413B38",
+        "stone_dark": "#171414",
+        "iron": "#292629",
+        "gold": "#C58A37",
+        "crimson": "#541B20",
+        "ember": "#FF5A1F",
+        "ice": "#453A39"
+      },
+      "atmosphere": {
+        "key_light": "low_ember_bounce",
+        "fill_light": "dim_candle_gold",
+        "fog": "low_smoke_planes",
+        "weather": "falling_ash",
+        "ground": "wet_black_stone"
+      },
+      "group_visibility": {
+        "default_visible": true,
+        "overrides": {
+          "ice_shard_left": false,
+          "ice_shard_right": false,
+          "ice_shard_rear": false
+        }
+      }
+    }
+  ],
+  "modules": [
+    "circular_duel_platform",
+    "concentric_verdict_rings",
+    "broken_wall_segments",
+    "square_judgement_pillars",
+    "iron_gate_and_bars",
+    "flat_banner_panels",
+    "static_braziers",
+    "judgement_scales",
+    "four_step_entry"
+  ],
+  "gameplay_contract": {
+    "combat_authority": "rift_warden_core",
+    "player_root_locked": true,
+    "boss_root_locked": true,
+    "arena_geometry_is_non_authoritative": true,
+    "decoration_must_not_occlude_attack_telegraphs": true
+  }
+}
