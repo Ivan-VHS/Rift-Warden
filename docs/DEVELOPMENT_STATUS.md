@@ -9,7 +9,7 @@
 - Headless combat and HopeYouRise input adapter regression tests.
 - Presentation-only `RwVisualFrame` mapping phase materials, attack telegraphs, camera impulses and victory/defeat focus without mutating combat state.
 - Versioned arena, boss attack, combat, input and visual JSON profiles.
-- Editable low-poly arena blockout in OBJ/MTL: 1,285 vertices, 1,062 polygon faces, 163 named pieces and 8 materials.
+- Editable low-poly arena blockout in OBJ/MTL: 1,305 vertices, 1,062 polygon faces, 162 named pieces and 8 materials.
 - Low-cost 3D art direction: one modular arena kit, three material/decal variants, one boss base model with three material phases.
 - Reaper policy and assertion fixtures.
 - HopeYouRise integration boundary and pinned dependency configuration.
