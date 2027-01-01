@@ -20,6 +20,10 @@ The short story is about recovering seven seals to close a small Rift beneath a 
 
 ## Gameplay and progression
 
+- One game-session orchestrator connects the home hub, room entry, fixed-duel ticks, health sync, potion use, victory rewards and return-home flow.
+- Each of the seven guardians has its own three-phase attack-pattern profile; equipment modifiers affect confirmed damage in the shared combat core.
+- HopeYouRise renders procedural 3D blockout scenes for the hub and seven arenas, including player and Warden silhouettes driven by pose channels.
+
 - Deterministic 120 Hz melee duel: Strike, Parry, Slip, Pivot, Rift Shift and Counter.
 - Linear room unlocks, first-clear seals, coins and replay support without duplicate first-clear payouts.
 - Weapon upgrades increase outgoing damage; armour upgrades reduce incoming damage.
@@ -66,8 +70,8 @@ python -m reaper integrations/reaper/project_tests.rpr
 - include/rift_warden/ — public game contracts.
 - data/ — versioned arena, attack, input, campaign and concept profiles.
 - integrations/reaper/ — .rpr project/content validation and assertions.
-- assets/concepts/ — visual concept references.
-- docs/ — campaign, art direction, status and cross-repository ownership.
+- assets/concepts/ — staging directory for the fifteen concept references; see its README for the companion pack.
+- docs/ — campaign, art direction, world renderer, pipeline ownership and status.
 - tests/ — deterministic headless combat, input and campaign tests.
 
 ## Production boundary

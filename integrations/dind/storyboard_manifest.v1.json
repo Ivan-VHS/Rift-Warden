@@ -1,0 +1,15 @@
+{
+  "schema": "rift-warden.dind-handoff.v1",
+  "project": "RIFT WARDEN — The Seven Seals of the Last Hearth",
+  "source_cinematics": "data/cinematics.v1.json",
+  "source_concepts": "data/concepts.v1.json",
+  "render_profile": {"aspect_ratio": "16:9", "width": 1920, "height": 1080, "fps": 24},
+  "sequences": [
+    {"id": "cinematic.opening", "timeline_order": 1, "camera_language": "monumental establishing shots then intimate inserts"},
+    {"id": "cinematic.hub_briefing", "timeline_order": 2, "camera_language": "warm, character-led medium framing"},
+    {"id": "cinematic.guardian_intros", "timeline_order": 3, "camera_language": "one readable guardian silhouette per chamber"},
+    {"id": "cinematic.final_gate", "timeline_order": 4, "camera_language": "low-angle reveal returning to the fixed duel camera"},
+    {"id": "cinematic.ending", "timeline_order": 5, "camera_language": "quiet wide sunrise and warm hub return"}
+  ],
+  "handoff_status": "storyboard and shot specification only; no video render is claimed"
+}

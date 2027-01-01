@@ -33,7 +33,7 @@ No hub service can alter the authoritative duel state directly; it configures th
 | 6 | Crownless Court | The Crownless Regent | Multi-hit sequence and phase awareness | 225 coins + Crown Seal |
 | 7 | The Last Gate | RIFT WARDEN | Three-phase final duel; close the Rift | 400 coins + Last Seal |
 
-The campaign state enforces linear unlocks. Cleared chambers may be replayed, but their first-clear rewards are not duplicated.
+The campaign state enforces linear unlocks. Each chamber also selects a distinct guardian attack profile across the three boss phases. Cleared chambers may be replayed, but their first-clear rewards are not duplicated.
 
 ## Gameplay systems in this increment
 
@@ -44,6 +44,7 @@ The campaign state enforces linear unlocks. Cleared chambers may be replayed, bu
 - Paid rest at The Last Hearth restores the campaign health value.
 - A field-by-field campaign hash avoids hashing compiler padding.
 - Room-entry, duel-start, potion, clear, purchase, rest and campaign-completion events are versioned in the campaign state.
+- A game-session layer runs the hub-to-duel-to-reward loop and reports room-cleared, player-down and campaign-complete transitions.
 
 ## Fifteen concept references
 

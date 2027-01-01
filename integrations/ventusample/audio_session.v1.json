@@ -1,0 +1,12 @@
+{
+  "schema": "rift-warden.ventusample-handoff.v1",
+  "project": "RIFT WARDEN",
+  "source_cues": "data/audio_cues.v1.json",
+  "audio_owner": "VentuSample",
+  "mix_contract": {"sample_rate_hz": 48000, "bit_depth": 24, "channels": 2, "container": "WAV PCM", "true_peak_ceiling_dbfs": -1.0},
+  "stems": ["music", "ambience", "combat_sfx", "ui_sfx", "boss_signature"],
+  "loop_policy": "music and ambience loop at declared bar boundaries; boss phase changes use short crossfades",
+  "game_event_inputs": ["attack_telegraph", "attack_active", "attack_recovered", "perfect_parry", "perfect_shift", "counter", "boss_phase_changed", "boss_defeated", "player_defeated"],
+  "suno_policy": "disabled",
+  "handoff_status": "cue map and export requirements only; audio files are not yet rendered"
+}

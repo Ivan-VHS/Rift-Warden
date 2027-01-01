@@ -1,0 +1,38 @@
+{
+  "schema": "rift-warden.audio-cues.v1",
+  "authoring_owner": "VentuSample",
+  "policy": {
+    "suno": "disabled",
+    "generation": "authored or synthesized with repository-owned and local tools only",
+    "master_format": {"sample_rate_hz": 48000, "bit_depth": 24, "channels": 2, "container": "WAV PCM"},
+    "mix_priority": "combat tells, parry and counter transients must remain readable above music",
+    "delivery_status": "cue specification only; audio renders are not yet produced"
+  },
+  "music_cues": [
+    {"id": "music.home.last_hearth", "scene": "The Last Hearth", "bpm": 76, "meter": "4/4", "loop_bars": 16, "mood": "warm hearthlight, worn strings, gentle hand percussion and a hopeful medieval refrain"},
+    {"id": "music.room.bellfoundry", "scene": "Bellfoundry Steps", "bpm": 96, "meter": "4/4", "loop_bars": 8, "mood": "bronze resonance, low strings and measured forge percussion"},
+    {"id": "music.room.ash_orchard", "scene": "Ash Orchard", "bpm": 102, "meter": "6/8", "loop_bars": 8, "mood": "rustling strings, woody pulse and uneasy folk melody"},
+    {"id": "music.room.drowned_gallery", "scene": "Drowned Gallery", "bpm": 82, "meter": "4/4", "loop_bars": 8, "mood": "submerged bells, bowed glass and restrained low drones"},
+    {"id": "music.room.tollkeepers_causeway", "scene": "Tollkeeper's Causeway", "bpm": 108, "meter": "4/4", "loop_bars": 8, "mood": "tolling iron, steady marching pulse and river-dark strings"},
+    {"id": "music.room.knotted_vows", "scene": "Chapel of Knotted Vows", "bpm": 88, "meter": "3/4", "loop_bars": 8, "mood": "candlelit choir, muted organ and tense ritual rhythm"},
+    {"id": "music.room.crownless_court", "scene": "Crownless Court", "bpm": 112, "meter": "4/4", "loop_bars": 8, "mood": "storm brass, royal fragments and heavy war drums"},
+    {"id": "music.room.last_gate", "scene": "The Last Gate", "bpm": 120, "meter": "4/4", "loop_bars": 8, "mood": "monumental dark-fantasy orchestra with a restrained Rift motif"},
+    {"id": "music.boss.phase_1", "scene": "Rift Warden — The Examination", "bpm": 104, "meter": "4/4", "loop_bars": 8, "mood": "measured ceremonial threat"},
+    {"id": "music.boss.phase_2", "scene": "Rift Warden — The Fracture", "bpm": 116, "meter": "4/4", "loop_bars": 8, "mood": "more urgent percussion, denser strings and fractured motif"},
+    {"id": "music.boss.phase_3", "scene": "Rift Warden — The Last Warden", "bpm": 124, "meter": "4/4", "loop_bars": 8, "mood": "final orchestral lift and clear rhythmic drive"}
+  ],
+  "sfx_cues": [
+    {"id": "sfx.telegraph.bell", "trigger": "boss telegraph begins", "duration_ms": 450, "priority": "high"},
+    {"id": "sfx.telegraph.sweep", "trigger": "wide sweep tell", "duration_ms": 300, "priority": "high"},
+    {"id": "sfx.parry.perfect", "trigger": "perfect parry confirmed", "duration_ms": 220, "priority": "critical"},
+    {"id": "sfx.shift.slip", "trigger": "Slip confirmed", "duration_ms": 180, "priority": "high"},
+    {"id": "sfx.shift.pivot", "trigger": "Pivot confirmed", "duration_ms": 180, "priority": "high"},
+    {"id": "sfx.shift.rift", "trigger": "Rift Shift confirmed", "duration_ms": 260, "priority": "high"},
+    {"id": "sfx.counter.hit", "trigger": "Counter hit confirmed", "duration_ms": 360, "priority": "critical"},
+    {"id": "sfx.player.hit", "trigger": "player takes damage", "duration_ms": 240, "priority": "high"},
+    {"id": "sfx.guard.bait", "trigger": "Empty Guard bait is triggered", "duration_ms": 280, "priority": "high"},
+    {"id": "sfx.room.clear", "trigger": "guardian defeated and seal earned", "duration_ms": 1400, "priority": "high"},
+    {"id": "sfx.player.down", "trigger": "player health reaches zero", "duration_ms": 900, "priority": "high"},
+    {"id": "sfx.ui.confirm", "trigger": "hub interaction confirmed", "duration_ms": 100, "priority": "normal"}
+  ]
+}
