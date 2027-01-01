@@ -1,0 +1,77 @@
+#include "rift_warden/hyr_visual_renderer.h"
+
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+static void test_camera_and_triangle_render(void)
+{
+    static const char obj[] =
+        "o test_triangle\n"
+        "v -0.9 -0.8 0\n"
+        "v 0.9 -0.8 0\n"
+        "v 0 0.9 0\n"
+        "usemtl default\n"
+        "f 1 2 3\n";
+    RwVisualMesh mesh;
+    RwVisualCamera camera = {
+        {0.0f,0.0f,3.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,1.0f,0.0f},
+        60.0f,0.1f,20.0f
+    };
+    float view_projection[16];
+    float world[16] = {
+        1.0f,0.0f,0.0f,0.0f,
+        0.0f,1.0f,0.0f,0.0f,
+        0.0f,0.0f,1.0f,0.0f,
+        0.0f,0.0f,0.0f,1.0f
+    };
+    uint32_t color[64u * 64u];
+    uint32_t depth[64u * 64u];
+    Hyr3DTarget target = {
+        color,depth,sizeof(color),sizeof(depth),64u,64u,64u
+    };
+    RwVisualRenderStyle style;
+    RwVisualRenderStats stats;
+    size_t index;
+    size_t colored = 0u;
+
+    memset(color,0,sizeof(color));
+    memset(depth,0,sizeof(depth));
+    assert(rw_obj_load_memory(&mesh,obj,sizeof(obj)-1u) == RW_VISUAL_OK);
+    assert(rw_visual_camera_build_view_projection(&camera,64u,64u,
+        view_projection) == RW_VISUAL_OK);
+    rw_visual_render_style_default(&style);
+    assert(rw_hyr_render_mesh(&mesh,world,view_projection,target,&style,
+        &stats) == RW_VISUAL_OK);
+    assert(stats.triangles_submitted == 1u);
+    assert(stats.triangles_after_clip >= 1u);
+    assert(stats.triangles_drawn >= 1u);
+
+    for(index=0u;index<64u*64u;++index) {
+        if(color[index] != 0u && depth[index] != 0u) ++colored;
+    }
+    assert(colored > 100u);
+}
+
+static void test_camera_rejects_degenerate_up(void)
+{
+    RwVisualCamera camera = {
+        {0.0f,0.0f,3.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,1.0f},
+        60.0f,0.1f,20.0f
+    };
+    float matrix[16];
+    assert(rw_visual_camera_build_view_projection(&camera,64u,64u,matrix) ==
+        RW_VISUAL_INVALID_ARGUMENT);
+}
+
+int main(void)
+{
+    test_camera_and_triangle_render();
+    test_camera_rejects_degenerate_up();
+    puts("RIFT WARDEN HopeYouRise visual renderer tests: OK");
+    return 0;
+}
