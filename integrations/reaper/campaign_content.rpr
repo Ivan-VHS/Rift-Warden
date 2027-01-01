@@ -47,6 +47,8 @@ export make RW_STORY_BEATS := [
     "The Rift Warden is defeated, released from the oath and the breach is closed."
 ]
 export make RW_COMBAT_MODIFIERS := [1000, 1125, 1250, 1375, 0, 75, 150, 225]
+export make RW_GAME_SESSION_PHASES := ["home", "in_duel", "room_cleared", "player_down", "complete"]
+export make RW_WORLD_RENDER_CONTRACT := ["HopeYouRise", "reversed_z_depth24", "GGX_ACES_materials", "fixed_120_hz_ambience"]
 
 export craft rwc_text_valid(value) {
     yield kind(value) == "text" and size(value) > 0
@@ -58,10 +60,11 @@ export craft rwc_integer_between(value, minimum, maximum) {
 }
 
 export craft rwc_room_valid(room) {
-    when kind(room) != "list" or size(room) != 6 { yield false }
+    when kind(room) != "list" or size(room) != 7 { yield false }
     yield rwc_text_valid(room[0]) and rwc_text_valid(room[1]) and
         rwc_text_valid(room[2]) and rwc_text_valid(room[3]) and
-        rwc_text_valid(room[4]) and rwc_integer_between(room[5], 1, 1000)
+        rwc_text_valid(room[4]) and rwc_integer_between(room[5], 1, 1000) and
+        rwc_integer_between(room[6], 0, 6)
 }
 
 export craft rwc_concept_valid(concept) {
@@ -83,7 +86,8 @@ export craft rw_game_content_valid() {
          RW_GAME_TICK_RATE_HZ != 120 or RW_CAMPAIGN_ROOM_COUNT != 7 or
          RW_ART_CONCEPT_COUNT != 15 or RW_HUB_ID != "the_last_hearth" or
          size(RW_CAMPAIGN_ROOMS) != 7 or size(RW_ART_CONCEPTS) != 15 or
-         size(RW_HUB_SERVICES) != 5 or size(RW_STORY_BEATS) != 4 {
+         size(RW_HUB_SERVICES) != 5 or size(RW_STORY_BEATS) != 4 or
+         size(RW_GAME_SESSION_PHASES) != 5 or size(RW_WORLD_RENDER_CONTRACT) != 4 {
         yield false
     }
     yield rwc_room_valid(RW_CAMPAIGN_ROOMS[0]) and
@@ -108,5 +112,17 @@ export craft rw_game_content_valid() {
         rwc_concept_valid(RW_ART_CONCEPTS[12]) and
         rwc_concept_valid(RW_ART_CONCEPTS[13]) and
         rwc_concept_valid(RW_ART_CONCEPTS[14]) and
-        rwc_combat_modifier_valid(1375, 225)
+        rwc_combat_modifier_valid(1375, 225) and
+        RW_GAME_SESSION_PHASES[0] == "home" and
+        RW_GAME_SESSION_PHASES[4] == "complete" and
+        RW_WORLD_RENDER_CONTRACT[0] == "HopeYouRise" and
+        RW_WORLD_RENDER_CONTRACT[1] == "reversed_z_depth24"
+}
+
+export craft rw_world_render_contract_valid() {
+    yield size(RW_WORLD_RENDER_CONTRACT) == 4 and
+        RW_WORLD_RENDER_CONTRACT[0] == "HopeYouRise" and
+        RW_WORLD_RENDER_CONTRACT[1] == "reversed_z_depth24" and
+        RW_WORLD_RENDER_CONTRACT[2] == "GGX_ACES_materials" and
+        RW_WORLD_RENDER_CONTRACT[3] == "fixed_120_hz_ambience"
 }

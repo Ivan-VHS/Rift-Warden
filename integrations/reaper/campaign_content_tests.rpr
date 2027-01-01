@@ -10,3 +10,7 @@ assert(not game["rwc_combat_modifier_valid"](2200,225), "excess weapon multiplie
 assert(not game["rwc_combat_modifier_valid"](1000,700), "excess armour reduction rejected")
 assert(game["RW_CAMPAIGN_ROOM_COUNT"] == 7, "campaign count is exactly seven rooms")
 assert(game["RW_ART_CONCEPT_COUNT"] == 15, "art catalogue contains fifteen concepts")
+assert(game["RW_GAME_SESSION_PHASES"][0] == "home", "game session starts in home hub")
+assert(game["RW_GAME_SESSION_PHASES"][4] == "complete", "game session has a completion phase")
+assert(game["rw_world_render_contract_valid"](), "HopeYouRise world-render contract is declared")
+assert(game["RW_CAMPAIGN_ROOMS"][6][6] == 6, "final room selects the final Warden attack pattern")

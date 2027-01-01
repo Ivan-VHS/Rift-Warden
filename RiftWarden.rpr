@@ -16,6 +16,7 @@ export make RW_PROJECT_HOME_HUB := "the_last_hearth"
 export craft rw_project_contract_valid() {
     yield RW_PROJECT_SCHEMA == "rift-warden.project/v1" and
         campaign["rw_game_content_valid"]() and
+        campaign["rw_world_render_contract_valid"]() and
         duel["rw_root_lock_valid"]([0,0,0],[0,0,-4.5]) and
         duel["rw_integer_between"](RW_PROJECT_ROOM_COUNT,7,7) and
         duel["rw_integer_between"](RW_PROJECT_CONCEPT_COUNT,15,15)
