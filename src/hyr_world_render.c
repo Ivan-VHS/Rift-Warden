@@ -53,22 +53,6 @@ static const HyrAnimClip kAccentClip = {
     0u
 };
 
-static uint32_t channel_lerp(uint32_t a, uint32_t b, uint32_t weight, uint32_t scale)
-{
-    const uint32_t av = (a >> 0u) & 0xFFu;
-    const uint32_t bv = (b >> 0u) & 0xFFu;
-    return ((av * (scale - weight)) + (bv * weight)) / scale;
-}
-
-static uint32_t blend_argb(uint32_t top, uint32_t bottom, uint32_t weight, uint32_t scale)
-{
-    const uint32_t a = channel_lerp(top >> 24u, bottom >> 24u, weight, scale);
-    const uint32_t r = channel_lerp((top >> 16u) & 0xFFu, (bottom >> 16u) & 0xFFu, weight, scale);
-    const uint32_t g = channel_lerp((top >> 8u) & 0xFFu, (bottom >> 8u) & 0xFFu, weight, scale);
-    const uint32_t b = channel_lerp(top & 0xFFu, bottom & 0xFFu, weight, scale);
-    return (a << 24u) | (r << 16u) | (g << 8u) | b;
-}
-
 static uint32_t shade_material(uint32_t argb, RwVec3 normal, float roughness, float metallic)
 {
     const Hyr3DVec3 n = { normal.x, normal.y, normal.z };
@@ -259,7 +243,7 @@ static int draw_scene_props(Hyr3DTarget target, uint8_t room_id, const RwPalette
 }
 
 static int draw_character(
-    Hyr3DTarget target, const RwState *duel, int boss)
+    Hyr3DTarget target, const RwState *duel, int boss, uint8_t room_id)
 {
     const float q15 = 1.0f / 32767.0f;
     const float root_x = boss != 0 ?
@@ -279,10 +263,22 @@ static int draw_character(
     const float scale = boss != 0 ? 1.18f : 1.0f;
     const float x = root_x + stance + (boss != 0 ? 0.0f : weight);
     const float z = root_z;
-    const uint32_t armour = boss != 0 ? 0xFF282936u : 0xFF3A414Du;
-    const uint32_t cloth = boss != 0 ? 0xFF663D59u : 0xFF883D43u;
-    const uint32_t metal = boss != 0 ? 0xFF99815Cu : 0xFFB1A18Au;
-    const uint32_t weapon = boss != 0 ? 0xFF8270B5u : 0xFFD0D2D5u;
+    uint32_t armour = boss != 0 ? 0xFF282936u : 0xFF3A414Du;
+    uint32_t cloth = boss != 0 ? 0xFF663D59u : 0xFF883D43u;
+    uint32_t metal = boss != 0 ? 0xFF99815Cu : 0xFFB1A18Au;
+    uint32_t weapon = boss != 0 ? 0xFF8270B5u : 0xFFD0D2D5u;
+    if (boss != 0) {
+        switch ((RwRoomId)room_id) {
+        case RW_ROOM_BELLFOUNDRY: armour=0xFF66513Bu; cloth=0xFF8F4D30u; metal=0xFFB58B4Eu; weapon=0xFFC39A56u; break;
+        case RW_ROOM_ASH_ORCHARD: armour=0xFF38372Fu; cloth=0xFF713A35u; metal=0xFF8E7650u; weapon=0xFF9D533Au; break;
+        case RW_ROOM_DROWNED_GALLERY: armour=0xFF29464Au; cloth=0xFF365D68u; metal=0xFF87B0AEu; weapon=0xFF72BFC5u; break;
+        case RW_ROOM_TOLLKEEPERS_CAUSEWAY: armour=0xFF363C40u; cloth=0xFF665C49u; metal=0xFF9A8B70u; weapon=0xFFB2A58Du; break;
+        case RW_ROOM_KNOTTED_VOWS_CHAPEL: armour=0xFF544347u; cloth=0xFF803C48u; metal=0xFFC1A27Au; weapon=0xFFD0B48Du; break;
+        case RW_ROOM_CROWNLESS_COURT: armour=0xFF343746u; cloth=0xFF733B4Au; metal=0xFFB39A6Cu; weapon=0xFFC5A66Fu; break;
+        case RW_ROOM_LAST_GATE: armour=0xFF242433u; cloth=0xFF57385Fu; metal=0xFF8C7AAFu; weapon=0xFFA78DE5u; break;
+        default: break;
+        }
+    }
     const float torso_y = root_y + 1.42f * scale - dip;
     const float shoulder_x = x + twist;
     const float head_y = root_y + 2.48f * scale + head;
@@ -317,9 +313,10 @@ static int draw_character(
                     0.065f * scale, 0.78f * scale, 0.07f * scale, weapon, 0.32f, 0.68f);
 }
 
-static int draw_battle_characters(Hyr3DTarget target, const RwState *duel)
+static int draw_battle_characters(Hyr3DTarget target, const RwState *duel, uint8_t room_id)
 {
-    return draw_character(target, duel, 0) && draw_character(target, duel, 1);
+    return draw_character(target, duel, 0, room_id) &&
+           draw_character(target, duel, 1, room_id);
 }
 
 static int target_valid(Hyr3DTarget target)
@@ -408,7 +405,7 @@ RwWorldRenderStatus rw_hyr_world_render(
         !draw_box(target, 7.0f, 2.6f, 0.0f, 0.25f, 2.6f, 5.0f, palette->wall, 0.9f, 0.0f) ||
         !draw_arch(target, palette) ||
         !draw_scene_props(target, room_id, palette, frame) ||
-        (duel_state != NULL && !draw_battle_characters(target, duel_state))) {
+        (duel_state != NULL && !draw_battle_characters(target, duel_state, room_id))) {
         return RW_WORLD_RENDER_ENGINE_ERROR;
     }
     return RW_WORLD_RENDER_OK;
