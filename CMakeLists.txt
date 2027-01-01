@@ -50,6 +50,10 @@ if(TARGET hyr)
     target_compile_definitions(rift_warden_core PUBLIC RW_HAS_HYR=1)
 endif()
 
+if(UNIX)
+    target_link_libraries(rift_warden_core PUBLIC m)
+endif()
+
 if(MSVC)
     target_compile_options(rift_warden_core PRIVATE /W4 /sdl)
 else()
