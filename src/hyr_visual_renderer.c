@@ -271,6 +271,7 @@ RwVisualStatus rw_hyr_render_mesh(
         active_style->diffuse_strength > 2.0f ||
         (active_style->group_visibility == NULL &&
             active_style->group_visibility_count != 0u) ||
+        active_style->group_visibility_count > RW_VISUAL_MAX_GROUPS ||
         (active_style->group_visibility != NULL &&
             active_style->group_visibility_count < mesh->group_count) ||
         !vec3_normalize(active_style->light_direction, &light_direction)) {
