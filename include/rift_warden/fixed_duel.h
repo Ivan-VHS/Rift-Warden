@@ -109,6 +109,9 @@ typedef struct RwConfig {
     uint16_t strike_startup_ticks;
     uint16_t combo_timeout_ticks;
     uint16_t reserved;
+    /* 1000 is neutral; campaign upgrades are bounded by rw_config_validate. */
+    uint16_t player_damage_permille;
+    uint16_t incoming_damage_reduction_permille;
 } RwConfig;
 
 typedef struct RwInput {

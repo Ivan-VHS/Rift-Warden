@@ -139,6 +139,19 @@ static uint8_t action_priority(uint8_t action)
     }
 }
 
+static uint32_t scaled_player_outgoing(const RwConfig *config, uint32_t damage)
+{
+    const uint32_t scaled = (damage * (uint32_t)config->player_damage_permille) / 1000u;
+    return scaled == 0u ? 1u : scaled;
+}
+
+static uint32_t scaled_player_incoming(const RwConfig *config, uint32_t damage)
+{
+    const uint32_t multiplier = 1000u - (uint32_t)config->incoming_damage_reduction_permille;
+    const uint32_t scaled = (damage * multiplier) / 1000u;
+    return scaled == 0u ? 1u : scaled;
+}
+
 static int32_t clamp_q15(int32_t value)
 {
     if (value < -32767) return -32767;
@@ -288,7 +301,7 @@ static void boss_take_hit(RwState *state, uint32_t damage, int counter)
     }
 }
 
-static void resolve_defense(RwState *state)
+static void resolve_defense(RwState *state, const RwConfig *config)
 {
     const RwAttackDef def = attack_definition((RwBossAttack)state->boss_attack);
     const uint8_t matching_shift =
@@ -331,7 +344,7 @@ static void resolve_defense(RwState *state)
         update_adaptive_scale(state);
         return;
     }
-    player_take_hit(state, def.damage);
+    player_take_hit(state, scaled_player_incoming(config, def.damage));
     state->boss_mode = RW_BOSS_RECOVERY;
     state->recovery_remaining = scaled_ticks(def.recovery_ticks, state->adaptive_scale_permille);
     if (state->rage_active != 0u)
@@ -386,7 +399,8 @@ static void resolve_pending_strike(RwState *state, const RwConfig *config)
 
     chain = state->player_combo_count >= 3u ? 0u : state->player_combo_count;
     multiplier = (uint16_t)(1000u + chain * 250u);
-    damage = ((uint32_t)base_damage * multiplier) / 1000u;
+    damage = ((uint32_t)base_damage * multiplier * (uint32_t)config->player_damage_permille) / 1000000u;
+    if (damage == 0u) damage = 1u;
     boss_take_hit(state, damage, 0);
     state->player_combo_count = (uint16_t)(chain + 1u);
     state->player_combo_multiplier_permille = multiplier;
@@ -417,7 +431,7 @@ static void process_action(RwState *state, const RwConfig *config, RwInput input
     if (action == RW_ACTION_STRIKE) {
         if (state->boss_attack == RW_ATTACK_EMPTY_GUARD &&
             state->boss_mode == RW_BOSS_TELEGRAPH && state->empty_guard_active != 0u) {
-            player_take_hit(state, 60u);
+            player_take_hit(state, scaled_player_incoming(config, 60u));
             state->event_mask |= RW_EVENT_GUARD_BAIT;
             return;
         }
@@ -463,7 +477,7 @@ static void process_action(RwState *state, const RwConfig *config, RwInput input
             state->counter_elapsed_ticks >= config->counter_window_start_ticks &&
             state->counter_elapsed_ticks <= config->counter_window_end_ticks &&
             state->boss_mode == RW_BOSS_STAGGERED) {
-            boss_take_hit(state, 240u, 1);
+            boss_take_hit(state, scaled_player_outgoing(config, 240u), 1);
             state->counter_available = 0u;
             state->player_combo_count = 0u;
             state->player_combo_multiplier_permille = 1000u;
@@ -513,6 +527,8 @@ RwConfig rw_default_config(void)
     config.input_buffer_ticks = RW_INPUT_BUFFER_CAPACITY;
     config.strike_startup_ticks = RW_MS_TICKS(200u);
     config.combo_timeout_ticks = RW_MS_TICKS(420u);
+    config.player_damage_permille = 1000u;
+    config.incoming_damage_reduction_permille = 0u;
     return config;
 }
 
@@ -530,7 +546,9 @@ RwStatus rw_config_validate(const RwConfig *config)
         config->input_buffer_ticks == 0u ||
         config->input_buffer_ticks > RW_INPUT_BUFFER_CAPACITY ||
         config->strike_startup_ticks == 0u ||
-        config->combo_timeout_ticks == 0u || config->reserved != 0u)
+        config->combo_timeout_ticks == 0u || config->reserved != 0u ||
+        config->player_damage_permille < 500u || config->player_damage_permille > 2000u ||
+        config->incoming_damage_reduction_permille > 500u)
         return RW_INVALID_ARGUMENT;
     return RW_OK;
 }
@@ -634,7 +652,7 @@ RwStatus rw_step(RwState *state, const RwConfig *config_in)
             state->boss_mode = RW_BOSS_ACTIVE;
             state->active_remaining = attack_definition((RwBossAttack)state->boss_attack).active_ticks;
             state->event_mask |= RW_EVENT_ATTACK_ACTIVE;
-            resolve_defense(state);
+            resolve_defense(state, &config);
         }
         break;
     case RW_BOSS_ACTIVE:
