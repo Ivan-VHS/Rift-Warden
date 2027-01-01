@@ -347,6 +347,19 @@ RwVisualStatus rw_mtl_load_memory(
     return rw_visual_mesh_validate(mesh);
 }
 
+RwVisualStatus rw_visual_material_set_color(
+    RwVisualMesh *mesh,
+    const char *name,
+    uint32_t color_argb)
+{
+    int index;
+    if (mesh == NULL || name == NULL) return RW_VISUAL_INVALID_ARGUMENT;
+    index = rw_visual_material_index(mesh, name);
+    if (index < 0) return RW_VISUAL_INVALID_ARGUMENT;
+    mesh->materials[index].color_argb = color_argb;
+    return RW_VISUAL_OK;
+}
+
 RwVisualStatus rw_visual_mesh_validate(const RwVisualMesh *mesh)
 {
     uint32_t index;
