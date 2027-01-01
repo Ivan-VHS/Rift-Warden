@@ -12,7 +12,7 @@ The world-render adapter turns the seven campaign rooms and The Last Hearth hub 
 
 ## Current coverage
 
-The hub has hearth, map table, counter and warm light. The seven room renderers have room-specific architectural landmarks and palettes: hanging bell, ash trees, submerged columns, bridge/toll booth, candlelit altar, throne and Rift arch.
+The hub has hearth, map table, counter and warm light. The seven room renderers have room-specific architectural landmarks and palettes: hanging bell, ash trees, submerged columns, bridge/toll booth, candlelit altar, throne and Rift arch. Combat rooms also draw player and guardian blockout characters from the live fixed-duel body-pose channels while leaving both Q16 world roots untouched.
 
 ## Build
 

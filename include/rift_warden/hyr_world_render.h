@@ -5,6 +5,7 @@
 
 #include "hyr/hyr_animation.h"
 #include "hyr/hyr_render_plus.h"
+#include "rift_warden/fixed_duel.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -39,6 +40,7 @@ typedef struct RwWorldRenderState {
 RwWorldRenderStatus rw_hyr_world_render(
     Hyr3DTarget target,
     uint8_t room_id,
+    const RwState *duel_state,
     uint64_t simulation_tick,
     RwWorldRenderState *render_state
 );

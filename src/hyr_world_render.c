@@ -258,6 +258,70 @@ static int draw_scene_props(Hyr3DTarget target, uint8_t room_id, const RwPalette
     }
 }
 
+static int draw_character(
+    Hyr3DTarget target, const RwState *duel, int boss)
+{
+    const float q15 = 1.0f / 32767.0f;
+    const float root_x = boss != 0 ?
+        (float)duel->boss_root_q16[0] / (float)RW_Q16_ONE :
+        (float)duel->player_root_q16[0] / (float)RW_Q16_ONE;
+    const float root_y = boss != 0 ?
+        (float)duel->boss_root_q16[1] / (float)RW_Q16_ONE :
+        (float)duel->player_root_q16[1] / (float)RW_Q16_ONE;
+    const float root_z = boss != 0 ?
+        (float)duel->boss_root_q16[2] / (float)RW_Q16_ONE :
+        (float)duel->player_root_q16[2] / (float)RW_Q16_ONE;
+    const float stance = (float)duel->stance_bias_x_q15 * q15 * 0.18f;
+    const float twist = (float)duel->torso_twist_q15 * q15 * 0.22f;
+    const float dip = (float)duel->shoulder_dip_q15 * q15 * 0.12f;
+    const float head = (float)duel->head_lean_q15 * q15 * 0.12f;
+    const float weight = (float)duel->weight_shift_q15 * q15 * 0.13f;
+    const float scale = boss != 0 ? 1.18f : 1.0f;
+    const float x = root_x + stance + (boss != 0 ? 0.0f : weight);
+    const float z = root_z;
+    const uint32_t armour = boss != 0 ? 0xFF282936u : 0xFF3A414Du;
+    const uint32_t cloth = boss != 0 ? 0xFF663D59u : 0xFF883D43u;
+    const uint32_t metal = boss != 0 ? 0xFF99815Cu : 0xFFB1A18Au;
+    const uint32_t weapon = boss != 0 ? 0xFF8270B5u : 0xFFD0D2D5u;
+    const float torso_y = root_y + 1.42f * scale - dip;
+    const float shoulder_x = x + twist;
+    const float head_y = root_y + 2.48f * scale + head;
+
+    if (!draw_box(target, x, root_y + 0.42f * scale, z,
+                  0.18f * scale, 0.43f * scale, 0.20f * scale, armour, 0.68f, 0.22f) ||
+        !draw_box(target, x - 0.19f * scale, root_y + 0.43f * scale, z,
+                  0.14f * scale, 0.43f * scale, 0.18f * scale, armour, 0.72f, 0.12f) ||
+        !draw_box(target, x + 0.19f * scale, root_y + 0.43f * scale, z,
+                  0.14f * scale, 0.43f * scale, 0.18f * scale, armour, 0.72f, 0.12f) ||
+        !draw_box(target, x, torso_y, z,
+                  0.42f * scale, 0.65f * scale, 0.30f * scale, armour, 0.55f, 0.28f) ||
+        !draw_box(target, x - 0.03f * scale, torso_y - 0.06f * scale, z + 0.31f * scale,
+                  0.33f * scale, 0.51f * scale, 0.08f * scale, cloth, 0.9f, 0.0f) ||
+        !draw_box(target, shoulder_x - 0.52f * scale, torso_y + 0.05f * scale, z,
+                  0.16f * scale, 0.49f * scale, 0.17f * scale, armour, 0.6f, 0.22f) ||
+        !draw_box(target, shoulder_x + 0.52f * scale, torso_y + 0.08f * scale, z,
+                  0.16f * scale, (0.45f - dip) * scale, 0.17f * scale, armour, 0.6f, 0.22f) ||
+        !draw_box(target, x, head_y, z,
+                  0.28f * scale, 0.31f * scale, 0.26f * scale, metal, 0.48f, 0.24f) ||
+        !draw_box(target, x, root_y + 1.0f * scale, z,
+                  0.37f * scale, 0.09f * scale, 0.31f * scale, metal, 0.42f, 0.38f)) return 0;
+
+    if (boss != 0) {
+        const uint32_t crown = duel->phase == RW_PHASE_LAST_WARDEN ? 0xFF9C75D8u : metal;
+        return draw_box(target, x, root_y + 2.84f * scale, z,
+                        0.34f * scale, 0.11f * scale, 0.31f * scale, crown, 0.35f, 0.55f) &&
+               draw_box(target, x - 0.82f * scale, root_y + 1.25f * scale, z - 0.12f,
+                        0.09f * scale, 0.95f * scale, 0.10f * scale, weapon, 0.28f, 0.65f);
+    }
+    return draw_box(target, x + 0.78f * scale + twist, root_y + 1.27f * scale, z - 0.12f,
+                    0.065f * scale, 0.78f * scale, 0.07f * scale, weapon, 0.32f, 0.68f);
+}
+
+static int draw_battle_characters(Hyr3DTarget target, const RwState *duel)
+{
+    return draw_character(target, duel, 0) && draw_character(target, duel, 1);
+}
+
 static int target_valid(Hyr3DTarget target)
 {
     size_t pixels;
@@ -298,6 +362,7 @@ static int advance_accent(RwWorldRenderState *state, uint8_t room_id, uint64_t t
 RwWorldRenderStatus rw_hyr_world_render(
     Hyr3DTarget target,
     uint8_t room_id,
+    const RwState *duel_state,
     uint64_t simulation_tick,
     RwWorldRenderState *render_state)
 {
@@ -309,7 +374,9 @@ RwWorldRenderStatus rw_hyr_world_render(
     uint32_t frame;
     uint32_t palette_index;
     if (!target_valid(target) || render_state == NULL ||
-        (room_id != RW_WORLD_HOME_HUB && room_id >= RW_CAMPAIGN_ROOM_COUNT)) {
+        (room_id != RW_WORLD_HOME_HUB && room_id >= RW_CAMPAIGN_ROOM_COUNT) ||
+        (room_id != RW_WORLD_HOME_HUB && duel_state == NULL) ||
+        (duel_state != NULL && rw_validate_state(duel_state) != RW_OK)) {
         return RW_WORLD_RENDER_INVALID_ARGUMENT;
     }
     for (y = 0u; y < sizeof(render_state->reserved); ++y) {
@@ -340,7 +407,8 @@ RwWorldRenderStatus rw_hyr_world_render(
         !draw_box(target, -7.0f, 2.6f, 0.0f, 0.25f, 2.6f, 5.0f, palette->wall, 0.9f, 0.0f) ||
         !draw_box(target, 7.0f, 2.6f, 0.0f, 0.25f, 2.6f, 5.0f, palette->wall, 0.9f, 0.0f) ||
         !draw_arch(target, palette) ||
-        !draw_scene_props(target, room_id, palette, frame)) {
+        !draw_scene_props(target, room_id, palette, frame) ||
+        (duel_state != NULL && !draw_battle_characters(target, duel_state))) {
         return RW_WORLD_RENDER_ENGINE_ERROR;
     }
     return RW_WORLD_RENDER_OK;

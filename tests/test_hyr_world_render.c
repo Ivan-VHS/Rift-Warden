@@ -36,7 +36,7 @@ int main(void)
     target.height=TEST_HEIGHT;
     target.pitch_pixels=TEST_WIDTH;
 
-    assert(rw_hyr_world_render(target,RW_WORLD_HOME_HUB,0u,&state)==RW_WORLD_RENDER_OK);
+    assert(rw_hyr_world_render(target,RW_WORLD_HOME_HUB,NULL,0u,&state)==RW_WORLD_RENDER_OK);
     first_hash=image_hash(color,TEST_PIXELS);
     assert(first_hash!=0u);
     {
@@ -49,13 +49,16 @@ int main(void)
         uint64_t hash;
         memset(color,0,sizeof(color));
         memset(depth,0,sizeof(depth));
-        assert(rw_hyr_world_render(target,(uint8_t)room,(uint64_t)room*120u+1u,&state)==RW_WORLD_RENDER_OK);
+        RwState duel;
+        assert(rw_init(&duel,NULL)==RW_OK);
+        assert(rw_hyr_world_render(target,(uint8_t)room,&duel,(uint64_t)room*120u+1u,&state)==RW_WORLD_RENDER_OK);
         hash=image_hash(color,TEST_PIXELS);
         assert(hash!=first_hash);
     }
-    assert(rw_hyr_world_render(target,250u,1000u,&state)==RW_WORLD_RENDER_INVALID_ARGUMENT);
+    assert(rw_hyr_world_render(target,250u,NULL,1000u,&state)==RW_WORLD_RENDER_INVALID_ARGUMENT);
+    assert(rw_hyr_world_render(target,0u,NULL,1000u,&state)==RW_WORLD_RENDER_INVALID_ARGUMENT);
     target.depth_bytes=1u;
-    assert(rw_hyr_world_render(target,RW_WORLD_HOME_HUB,1001u,&state)==RW_WORLD_RENDER_INVALID_ARGUMENT);
+    assert(rw_hyr_world_render(target,RW_WORLD_HOME_HUB,NULL,1001u,&state)==RW_WORLD_RENDER_INVALID_ARGUMENT);
     puts("Rift Warden HopeYouRise world render tests passed.");
     return 0;
 }
