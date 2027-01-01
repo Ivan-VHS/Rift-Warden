@@ -1,0 +1,129 @@
+{
+  "schema": "rift-warden.scene-presentation.v1",
+  "scene_id": "court_of_verdict",
+  "display_name_en": "The Court of Verdict",
+  "display_name_ru": "Двор Вердикта",
+  "arena": {
+    "model": "assets/arenas/court_of_verdict_lowpoly.obj",
+    "material_library": "assets/arenas/arena_lowpoly.mtl",
+    "visual_profile": "data/arena-visuals.v1.json",
+    "initial_variant": "frost_verdict",
+    "alternate_variant": "ember_sentence"
+  },
+  "boss_visual_profile": "data/boss-visuals.v1.json",
+  "actors": [
+    {
+      "id": "champion",
+      "model": "assets/models/champion_lowpoly.obj",
+      "material_library": "assets/models/champion_lowpoly.mtl",
+      "combat_root_binding": "player_root",
+      "model_scale": 0.92,
+      "model_yaw_degrees": 180,
+      "forward_axis": [
+        0,
+        0,
+        1
+      ],
+      "root_translation_source": "combat_state_only"
+    },
+    {
+      "id": "rift_warden",
+      "model": "assets/models/warden_lowpoly.obj",
+      "material_library": "assets/models/warden_lowpoly.mtl",
+      "combat_root_binding": "boss_root",
+      "model_scale": 0.88,
+      "model_yaw_degrees": 0,
+      "forward_axis": [
+        0,
+        0,
+        1
+      ],
+      "root_translation_source": "combat_state_only"
+    }
+  ],
+  "cameras": [
+    {
+      "id": "arena_establishing",
+      "position": [
+        0,
+        8,
+        16
+      ],
+      "target": [
+        0,
+        1.4,
+        -2.2
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "vertical_fov_degrees": 48,
+      "near_plane": 0.1,
+      "far_plane": 80,
+      "purpose": "wide cinematic arena introduction"
+    },
+    {
+      "id": "boss_duel",
+      "position": [
+        0,
+        3.8,
+        8.5
+      ],
+      "target": [
+        0,
+        1.55,
+        -2.35
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "vertical_fov_degrees": 42,
+      "near_plane": 0.1,
+      "far_plane": 60,
+      "purpose": "readable melee fight framing"
+    }
+  ],
+  "render_style": {
+    "aspect_ratio": "16:9",
+    "flat_shading": true,
+    "ambient_strength": 0.34,
+    "diffuse_strength": 0.78,
+    "light_direction": [
+      0.35,
+      0.8,
+      0.48
+    ],
+    "reversed_z": true,
+    "dynamic_shadows": false,
+    "texture_maps_required": false,
+    "shader_graph_required": false
+  },
+  "combat_presentation_contract": {
+    "camera_and_meshes_are_non_authoritative": true,
+    "root_translation_allowed": false,
+    "root_rotation_authority": "combat_core",
+    "allowed_visual_motion": [
+      "torso_twist",
+      "shoulder_dip",
+      "head_lean",
+      "weapon_arc"
+    ],
+    "events_drive": [
+      "boss_phase_materials",
+      "telegraph_pose",
+      "hit_flash",
+      "camera_impulse"
+    ],
+    "presentation_must_not_change": [
+      "health",
+      "damage",
+      "attack_window",
+      "hit_confirmation",
+      "boss_phase"
+    ]
+  }
+}
