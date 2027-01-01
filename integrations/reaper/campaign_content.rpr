@@ -12,13 +12,13 @@ export make RW_HUB_ID := "the_last_hearth"
 export make RW_HUB_TITLE := "The Last Hearth"
 
 export make RW_CAMPAIGN_ROOMS := [
-    ["bellfoundry", "Bellfoundry Steps", "bronze_and_slate", "The Bell-Ringer", "teach_parry_and_counter", 100],
-    ["ash_orchard", "Ash Orchard", "cinderwood", "The Ash Matron", "read_delayed_sweep", 125],
-    ["drowned_gallery", "Drowned Gallery", "flooded_marble", "The Drowned Knight", "read_echo_tell", 150],
-    ["tollkeepers_causeway", "Tollkeeper's Causeway", "mossed_bridge", "The Tollkeeper", "reject_false_opening", 175],
-    ["knotted_vows_chapel", "Chapel of Knotted Vows", "wax_and_glass", "The Vow-Eater", "perfect_defence_counter", 200],
-    ["crownless_court", "Crownless Court", "storm_worn_hall", "The Crownless Regent", "survive_three_hit_sequence", 225],
-    ["last_gate", "The Last Gate", "unfinished_cathedral", "RIFT WARDEN", "close_the_rift", 400]
+    ["bellfoundry", "Bellfoundry Steps", "bronze_and_slate", "The Bell-Ringer", "teach_parry_and_counter", 100, 0],
+    ["ash_orchard", "Ash Orchard", "cinderwood", "The Ash Matron", "read_delayed_sweep", 125, 1],
+    ["drowned_gallery", "Drowned Gallery", "flooded_marble", "The Drowned Knight", "read_echo_tell", 150, 2],
+    ["tollkeepers_causeway", "Tollkeeper's Causeway", "mossed_bridge", "The Tollkeeper", "reject_false_opening", 175, 3],
+    ["knotted_vows_chapel", "Chapel of Knotted Vows", "wax_and_glass", "The Vow-Eater", "perfect_defence_counter", 200, 4],
+    ["crownless_court", "Crownless Court", "storm_worn_hall", "The Crownless Regent", "survive_three_hit_sequence", 225, 5],
+    ["last_gate", "The Last Gate", "unfinished_cathedral", "RIFT WARDEN", "close_the_rift", 400, 6]
 ]
 
 export make RW_ART_CONCEPTS := [
