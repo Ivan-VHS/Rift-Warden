@@ -1,12 +1,12 @@
 # RIFT WARDEN — Visual Direction and Low-Poly Asset Slice
 
-Status: first production-oriented visual asset slice. This document turns the concept frames into a buildable art direction; it does not claim that the DAK host already displays these OBJ files.
+Status: first production-oriented visual asset slice with a bounded in-memory OBJ/MTL loader. The DAK host does not yet display these assets in a running scene.
 
 ## Identity
 
-RIFT WARDEN is a medieval fantasy arena boss-fight game built around close-quarters melee combat. Its visual mix is storybook-scale fantasy, ominous winter folklore, grotesque court ritual and dry, darkly comic pomp. The world should feel old, inhabited, slightly absurd and dangerous.
+RIFT WARDEN is a medieval fantasy arena boss-fight game built around close-quarters melee combat with swords, shields, axes, mauls and other cold weapons. Its visual mix is storybook-scale fantasy, ominous winter folklore, grotesque court ritual and dry, darkly comic pomp. The world should feel old, inhabited, slightly absurd and dangerous.
 
-The target is a widescreen, IMAX-like *presentation*: strong silhouettes, layered foreground/midground/background, monumental architecture, sharp light-dark separation and a restrained color accent. This is a composition and camera goal, not a requirement for expensive geometry or photorealistic materials.
+The target is a widescreen, IMAX-like presentation: strong silhouettes, layered foreground/midground/background, monumental architecture, sharp light-dark separation and restrained color accents. This is a composition and camera goal, not a requirement for expensive geometry or photorealistic materials.
 
 ## Visual pillars
 
@@ -68,8 +68,8 @@ Keep the three existing combat phases and all existing attack timings authoritat
 - Keep decorative effects bounded. The current visual profile caps the conceptual budget at 24 decorative particles; the combat simulation does not depend on them.
 - Preserve the 120 Hz fixed combat tick. Rendering may run at a different frame rate.
 
-## Integration boundary and next gate
+## Loader and integration boundary
 
-The current HopeYouRise consumer boundary exposes 3D triangle clipping, rasterization, depth testing and matrix helpers, but this repository does not yet contain an OBJ importer or a production DAK scene host. The current files are valid source assets and a tested content contract, not a claim that the models are already visible in a running game.
+The repository now has a bounded C17 OBJ/MTL parser. It accepts the small geometry subset used by the source meshes, fan-triangulates faces, resolves positive and negative vertex indices, limits total vertices/triangles/materials/groups, and loads diffuse material colors. Tests parse the actual boss, champion and arena files.
 
-Next engineering gate: add a bounded OBJ/MTL loader or a compile-time mesh baker, feed the resulting triangles to the HopeYouRise raster path, then wire the scene presentation into the DAK host. Keep the combat core unchanged and add screenshot/regression coverage for both arena palettes.
+HopeYouRise exposes 3D clipping, rasterization, depth testing and matrix helpers. The next gate is a presentation adapter that transforms the loaded mesh triangles into the HopeYouRise raster path, followed by DAK scene-host integration. Rendering remains presentation-only and cannot affect combat state.
