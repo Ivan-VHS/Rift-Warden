@@ -21,6 +21,7 @@ if(RW_FETCH_HOPE_YOU_RISE)
         GIT_REPOSITORY https://github.com/Ivan-VHS/HopeYouRise.git
         GIT_TAG 3a66ce6fe97b7a393c1bc4d063dd30db9b7eb17caa0ca326ea5c68cd053174c0
         GIT_SHALLOW FALSE
+        GIT_CONFIG init.defaultObjectFormat=sha256
         SOURCE_SUBDIR src/engine/hyr
     )
     FetchContent_MakeAvailable(hope_you_rise)
