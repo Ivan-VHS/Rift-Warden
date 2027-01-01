@@ -1,19 +1,33 @@
 # Development status — 2027-01-01
 
-## Imported implementation
+## Current implementation
 
 - Deterministic 120 Hz fixed-duel C17 core and bounded input queue.
 - Three boss phases, telegraph/active/recovery state, sequenced attacks, adaptive timing and rage.
 - Strike startup and combo chain; perfect/normal parry distinction; Slip/Pivot/Rift Shift; Counter window.
 - Root-lock validation and body-pose motion channels.
-- Headless combat and HopeYouRise input adapter test sources.
-- Versioned arena, boss attacks, combat and input JSON profiles.
+- Headless combat and HopeYouRise input adapter regression tests.
+- Presentation-only `RwVisualFrame` mapping phase materials, attack telegraphs, camera impulses and victory/defeat focus without mutating combat state.
+- Versioned arena, boss attack, combat, input and visual JSON profiles.
+- Low-cost 3D art direction: one modular arena kit, three material/decal variants, one boss base model with three material phases.
 - Reaper policy and assertion fixtures.
 - HopeYouRise integration boundary and pinned dependency configuration.
 
+## Visual vertical slice
+
+The visual cue mapper is now part of `rift_warden_core` and has dedicated CTest coverage. It exposes presentation cues only; it does not render meshes or become a second combat authority. The art direction and asset budget are documented in `docs/ART_DIRECTION_AND_3D_CONCEPTS.md`, with machine-readable production constraints in `data/visual-profile.v1.json`.
+
+## Remaining production gates
+
+- Actual 3D arena mesh assembly and render-surface presentation through HopeYouRise.
+- Production character meshes, shared rigs, animations and hit-react polish.
+- Native host window/input loop, camera director, HUD, accessibility options and settings.
+- Audio authoring/integration, localization, release packaging and performance validation.
+- A complete playthrough and visual QA pass.
+
 ## Validation state
 
-The repository contains CMake and CI gates. The original DAK and Reaper GitHub Actions runs were observed queued at the time of transfer. A queued workflow is not a passing build. No local CMake compilation or CTest execution is claimed by this transfer.
+The visual cue source and its focused regression suite were compiled locally with strict C17 warnings using a small fixed-duel test harness. This validates the new mapper in isolation, not the complete repository build. The repository CI now includes the visual test target and visual-profile JSON validation; its result must be checked after the branch workflow runs.
 
 ## Upstream trace
 
