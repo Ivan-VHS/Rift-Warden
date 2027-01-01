@@ -24,15 +24,13 @@ The deterministic combat core and the visual scene remain separate. A rendered f
 
 ### 3D-1 — Greybox arena
 
-Build the Court of Unfinished Stories from visible 3D geometry: duelling floor, distant boundary, architectural ribs, damaged stone, a central rift feature and lighting volumes. Keep the playable composition compact and legible. Do not add exploration routes.
+The repository now contains the initial low-poly arena, player and Warden OBJ/MTL assets, a bounded in-memory OBJ/MTL loader, a HopeYouRise perspective-camera/raster adapter and a separate procedural triangle-soup greybox builder. These are source-level geometry/presentation components, not a running host scene. Build the Court of Unfinished Stories from the supplied assets and keep the duel composition compact and legible; do not add exploration routes.
 
 **Exit gate:** perspective, depth ordering, occlusion, floor contact, lighting and readable silhouettes work in a live build.
 
 ### 3D-2 — Character assets and rig
 
-Create distinct player and Warden silhouettes, then production meshes, materials, skeletons and animation clips. The hero must read clearly from behind. The Warden's armour and rift cracks must remain readable during telegraph poses.
-
-The interchange format and import pipeline must be selected only after the DAK/HYR loader capability is verified; this plan does not assume an unverified glTF importer or asset loader.
+Low-poly player and Warden OBJ/MTL source meshes now exist, alongside bounded parsers for the project's subset of those formats. These are rigid-part source meshes, not production-sculpted or rigged characters. The hero must read clearly from behind. The Warden's armour and rift cracks must remain readable during telegraph poses. Production meshes, skeletons and animation clips remain outstanding.
 
 **Exit gate:** both characters are rendered with stable transforms, usable rigs and authored idle/telegraph/attack/recovery/hit/stagger/defeat clips.
 
@@ -61,8 +59,8 @@ Replace greybox models/materials, optimize draw submissions and visibility, test
 
 ## Current state
 
-**Implemented foundation:** combat state machine, fixed roots, timing windows, game data, headless tests and a documented HYR consumer boundary.
+**Implemented source foundation:** combat state machine and fixed roots; phase-driven pure presentation resolver; low-poly source meshes and material libraries; bounded OBJ/MTL parser; HopeYouRise perspective camera/raster adapter; procedural arena/boss greybox geometry; game data and headless test targets.
 
-**Not yet demonstrated:** native game window, rendered arena, visible player/Warden models, production rigs, 3D camera, event-bound VFX/HUD and end-to-end playable session.
+**Not yet demonstrated:** native DAK game window, visible arena/characters in a running session, production rigs/clips, integrated over-shoulder 3D camera director, event-bound VFX/HUD and end-to-end playable session.
 
 The sequence above is the production path to a real playable slice.

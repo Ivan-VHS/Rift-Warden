@@ -48,3 +48,9 @@ The audio production plan in this repository is a consumer brief and cue contrac
 ## Integrity statement
 
 A file reference or a plan is not proof that an external repository was modified. This central repository records ownership and consumer contracts; supporting repositories retain their own canonical source. CI, build, audio render, listening review, hardware qualification and release results must be linked to actual run/receipt evidence before a PASS is recorded.
+
+## Presentation and 3D source contributions
+
+- PR #1 `work/court-last-verdict-presentation`: pure C17 `presentation.c`, header/tests, world/level/presentation/thematic/audio brief data, and content validator. The presentation source is imported; the old court title is reconciled to **Court of Unfinished Stories** and the five setting beats are explicitly cinematic tableaux, not traversal.
+- PR #2 `feat/lowpoly-visual-vertical-slice`: bounded OBJ/MTL parser, HopeYouRise raster adapter, C tests, low-poly Warden/player/arena source meshes, material libraries and asset validator. The arena source filename is canonicalized. Invalid zero-based polygon indices in both character OBJ files were corrected before inclusion.
+- PR #4 `work/visual-vertical-slice-2027-01-01`: procedural triangle-soup arena and boss geometry builder plus tests. The two original style constants were renamed to **Examination** and **Fracture** so they describe presentation variants of the single Rift Warden, not separate bosses.

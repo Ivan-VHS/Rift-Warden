@@ -15,15 +15,18 @@ A slice is considered playable only when all gameplay, presentation and host che
 ## B. Native host and visible 3D — not yet demonstrated
 
 - [ ] DAK launches an actual native game window and render surface.
-- [ ] The Court of Unfinished Stories is rendered in real perspective with depth and lighting.
+- [x] Low-poly source meshes/materials for the Warden, challenger and arena are present, and the bounded OBJ/MTL parser + asset validator are wired into CTest.
+- [x] HopeYouRise perspective-camera/raster adapter and procedural geometry builder are present as source components.
+- [ ] The Court of Unfinished Stories is rendered in a running DAK game window in real perspective with depth and lighting.
 - [ ] Player is visible from behind; Warden is visible ahead.
 - [ ] Both character rigs animate without root translation.
 - [ ] Camera remains aligned and never changes combat coordinates.
 - [ ] Focus loss, resize, suspend and device removal recover without simulation corruption.
 
-## C. Combat presentation — not yet demonstrated
+## C. Combat presentation — source resolver exists; live presentation pending
 
-- [ ] Telegraph, active and recovery states have distinct readable poses.
+- [x] Pure presentation resolver maps phase, boss mode, rage and confirmed event bits into a renderer-facing frame without mutating combat.
+- [ ] Telegraph, active and recovery states have distinct readable poses in a running game.
 - [ ] Slip/Pivot/Rift Shift feedback is distinct and correctly contextual.
 - [ ] Confirmed damage, parry, counter, phase and defeat events drive the HUD/VFX.
 - [ ] VFX/camera/animation cannot mutate game health, timer or phase.
