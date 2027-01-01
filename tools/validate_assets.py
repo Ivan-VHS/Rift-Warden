@@ -124,6 +124,18 @@ def main() -> int:
     for key in ("boss_visual_profile",):
         if not (ROOT / scene.get(key, "")).is_file():
             fail(f"scene profile points to missing {key}: {scene.get(key)!r}")
+    arena_model_path = ROOT / arena_data["model"]
+    obj_group_names = set()
+    for raw in arena_model_path.read_text(encoding="utf-8").splitlines():
+        parts = raw.strip().split()
+        if len(parts) >= 2 and parts[0] in ("g", "o"):
+            obj_group_names.add(parts[1])
+    for variant in arena.get("variants", []):
+        visibility = variant.get("group_visibility", {})
+        for group_name in visibility.get("overrides", {}):
+            if group_name not in obj_group_names:
+                fail(f"arena variant {variant.get('id')!r} references missing OBJ group {group_name!r}")
+
     actors = scene.get("actors", [])
     if len(actors) < 2:
         fail("scene profile must contain the champion and the boss")
