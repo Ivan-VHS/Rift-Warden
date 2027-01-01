@@ -1,0 +1,44 @@
+name: Reaper Gameplay Policy
+
+on:
+  push:
+    branches: [main, "work/**"]
+    paths:
+      - "integrations/reaper/**"
+      - ".github/workflows/reaper-policy.yml"
+  pull_request:
+    paths:
+      - "integrations/reaper/**"
+      - ".github/workflows/reaper-policy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reaper-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: feat/rift-warden-workstream
+          path: toolchain/reaper
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Reaper policy source
+        env:
+          PYTHONPATH: ${{ github.workspace }}/toolchain/reaper
+        run: |
+          python -m reaper --check integrations/reaper/fixed_duel_policy.rpr
+          python -m reaper --check integrations/reaper/fixed_duel_policy_tests.rpr
+      - name: Run policy assertions on reference engine
+        env:
+          PYTHONPATH: ${{ github.workspace }}/toolchain/reaper
+        run: python -m reaper integrations/reaper/fixed_duel_policy_tests.rpr
+      - name: Run policy assertions on VM
+        env:
+          PYTHONPATH: ${{ github.workspace }}/toolchain/reaper
+        run: python -m reaper --engine vm integrations/reaper/fixed_duel_policy_tests.rpr
