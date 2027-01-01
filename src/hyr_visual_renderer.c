@@ -242,9 +242,20 @@ RwVisualStatus rw_hyr_render_mesh(
 
     if (mesh == NULL || view_projection == NULL || target.color_argb == NULL ||
         target.depth24 == NULL || target.width == 0u || target.height == 0u ||
+        target.width > HYR_RENDER_MAX_DIMENSION ||
+        target.height > HYR_RENDER_MAX_DIMENSION ||
         target.pitch_pixels < target.width ||
+        (size_t)target.pitch_pixels > SIZE_MAX / (size_t)target.height ||
         rw_visual_mesh_validate(mesh) != RW_VISUAL_OK) {
         return RW_VISUAL_INVALID_ARGUMENT;
+    }
+    {
+        size_t required_pixels =
+            (size_t)target.pitch_pixels * (size_t)target.height;
+        if (required_pixels > target.color_bytes / sizeof(uint32_t) ||
+            required_pixels > target.depth_bytes / sizeof(uint32_t)) {
+            return RW_VISUAL_INVALID_ARGUMENT;
+        }
     }
     if (active_style == NULL) {
         rw_visual_render_style_default(&default_style);
