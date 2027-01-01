@@ -28,7 +28,9 @@ endif()
 
 add_library(rift_warden_core STATIC
     src/fixed_duel.c
+    src/visual_mesh.c
     include/rift_warden/fixed_duel.h
+    include/rift_warden/visual_mesh.h
 )
 target_include_directories(rift_warden_core PUBLIC include)
 target_compile_features(rift_warden_core PUBLIC c_std_17)
@@ -70,6 +72,20 @@ if(BUILD_TESTING)
         )
     endif()
     add_test(NAME rift-warden-fixed-duel COMMAND rift_warden_tests)
+
+    add_executable(rift_warden_visual_tests tests/test_visual_mesh.c)
+    target_link_libraries(rift_warden_visual_tests PRIVATE rift_warden_core)
+    if(MSVC)
+        target_compile_options(rift_warden_visual_tests PRIVATE /W4 /UNDEBUG)
+    else()
+        target_compile_options(rift_warden_visual_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
+        )
+    endif()
+    add_test(NAME rift-warden-visual-mesh COMMAND rift_warden_visual_tests)
+    set_tests_properties(rift-warden-visual-mesh PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    )
 
     if(TARGET hyr)
         add_executable(rift_warden_hyr_input_tests tests/test_hyr_input_adapter.c)
