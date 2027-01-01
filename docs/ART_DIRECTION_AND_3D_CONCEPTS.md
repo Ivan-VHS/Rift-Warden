@@ -1,6 +1,6 @@
 # RIFT WARDEN — visual direction and low-cost 3D production bible
 
-Status: production brief for the first playable visual vertical slice. This document turns the new arena/boss concept sheets into a small, repeatable asset system; it does not claim that the concept images are production meshes.
+Status: production brief and first greybox delivery for the playable visual vertical slice. The repository now includes an editable OBJ/MTL arena scene with 1,285 vertices, 1,062 polygon faces and 163 named modular objects. It is a buildable blockout, not final production art or a rigged character mesh.
 
 ## Identity
 
@@ -19,7 +19,7 @@ RIFT WARDEN is a medieval fantasy arena-boss game built around deliberate close-
 
 ## Main arena: The Coliseum of Judgment
 
-The central arena is an 18 × 18 metre circular combat footprint inside a square-ish fortress court. The combat floor is a 16-sided stone ring with a simple yellow radial mark; the Warden's dais and a single sealed rift-ring anchor the far end of the composition. The surrounding wall uses repeated straight sections, four box-built arches, six square pillars, eight crown banners, four braziers and four short stair modules.
+The central arena is an 18 × 18 metre circular combat footprint inside a square-ish fortress court. Its first editable blockout lives at `assets/3d/rift_warden_judgement_coliseum.obj`; the paired material library is `assets/3d/rift_warden_judgement_coliseum.mtl`. The combat floor is a 16-sided stone ring with a simple yellow radial mark; the Warden's dais and a single sealed rift-ring anchor the far end of the composition. The surrounding wall uses repeated straight sections, four box-built arches, six square pillars, eight crown banners, four braziers and four short stair modules.
 
 The arena should read as enormous through camera placement and repeated scale cues: tiny banners high on the wall, a distant throne silhouette, a bright opening in the far wall, and a small player figure in the foreground. Avoid unique sculpted masonry for every wall segment.
 
@@ -81,8 +81,8 @@ The combat core remains the authority for telegraph, active, recovery, parry, sh
 
 ## Implementation order
 
-1. Greybox the circular floor, far dais, four arches and six pillars with the module IDs in `data/visual-profile.v1.json`.
-2. Add the two character blockouts and confirm the locked-root framing at the existing 120 Hz combat scale.
+1. Import the existing OBJ blockout and validate its 18 × 18 metre footprint, Y-up orientation and 163 named modular objects.
+2. Refine the player and Warden blockouts while preserving the locked roots at (0, 0, 0) and (0, 0, -4.5) metres.
 3. Connect `RwVisualFrame` from `visual_cues.h` to HopeYouRise presentation code. Map its material IDs, telegraph progress and spotlight into render-only operations.
 4. Validate every attack tell in motion before spending time on decorative props.
 5. Add the Frozen Ring and Fallen Forge as palette/decal/light variants of the same mesh kit.
@@ -90,4 +90,4 @@ The combat core remains the authority for telegraph, active, recovery, parry, sh
 
 ## Scope boundary
 
-This is not a promise of production-ready character models, animation, a finished native host or a completed 3D game. The visual cue mapper and versioned visual profile are a first integration layer; a complete rendered scene, rig, host window and final art remain explicit production gates.
+This is not a promise of production-ready character models, animation, a finished native host or a completed 3D game. The versioned visual profile, presentation cue mapper and editable arena blockout are first integration layers; a runtime OBJ/glTF loader, rendered host window, character rigs, animation, HUD and final art remain explicit production gates.
