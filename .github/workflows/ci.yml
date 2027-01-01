@@ -2,13 +2,16 @@ name: Rift Warden
 
 on:
   push:
-    branches: [main, "work/**"]
+    branches: [main, "work/**", "feat/**"]
     paths:
       - "CMakeLists.txt"
       - "include/rift_warden/**"
       - "src/**"
       - "tests/**"
       - "data/**"
+      - "assets/**"
+      - "tools/**"
+      - "docs/**"
       - ".github/workflows/ci.yml"
   pull_request:
     paths:
@@ -28,6 +31,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Configure standalone C17 core
         run: cmake -S . -B build/core -DCMAKE_BUILD_TYPE=Debug -DRW_FETCH_HOPE_YOU_RISE=OFF -DBUILD_TESTING=ON
       - name: Build standalone core
