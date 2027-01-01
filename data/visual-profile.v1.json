@@ -124,7 +124,7 @@
   },
   "boss": {
     "id": "rift_warden",
-    "height_m": 2.55,
+    "height_m": 2.65,
     "silhouette": "broad iron judge, narrow crown helm, one oversized pauldron, long execution sword",
     "mesh_parts_max": 24,
     "materials_max": 4,
