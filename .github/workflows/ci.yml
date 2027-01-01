@@ -9,6 +9,8 @@ on:
       - "src/**"
       - "tests/**"
       - "data/**"
+      - "assets/3d/**"
+      - "tools/**"
       - ".github/workflows/ci.yml"
   pull_request:
     paths:
@@ -17,6 +19,8 @@ on:
       - "src/**"
       - "tests/**"
       - "data/**"
+      - "assets/3d/**"
+      - "tools/**"
       - ".github/workflows/ci.yml"
   workflow_dispatch:
 
@@ -43,6 +47,7 @@ jobs:
           python3 -m json.tool data/arena.v1.json >/dev/null
           python3 -m json.tool data/input-profile.v1.json >/dev/null
           python3 -m json.tool data/visual-profile.v1.json >/dev/null
+          python3 tools/validate_scene_asset.py assets/3d/rift_warden_judgement_coliseum.obj assets/3d/rift_warden_judgement_coliseum.mtl
 
   hope-you-rise-integration:
     runs-on: ubuntu-latest
