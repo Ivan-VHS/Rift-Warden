@@ -6,7 +6,7 @@ A medieval fantasy arena boss-fight game centered on close-quarters cold-weapon 
 
 ## Project status
 
-The repository contains a deterministic combat slice and the first texture-free low-poly asset set. This is not yet a finished shipping game.
+The repository contains a deterministic combat slice, bounded OBJ/MTL loading and the first texture-free low-poly asset set. This is not yet a finished shipping game.
 
 Current implementation:
 - deterministic 120 Hz fixed-duel C17 combat core;
@@ -18,11 +18,12 @@ Current implementation:
 - HopeYouRise input adapter and headless tests;
 - Reaper policy and assertion fixtures;
 - low-poly OBJ models for the Warden, champion and Court of Verdict arena;
+- bounded in-memory OBJ/MTL parser with fixed limits and real-asset tests;
 - frost and ember arena presentation profiles and boss phase visuals;
-- asset validation for OBJ/MTL references and visual JSON.
+- CI validation for combat, visual meshes, JSON and OBJ/MTL references.
 
 Remaining production gates:
-- bounded OBJ/MTL loading or mesh baking into the HopeYouRise raster path;
+- HopeYouRise 3D raster presentation adapter for loaded mesh triangles;
 - DAK desktop host integration and a running 3D scene;
 - production character animation, camera direction and HUD;
 - final audio integration, accessibility, packaging and release validation.
@@ -66,7 +67,7 @@ See [Visual Direction and Low-Poly Asset Slice](docs/ART_DIRECTION_AND_3D_ASSETS
 - `data/arena-visuals.v1.json` — frost and ember variants sharing geometry.
 - `data/boss-visuals.v1.json` — three visual states aligned to existing boss phases.
 
-The OBJ assets are source geometry. The repository still needs the bounded loader/mesh-baker and DAK render-host integration before they appear in a running game.
+The C17 OBJ/MTL loader reads the source meshes into bounded in-memory buffers and is covered by tests against the actual asset files. The HopeYouRise raster adapter and DAK render-host integration are still required before the models appear in a running game.
 
 ## Build and test
 
@@ -96,13 +97,14 @@ python3 tools/validate_assets.py
 
 ## Repository layout
 
-- `include/rift_warden/` — public game and HopeYouRise adapter headers.
-- `src/` — deterministic combat implementation and input bridge.
-- `tests/` — headless combat and engine-adapter tests.
+- `include/rift_warden/` — public game, visual mesh and HopeYouRise adapter headers.
+- `src/` — deterministic combat implementation, OBJ/MTL loader and input bridge.
+- `tests/` — headless combat, visual-mesh and engine-adapter tests.
 - `data/` — versioned combat, attack, arena, input and visual profiles.
 - `assets/` — low-poly OBJ source meshes and MTL material libraries.
 - `integrations/reaper/` — policy source and assertion fixtures.
 - `docs/` — engine boundaries, status and art direction.
+- `tools/` — content and asset validation.
 - `.github/workflows/` — CI build/test gates.
 
 ## Design pillars
