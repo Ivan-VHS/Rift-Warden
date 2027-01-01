@@ -7,7 +7,7 @@
 - Units: metres. Up axis: +Y. Forward combat axis: -Z.
 - Player root: `(0, 0, 0)`. Warden root: `(0, 0, -4.5)`.
 - Arena combat footprint: 18 × 18 metres.
-- Mesh: 1285 vertices, 1062 polygon face declarations, 162 named objects.
+- Mesh: 1285 vertices, 1062 polygon face declarations, 163 named objects.
 
 The arena is assembled from box, plane and octagonal-prism primitives: floor sectors, curb blocks, wall modules, box-built arches, pillars, stairs, banners, braziers, dais, throne and a local stone rift ring. The player and Warden are static proportion blockouts; neither is rigged or animated.
 
