@@ -59,6 +59,13 @@ static void test_quad_and_materials(void)
         assert(mesh.materials[index].shininess == 88u);
     }
     assert(rw_visual_mesh_validate(&mesh) == RW_VISUAL_OK);
+    assert(rw_visual_material_set_color(&mesh, "gold",
+        UINT32_C(0xffaabbcc)) == RW_VISUAL_OK);
+    {
+        int index = rw_visual_material_index(&mesh, "gold");
+        assert(index >= 0);
+        assert(mesh.materials[index].color_argb == UINT32_C(0xffaabbcc));
+    }
 }
 
 static void test_negative_indices(void)
