@@ -1,24 +1,31 @@
 # RIFT WARDEN — The Last Duel at the Rift
 
-A fixed-arena 3D boss duel built as an independent game project. The game uses **HopeYouRise** for reusable engine/runtime primitives and **Reaper** for versioned gameplay-policy validation.
+A medieval fantasy arena boss-fight game centered on close-quarters cold-weapon combat. The project uses **HopeYouRise** for reusable engine/runtime primitives and **Reaper** for versioned gameplay-policy validation.
 
 > Stand Your Ground. Master the Timing. Break the Warden.
 
 ## Project status
 
-This repository consolidates the current Rift Warden implementation from the DAK workstream into its own project.
+The repository contains a deterministic combat slice and the first texture-free low-poly asset set. This is not yet a finished shipping game.
 
-The initial committed slice contains:
-- a deterministic 120 Hz fixed-duel C17 combat core;
+Current implementation:
+- deterministic 120 Hz fixed-duel C17 combat core;
 - fixed player and boss root anchors, with body-only dodges;
-- a bounded three-frame action queue;
+- bounded three-frame action queue;
 - Strike startup, combo, Perfect Parry, Perfect Shift and Counter timing;
 - three boss phases and multi-hit attack sequences;
 - arena, boss attack, combat and input profiles;
-- unit tests and an optional HopeYouRise input adapter;
-- Reaper policy and assertion fixtures.
+- HopeYouRise input adapter and headless tests;
+- Reaper policy and assertion fixtures;
+- low-poly OBJ models for the Warden, champion and Court of Verdict arena;
+- frost and ember arena presentation profiles and boss phase visuals;
+- asset validation for OBJ/MTL references and visual JSON.
 
-This is the first engineering slice, not a claim that the full 3D production game is finished. A complete DAK desktop host, production character/environment models, animation rigs, cinematic presentation, audio integration, accessibility/UI and release packaging remain separate gates.
+Remaining production gates:
+- bounded OBJ/MTL loading or mesh baking into the HopeYouRise raster path;
+- DAK desktop host integration and a running 3D scene;
+- production character animation, camera direction and HUD;
+- final audio integration, accessibility, packaging and release validation.
 
 ## Architecture and ownership
 
@@ -45,6 +52,22 @@ This is the first engineering slice, not a claim that the full 3D production gam
 
 WASD applies a bounded stance/spacing bias without moving either world-space root. The default mouse profile uses left-click for Strike and right-click for Parry; Shift activates contextual Slip/Pivot/Rift Shift. Space remains unassigned until the control-feel test establishes its role.
 
+## Art direction and assets
+
+The visual target is widescreen cinematic fantasy with Fable-like storybook silhouettes and dark, grotesquely ceremonial humor: snowbound fortress courts, judgement banners, blindfolds, wax seals, ruined halls, black iron, candles and ember-lit vaults. The implementation intentionally uses flat-shaded boxes, low-sided cylinders, pyramids and material variants instead of expensive simulation.
+
+See [Visual Direction and Low-Poly Asset Slice](docs/ART_DIRECTION_AND_3D_ASSETS.md).
+
+### First asset set
+
+- `assets/models/warden_lowpoly.obj` — blindfolded judge boss with crown and execution maul.
+- `assets/models/champion_lowpoly.obj` — melee champion with sword and shield.
+- `assets/arenas/court_of_verdict_lowpoly.obj` — reusable circular arena kit.
+- `data/arena-visuals.v1.json` — frost and ember variants sharing geometry.
+- `data/boss-visuals.v1.json` — three visual states aligned to existing boss phases.
+
+The OBJ assets are source geometry. The repository still needs the bounded loader/mesh-baker and DAK render-host integration before they appear in a running game.
+
 ## Build and test
 
 Requirements: CMake 3.20+, a C17 compiler, Git, and (for the HopeYouRise integration build) network access to fetch the pinned engine revision.
@@ -65,14 +88,21 @@ cmake --build build/hyr --parallel
 ctest --test-dir build/hyr --output-on-failure
 ~~~
 
+Validate the first 3D source assets:
+
+~~~sh
+python3 tools/validate_assets.py
+~~~
+
 ## Repository layout
 
 - `include/rift_warden/` — public game and HopeYouRise adapter headers.
 - `src/` — deterministic combat implementation and input bridge.
 - `tests/` — headless combat and engine-adapter tests.
-- `data/` — versioned combat, attack, arena and input profiles.
+- `data/` — versioned combat, attack, arena, input and visual profiles.
+- `assets/` — low-poly OBJ source meshes and MTL material libraries.
 - `integrations/reaper/` — policy source and assertion fixtures.
-- `docs/` — engine boundaries, status and cross-repository integration notes.
+- `docs/` — engine boundaries, status and art direction.
 - `.github/workflows/` — CI build/test gates.
 
 ## Design pillars
