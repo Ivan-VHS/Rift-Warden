@@ -191,7 +191,15 @@ RwCampaignStatus rw_campaign_report_duel(RwCampaignState *campaign, const RwStat
         return RW_CAMPAIGN_NOT_WON;
     room = (RwRoomId)campaign->current_room;
     bit = room_bit(room);
-    if ((campaign->cleared_rooms_mask & bit) != 0u) return RW_CAMPAIGN_ALREADY_CLEARED;
+    if ((campaign->cleared_rooms_mask & bit) != 0u) {
+        if (!add_u32(campaign->room_victories[(unsigned)room], 1u, &wins))
+            return RW_CAMPAIGN_CAPACITY_EXCEEDED;
+        campaign->health = (uint16_t)duel->player_health;
+        campaign->room_victories[(unsigned)room] = wins;
+        campaign->room_active = 0u;
+        set_event(campaign, RW_CAMPAIGN_EVENT_DUEL_SYNCED);
+        return RW_CAMPAIGN_ALREADY_CLEARED;
+    }
     definition = &rw_rooms[(unsigned)room];
     if (!add_u32(campaign->coins, definition->coin_reward, &coins) ||
         !add_u32(campaign->renown, definition->renown_reward, &renown) ||

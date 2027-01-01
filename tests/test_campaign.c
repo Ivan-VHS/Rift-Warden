@@ -154,6 +154,9 @@ static void test_duplicate_clear_does_not_pay_twice(void)
     defeat_current_boss(&duel);
     assert(rw_campaign_report_duel(&campaign, &duel) == RW_CAMPAIGN_ALREADY_CLEARED);
     assert(campaign.coins == coins);
+    assert(campaign.room_active == 0u);
+    assert(campaign.room_victories[RW_ROOM_BELLFOUNDRY] == 2u);
+    assert(campaign.room_attempts[RW_ROOM_BELLFOUNDRY] == 2u);
 }
 
 int main(void)
