@@ -78,12 +78,18 @@ static void test_negative_indices(void)
 
 static void test_invalid_geometry_is_rejected(void)
 {
+    static const char empty[] =
+        "v 0 0 0\n"
+        "v 1 0 0\n"
+        "v 0 1 0\n";
     static const char invalid[] =
         "v 0 0 0\n"
         "v 1 0 0\n"
         "v 0 1 0\n"
         "f 1 2 4\n";
     RwVisualMesh mesh;
+    assert(rw_obj_load_memory(&mesh, empty, sizeof(empty) - 1u) ==
+        RW_VISUAL_INCONSISTENT);
     assert(rw_obj_load_memory(&mesh, invalid, sizeof(invalid) - 1u) ==
         RW_VISUAL_MALFORMED);
 }
