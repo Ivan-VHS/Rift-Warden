@@ -1,6 +1,6 @@
 newmtl stone_dark
 Ka 0.05 0.05 0.05
-Kd 0.12 0.14 0.17
+Kd 0.06 0.07 0.08
 Ks 0.18 0.18 0.18
 Ns 24
 illum 2
@@ -14,28 +14,28 @@ illum 2
 
 newmtl iron
 Ka 0.05 0.05 0.05
-Kd 0.22 0.25 0.29
+Kd 0.14 0.15 0.17
 Ks 0.52 0.52 0.52
 Ns 64
 illum 2
 
 newmtl gold
 Ka 0.05 0.05 0.05
-Kd 0.72 0.48 0.14
-Ks 0.72 0.55 0.22
+Kd 0.98 0.76 0.08
+Ks 0.88 0.72 0.18
 Ns 96
 illum 2
 
-newmtl crimson
+newmtl ivory
 Ka 0.05 0.05 0.05
-Kd 0.34 0.035 0.055
+Kd 0.89 0.90 0.87
 Ks 0.10 0.04 0.04
 Ns 10
 illum 2
 
 newmtl wood
 Ka 0.05 0.05 0.05
-Kd 0.20 0.10 0.045
+Kd 0.16 0.10 0.06
 Ks 0.08 0.06 0.03
 Ns 8
 illum 2
