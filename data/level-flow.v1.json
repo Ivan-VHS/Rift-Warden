@@ -1,0 +1,165 @@
+{
+  "schema": "rift-warden.level-flow.v1",
+  "level_id": "court_of_unfinished_stories",
+  "sequence_mode": "cinematic_reveal_then_fixed_duel",
+  "movement_contract": "A short cinematic sequence reveals five story tableaux, then settles into one fixed arena duel. These are camera-led images and set dressing, not navigable levels or free-roaming gameplay. Both combat roots remain locked throughout the encounter.",
+  "stages": [
+    {
+      "id": "white_causeway",
+      "title": "The White Causeway",
+      "role": "opening_reveal",
+      "visuals": [
+        "wind-carved snow",
+        "black ice",
+        "distant palace contour",
+        "faint blue fire"
+      ],
+      "camera": "slow forward glide, then stop before the sealed doors",
+      "environmental_cues": [
+        "fresh snow trail",
+        "winter breath",
+        "frozen bell resonance"
+      ],
+      "combat_root_translation": false
+    },
+    {
+      "id": "hall_of_censure",
+      "title": "Hall of Censure",
+      "role": "threat_reveal",
+      "visuals": [
+        "colossal pillars",
+        "frozen witness silhouettes",
+        "torn verdict banners",
+        "high vaulted ceiling"
+      ],
+      "camera": "low-angle pan across the galleries; silhouettes remain readable against negative space",
+      "environmental_cues": [
+        "whispering choir",
+        "falling ash",
+        "hairline frost cracks"
+      ],
+      "combat_root_translation": false
+    },
+    {
+      "id": "wax_archive",
+      "title": "The Archive of Seals",
+      "role": "lore_reveal",
+      "visuals": [
+        "wooden galleries",
+        "stone cupboards",
+        "sealed drawers",
+        "wax candles",
+        "dust and cobwebs",
+        "wet black resin"
+      ],
+      "camera": "macro inserts of wax impressions followed by a wide reveal of the archive depth",
+      "environmental_cues": [
+        "wax drip",
+        "cabinet creak",
+        "paper flutter",
+        "slow water drop"
+      ],
+      "combat_root_translation": false
+    },
+    {
+      "id": "vault_beneath",
+      "title": "The Vault Beneath",
+      "role": "relic_reveal",
+      "visuals": [
+        "buried stone chamber",
+        "iron grates",
+        "reliquary chests",
+        "gold and silver fragments",
+        "gemstone glints",
+        "a narrow abyss"
+      ],
+      "camera": "large-format descending reveal; keep the treasure readable, never turn it into random loot clutter",
+      "environmental_cues": [
+        "sub-bass pressure",
+        "metal resonance",
+        "rift vapor",
+        "dust plume"
+      ],
+      "combat_root_translation": false
+    },
+    {
+      "id": "court_arena",
+      "title": "The Court of Unfinished Stories",
+      "role": "fixed_duel",
+      "visuals": [
+        "14m cracked-marble duel platform",
+        "broken cathedral facade",
+        "cold stained glass",
+        "wax-sealed plinths",
+        "ancient rift arch",
+        "eclipse over the gate"
+      ],
+      "camera": "wide establishing frame, locked duel two-shot, controlled close-up on confirmed combat events",
+      "environmental_cues": [
+        "storm-cloud parallax",
+        "blue candle flames",
+        "frost-to-ash phase transition"
+      ],
+      "combat_root_translation": false
+    }
+  ],
+  "phase_setpieces": [
+    {
+      "phase": "examination",
+      "title": "The Frost Court",
+      "environment_shift": "The white court is almost silent; ice and silver-blue light dominate.",
+      "visual_event": "A thin verdict line travels across the arena floor when the Warden begins a telegraph."
+    },
+    {
+      "phase": "fracture",
+      "title": "The Fractured Abyss",
+      "environment_shift": "The stained glass fractures; cold light gives way to violet rift emission and drifting ash.",
+      "visual_event": "The Rift Echo leaves a delayed silhouette, never a second authoritative hitbox."
+    },
+    {
+      "phase": "last_warden",
+      "title": "The Last Eclipse",
+      "environment_shift": "The sky closes into an eclipse; the court loses its gold and the rift becomes the primary light source.",
+      "visual_event": "Final Silence receives a clear pre-impact frame and an unmistakable rift-shift answer."
+    }
+  ],
+  "material_language": [
+    {
+      "id": "black_ice",
+      "surface": "polished, almost black, with fine frozen veins",
+      "use": "floor and distant causeway"
+    },
+    {
+      "id": "sealing_wax",
+      "surface": "soft, translucent, pooled edges and crisp stamped relief",
+      "use": "archive seals and verdict markers"
+    },
+    {
+      "id": "rift_resin",
+      "surface": "viscous, glossy, slow-moving, never noisy",
+      "use": "rift membranes and damaged relics"
+    },
+    {
+      "id": "cold_marble",
+      "surface": "matte stone with sharp chips and frost bloom",
+      "use": "court platform and columns"
+    },
+    {
+      "id": "soot_iron",
+      "surface": "dark metal with restrained ember edges",
+      "use": "chains, grates and reliquary hardware"
+    }
+  ],
+  "performance_constraints": {
+    "maximum_particles": 500,
+    "effect_texture_max_dimension": 1024,
+    "quality_presets": [
+      "low",
+      "medium",
+      "high",
+      "ultra"
+    ],
+    "avoid_fullscreen_blur": true,
+    "retain_readable_telegraphs": true
+  }
+}
