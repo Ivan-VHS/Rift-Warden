@@ -2,29 +2,116 @@
   "schema": "rift-warden.arena.v1",
   "id": "court_of_unfinished_stories",
   "presentation": "fixed_duel",
-  "platform": {"shape": "circle", "diameter_m": 12.0, "material": "cracked_marble"},
-  "walls": {"type": "broken_stone", "height_m": 1.5},
-  "cathedral_facade": {"width_m": 20.0, "height_m": 15.0, "roof": "collapsed"},
+  "platform": {
+    "shape": "circle",
+    "diameter_m": 12,
+    "material": "cracked_marble"
+  },
+  "walls": {
+    "type": "broken_stone",
+    "height_m": 1.5
+  },
+  "cathedral_facade": {
+    "width_m": 20,
+    "height_m": 15,
+    "roof": "collapsed"
+  },
   "stained_glass": [
-    {"side": "left", "palette": ["sovereign_gold", "crimson"]},
-    {"side": "right", "palette": ["pale_silver", "rift_blue"]}
+    {
+      "side": "left",
+      "palette": [
+        "sovereign_gold",
+        "crimson"
+      ]
+    },
+    {
+      "side": "right",
+      "palette": [
+        "pale_silver",
+        "rift_blue"
+      ]
+    }
   ],
   "environment": {
     "trees": "twisted_bare_black",
-    "props": ["fallen_statues", "torn_book_pages", "embedded_swords", "broken_benches"],
-    "candles": {"count": 10, "flame": "cold_blue"},
+    "props": [
+      "fallen_statues",
+      "torn_book_pages",
+      "embedded_swords",
+      "broken_benches"
+    ],
+    "candles": {
+      "count": 10,
+      "flame": "warm_forge_amber",
+      "kelvin": 3000
+    },
     "fog_density": 0.02,
-    "sky": "storm_clouds_with_lightning"
+    "sky": "storm_clouds_with_lightning",
+    "fog": {
+      "density": 0.02,
+      "ground_layer": "cool_moonlit_mist",
+      "light_scattering": "visible_light_cones_only"
+    }
   },
   "lighting": {
-    "key_kelvin": 6500,
-    "key_intensity": 1.5,
-    "primary_direction": "moonlight_from_behind_camera",
-    "rift_emissive_palette": ["violet", "plasma_cyan"]
+    "key_kelvin": 3200,
+    "key_intensity": 1,
+    "key_source": "visible_braziers_and_candles",
+    "secondary_fill_kelvin": 8200,
+    "secondary_fill_intensity": 0.35,
+    "secondary_source": "moonlight_through_broken_oculus_and_distant_lightning",
+    "rim_lighting": "warm_gold_on_fighters_and_weapon_edges",
+    "rift_emissive_palette": [
+      "#4A148C",
+      "#7B1FA2"
+    ],
+    "impact_light": "brief_local_amber_flash_on_confirmed_weapon_contact",
+    "volumetric_shafts": "only_from_visible_archway_and_oculus_sources"
   },
   "performance": {
     "maximum_particles": 500,
     "effect_texture_max_dimension": 1024,
-    "quality_presets": ["low", "medium", "high", "ultra"]
+    "quality_presets": [
+      "low",
+      "medium",
+      "high",
+      "ultra"
+    ]
+  },
+  "materials": {
+    "platform": {
+      "base": "cracked_marble",
+      "weathering": [
+        "chips",
+        "embedded_grit",
+        "old_weapon_scars"
+      ],
+      "wetness": "dynamic_rain_darkening_and_reflections"
+    },
+    "walls": {
+      "base": "weathered_stone",
+      "details": [
+        "moss_in_recesses",
+        "water_streaks",
+        "broken_mortar"
+      ]
+    },
+    "iron": {
+      "base": "wrought_iron",
+      "details": [
+        "edge_oxidation",
+        "polished_contact_marks",
+        "dents",
+        "rivets"
+      ]
+    },
+    "wood": {
+      "base": "aged_wet_oak",
+      "details": [
+        "raised_grain",
+        "splits",
+        "dark_water_marks"
+      ]
+    }
   }
 }
