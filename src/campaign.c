@@ -99,9 +99,10 @@ RwCampaignStatus rw_campaign_open_service(RwCampaignState *campaign, RwHubServic
 
 RwCampaignStatus rw_campaign_enter_room(RwCampaignState *campaign, RwRoomId room)
 {
-    const uint8_t bit = room_bit(room);
+    uint8_t bit;
     if (rw_campaign_validate(campaign) != RW_CAMPAIGN_OK || (unsigned)room >= RW_CAMPAIGN_ROOM_COUNT)
         return RW_CAMPAIGN_INVALID_ARGUMENT;
+    bit = room_bit(room);
     if (campaign->in_hub == 0u || campaign->room_active != 0u) return RW_CAMPAIGN_NOT_IN_HUB;
     if ((campaign->unlocked_rooms_mask & bit) == 0u) return RW_CAMPAIGN_ROOM_LOCKED;
     if (campaign->room_attempts[(unsigned)room] == UINT32_MAX) return RW_CAMPAIGN_CAPACITY_EXCEEDED;
@@ -159,6 +160,7 @@ RwCampaignStatus rw_campaign_use_potion(RwCampaignState *campaign, RwState *duel
     if (rw_campaign_validate(campaign) != RW_CAMPAIGN_OK || rw_validate_state(duel) != RW_OK)
         return RW_CAMPAIGN_INVALID_STATE;
     if (campaign->room_active == 0u || campaign->in_hub != 0u) return RW_CAMPAIGN_NOT_IN_ROOM;
+    if (duel->player_max_health != campaign->max_health) return RW_CAMPAIGN_INVALID_STATE;
     if (duel->player_health >= duel->player_max_health) return RW_CAMPAIGN_NO_HEALTH_NEEDED;
     if (campaign->potions == 0u) return RW_CAMPAIGN_NO_POTIONS;
     amount = RW_CAMPAIGN_POTION_HEAL;
@@ -184,6 +186,7 @@ RwCampaignStatus rw_campaign_report_duel(RwCampaignState *campaign, const RwStat
     if (rw_campaign_validate(campaign) != RW_CAMPAIGN_OK || rw_validate_state(duel) != RW_OK)
         return RW_CAMPAIGN_INVALID_STATE;
     if (campaign->room_active == 0u || campaign->in_hub != 0u) return RW_CAMPAIGN_NOT_IN_ROOM;
+    if (duel->player_max_health != campaign->max_health) return RW_CAMPAIGN_INVALID_STATE;
     if (duel->boss_mode != RW_BOSS_DEFEATED || duel->boss_health != 0u || duel->player_health == 0u)
         return RW_CAMPAIGN_NOT_WON;
     room = (RwRoomId)campaign->current_room;

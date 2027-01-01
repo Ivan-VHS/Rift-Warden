@@ -23,6 +23,7 @@ static void test_initial_hub_and_unlocks(void)
     assert(campaign.current_room == RW_CAMPAIGN_HUB_ROOM);
     assert(campaign.unlocked_rooms_mask == 1u);
     assert(rw_campaign_enter_room(&campaign, RW_ROOM_LAST_GATE) == RW_CAMPAIGN_ROOM_LOCKED);
+    assert(rw_campaign_enter_room(&campaign, (RwRoomId)255) == RW_CAMPAIGN_INVALID_ARGUMENT);
     assert(rw_campaign_enter_room(&campaign, RW_ROOM_BELLFOUNDRY) == RW_CAMPAIGN_OK);
     assert(rw_campaign_enter_room(&campaign, RW_ROOM_ASH_ORCHARD) == RW_CAMPAIGN_NOT_IN_HUB);
 }
@@ -66,6 +67,52 @@ static void test_hub_services_upgrades_and_duel_modifiers(void)
     assert(rw_campaign_return_to_hub(&campaign) == RW_CAMPAIGN_OK);
     assert(rw_campaign_rest(&campaign) == RW_CAMPAIGN_OK);
     assert(campaign.health == campaign.max_health);
+}
+
+static void test_weapon_and_armour_change_combat_damage(void)
+{
+    RwConfig plain = rw_default_config();
+    RwConfig upgraded = rw_default_config();
+    RwState plain_duel;
+    RwState upgraded_duel;
+    const uint32_t initial_boss_health = 500u;
+
+    upgraded.player_damage_permille = 1125u;
+    upgraded.incoming_damage_reduction_permille = 75u;
+    assert(rw_config_validate(&plain) == RW_OK);
+    assert(rw_config_validate(&upgraded) == RW_OK);
+
+    assert(rw_init(&plain_duel, &plain) == RW_OK);
+    assert(rw_init(&upgraded_duel, &upgraded) == RW_OK);
+    plain_duel.boss_health = initial_boss_health;
+    upgraded_duel.boss_health = initial_boss_health;
+    plain_duel.boss_mode = RW_BOSS_STAGGERED;
+    upgraded_duel.boss_mode = RW_BOSS_STAGGERED;
+    plain_duel.strike_pending = 1u;
+    upgraded_duel.strike_pending = 1u;
+    plain_duel.player_strike_ticks = 1u;
+    upgraded_duel.player_strike_ticks = 1u;
+
+    assert(rw_step(&plain_duel, &plain) == RW_OK);
+    assert(rw_step(&upgraded_duel, &upgraded) == RW_OK);
+    assert(initial_boss_health - plain_duel.boss_health == 80u);
+    assert(initial_boss_health - upgraded_duel.boss_health == 90u);
+
+    assert(rw_init(&plain_duel, &plain) == RW_OK);
+    assert(rw_init(&upgraded_duel, &upgraded) == RW_OK);
+    plain_duel.boss_attack = RW_ATTACK_BELL_STRIKE;
+    upgraded_duel.boss_attack = RW_ATTACK_BELL_STRIKE;
+    plain_duel.boss_attack_shape = RW_ATTACK_SHAPE_HIGH;
+    upgraded_duel.boss_attack_shape = RW_ATTACK_SHAPE_HIGH;
+    plain_duel.boss_mode = RW_BOSS_TELEGRAPH;
+    upgraded_duel.boss_mode = RW_BOSS_TELEGRAPH;
+    plain_duel.telegraph_remaining = 1u;
+    upgraded_duel.telegraph_remaining = 1u;
+
+    assert(rw_step(&plain_duel, &plain) == RW_OK);
+    assert(rw_step(&upgraded_duel, &upgraded) == RW_OK);
+    assert(plain_duel.player_health == 875u);
+    assert(upgraded_duel.player_health == 885u);
 }
 
 static void test_seven_room_campaign_completion(void)
@@ -113,6 +160,7 @@ int main(void)
 {
     test_initial_hub_and_unlocks();
     test_hub_services_upgrades_and_duel_modifiers();
+    test_weapon_and_armour_change_combat_damage();
     test_seven_room_campaign_completion();
     test_duplicate_clear_does_not_pay_twice();
     puts("Rift Warden campaign tests passed.");
