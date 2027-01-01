@@ -1,0 +1,50 @@
+{
+  "schema": "rift-warden.arena-visual.v1",
+  "id": "court_of_unfinished_stories",
+  "units": "meters",
+  "layout": "fixed_ring_duel",
+  "dimensions": {
+    "floor_diameter": 12.0,
+    "floor_height": 0.22,
+    "gate_center": [0.0, 3.0, -5.7],
+    "gate_major_radius": 2.15,
+    "gate_tube_radius": 0.19
+  },
+  "primitives": {
+    "floor": {"kind": "cylinder_y", "segments": 32, "material": "charcoal_stone"},
+    "floor_seal": {"kind": "torus_horizontal", "major_segments": 32, "tube_segments": 6, "major_radius": 3.25, "tube_radius": 0.055, "material": "warden_yellow"},
+    "gate": {"kind": "torus_vertical", "major_segments": 32, "tube_segments": 8, "material": "warden_yellow"},
+    "columns": {"kind": "box_modules", "rows": 2, "columns_per_row": 3, "material": "cut_stone"},
+    "braziers": {"kind": "cylinder_plus_cone", "count": 4, "material": "stone_and_static_flame"},
+    "rubble": {"kind": "box_modules", "count": 6, "material": "broken_stone"}
+  },
+  "palette": {
+    "obsidian": "#151619",
+    "charcoal": "#2B2C30",
+    "stone": "#55575C",
+    "stone_light": "#85888C",
+    "white_ash": "#E8E8E4",
+    "ice": "#CDD7DC",
+    "warden_yellow": "#FFC928"
+  },
+  "lighting": {
+    "key": "cold_soft_front",
+    "rim": "hard_warm_back",
+    "emissive": "warden_yellow",
+    "fog": "low_contrast_grey",
+    "fire_and_ice_are_material_accents": true
+  },
+  "gameplay_readability": {
+    "keep_center_ring_clear": true,
+    "keep_boss_weapon_silhouette_unoccluded": true,
+    "no_moving_hazards_in_first_slice": true,
+    "telegraph_colors_never_share_the_floor_seal_color_without_shape_cue": true
+  },
+  "performance": {
+    "textures_required": 0,
+    "target_scene_triangle_budget": 6500,
+    "arena_mesh_is_static": true,
+    "physics_bodies_required": 0,
+    "preferred_instancing": true
+  }
+}

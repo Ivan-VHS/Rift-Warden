@@ -1,0 +1,68 @@
+{
+  "schema": "rift-warden.boss-visuals.v1",
+  "coordinate_system": {
+    "units": "meters",
+    "up_axis": "y",
+    "boss_root": [0.0, 0.0, -4.5],
+    "local_forward": "+z",
+    "root_translation_owned_by": "fixed_duel"
+  },
+  "styles": [
+    {
+      "id": "ash_judge",
+      "geometry_style": "RW_BOSS_VISUAL_ASH_JUDGE",
+      "phase": "examination",
+      "silhouette": "crowned executioner, broad shoulders, straight cloak, upright two-handed greatsword",
+      "parts": ["body", "cloak", "head", "weapon", "offhand", "insignia"],
+      "materials": {
+        "armor": "#2B2C30",
+        "trim": "#85888C",
+        "cloth": "#151619",
+        "metal": "#E8E8E4",
+        "signal": "#FFC928"
+      },
+      "weapon": {
+        "kind": "greatsword",
+        "visual_read": "long straight blade, broad crossguard, bright edge",
+        "telegraphs": ["overhead_raise", "straight_thrust", "full_body_sweep"]
+      }
+    },
+    {
+      "id": "frost_bailiff",
+      "geometry_style": "RW_BOSS_VISUAL_FROST_BAILIFF",
+      "phase": "fracture",
+      "silhouette": "pale bearded bailiff, fur-like shoulder mass, round shield, heavy mace",
+      "parts": ["body", "cloak", "head", "weapon", "offhand", "insignia"],
+      "materials": {
+        "armor": "#55575C",
+        "trim": "#CDD7DC",
+        "cloth": "#2B2C30",
+        "metal": "#E8E8E4",
+        "signal": "#FFC928"
+      },
+      "weapon": {
+        "kind": "spiked_mace",
+        "visual_read": "short heavy handle, blocky head, four simple spikes",
+        "telegraphs": ["high_mace_lift", "shield_brace", "low_sweep"]
+      },
+      "offhand": {
+        "kind": "round_shield",
+        "visual_read": "flat shield plate with yellow four-point crest"
+      }
+    }
+  ],
+  "last_warden": {
+    "phase": "last_warden",
+    "reuse_style": "ash_judge",
+    "changes": ["crown cracks", "brighter yellow armor seams", "reduced cloak silhouette"],
+    "new_sculpted_meshes_required": false
+  },
+  "mesh_policy": {
+    "construction": ["box", "cylinder_y", "cone_y", "triangle"],
+    "skeletal_rig_required_for_first_slice": false,
+    "cloth_simulation_required": false,
+    "normal_maps_required": false,
+    "vertex_colors_only": true,
+    "low_poly_segments": {"cylinder": 8, "arena_ring": 32, "boss_ring": 8}
+  }
+}

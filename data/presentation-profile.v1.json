@@ -1,0 +1,46 @@
+{
+  "schema": "rift-warden.presentation-profile.v1",
+  "camera": {
+    "mode": "locked_over_shoulder",
+    "target": [0.0, 1.1, -4.5],
+    "fov_degrees": 56,
+    "near_clip": 0.08,
+    "far_clip": 80.0,
+    "look_at_offset": [0.0, 1.0, 0.0],
+    "cinematic_reframe_events": ["phase_changed", "boss_defeated"],
+    "free_orbit_during_duel": false
+  },
+  "image": {
+    "gameplay_aspect": "16:9",
+    "key_art_aspect": "2.39:1",
+    "internal_render_preset": "960x540_then_scale",
+    "upscale_filter": "bilinear"
+  },
+  "materials": {
+    "workflow": "vertex_color_first",
+    "texture_maps_required": 0,
+    "roughness_range": [0.68, 0.94],
+    "metallic_range": [0.0, 0.55],
+    "palette": ["#151619", "#2B2C30", "#55575C", "#85888C", "#E8E8E4", "#FFC928"]
+  },
+  "lighting": {
+    "directional_key_count": 1,
+    "rim_count": 1,
+    "emissive_color": "#FFC928",
+    "volumetric_fog": "optional_low_density",
+    "tonemapper": "aces"
+  },
+  "effects": {
+    "maximum_particles_low": 12,
+    "maximum_particles_high": 48,
+    "camera_shake_only_on_confirmed_impact": true,
+    "boss_telegraphs_require_shape_and_timing_cues": true
+  },
+  "performance": {
+    "arena_triangles_target": 6500,
+    "visible_lights_target": 2,
+    "draw_batches_target": 8,
+    "dynamic_rigid_bodies_required": 0,
+    "cloth_simulation_required": false
+  }
+}

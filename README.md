@@ -6,19 +6,18 @@ A fixed-arena 3D boss duel built as an independent game project. The game uses *
 
 ## Project status
 
-This repository consolidates the current Rift Warden implementation from the DAK workstream into its own project.
-
-The initial committed slice contains:
+The current engineering slice contains:
 - a deterministic 120 Hz fixed-duel C17 combat core;
 - fixed player and boss root anchors, with body-only dodges;
 - a bounded three-frame action queue;
 - Strike startup, combo, Perfect Parry, Perfect Shift and Counter timing;
 - three boss phases and multi-hit attack sequences;
-- arena, boss attack, combat and input profiles;
-- unit tests and an optional HopeYouRise input adapter;
+- procedural low-poly arena and two boss-form mesh builders using boxes, cylinders, cones and rings;
+- versioned combat, attack, arena, boss-visual, presentation and input profiles;
+- headless combat, procedural-geometry and optional HopeYouRise input-adapter tests;
 - Reaper policy and assertion fixtures.
 
-This is the first engineering slice, not a claim that the full 3D production game is finished. A complete DAK desktop host, production character/environment models, animation rigs, cinematic presentation, audio integration, accessibility/UI and release packaging remain separate gates.
+This remains an engineering vertical slice, not a claim that the full production game is finished. A complete desktop host, production 3D renderer integration, animation rigs, final UI/accessibility, authored audio assets and release packaging remain separate gates.
 
 ## Architecture and ownership
 
@@ -43,8 +42,6 @@ This is the first engineering slice, not a claim that the full 3D production gam
 | Root translation | Disabled |
 | Dodge motion | Torso, shoulders, head and weight-shift pose channels |
 
-WASD applies a bounded stance/spacing bias without moving either world-space root. The default mouse profile uses left-click for Strike and right-click for Parry; Shift activates contextual Slip/Pivot/Rift Shift. Space remains unassigned until the control-feel test establishes its role.
-
 ## Build and test
 
 Requirements: CMake 3.20+, a C17 compiler, Git, and (for the HopeYouRise integration build) network access to fetch the pinned engine revision.
@@ -67,13 +64,12 @@ ctest --test-dir build/hyr --output-on-failure
 
 ## Repository layout
 
-- `include/rift_warden/` — public game and HopeYouRise adapter headers.
-- `src/` — deterministic combat implementation and input bridge.
-- `tests/` — headless combat and engine-adapter tests.
-- `data/` — versioned combat, attack, arena and input profiles.
-- `integrations/reaper/` — policy source and assertion fixtures.
-- `docs/` — engine boundaries, status and cross-repository integration notes.
-- `.github/workflows/` — CI build/test gates.
+- **include/rift_warden/** — public game, procedural geometry and HopeYouRise adapter headers.
+- **src/** — deterministic combat, low-poly mesh generation and input bridge.
+- **tests/** — headless combat, geometry and engine-adapter tests.
+- **data/** — versioned combat, attack, arena, boss-visual, presentation and input profiles.
+- **integrations/reaper/** — policy source and assertion fixtures.
+- **docs/** — engine boundaries, visual direction, vertical-slice status and integration notes.
 
 ## Design pillars
 
@@ -82,3 +78,4 @@ ctest --test-dir build/hyr --output-on-failure
 3. Camera, animation, sound and VFX consume confirmed events; they do not mutate combat state.
 4. Perfect defense must create a fair, reachable counter opportunity.
 5. Simulation determinism is independent of rendering frame rate.
+6. The cinematic look comes from composition, silhouettes and lighting before polygon count or texture complexity.
