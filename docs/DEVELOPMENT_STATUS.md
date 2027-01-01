@@ -13,23 +13,23 @@
 
 ## Visual asset slice
 
-- Added a low-poly Warden model with a blindfold, crown, armor blocks and rigid execution maul.
+- Added a low-poly Warden model with blindfold, crown, armor blocks and rigid execution maul.
 - Added a low-poly champion model with cold weapon and shield.
 - Added a modular circular Court of Verdict arena: wall blocks, pillars, gate, banners, braziers and judgement scales.
 - Added frost and ember material/ambience variants that reuse the same arena geometry.
 - Added boss phase presentation data aligned to Examination, Fracture and Last Warden.
-- Added an OBJ/MTL and visual-profile validator to CI.
-- Added the art-direction guide with a deliberately simple geometry and presentation budget.
-
-These assets are source geometry and data. They are not yet loaded by a runtime OBJ importer, shown by a running DAK scene or packaged as a playable build.
+- Added art-direction documentation and low-complexity geometry budgets.
+- Added a bounded C17 OBJ/MTL loader with fixed vertex, triangle, material, group, line and face limits.
+- Added parser tests for fixture quads, negative indices, malformed faces and the actual three production OBJ assets.
+- Added CI checks for visual JSON, OBJ/MTL references and visual mesh parser tests.
 
 ## Validation state
 
-The branch contains an expanded CI workflow that validates the visual JSON, OBJ face indices, material references, the standalone C17 core and the HopeYouRise adapter. Results must be read from the GitHub Actions run after the pull request is opened; no local build or passing CI result is claimed by this change.
+The branch contains an expanded CI workflow that validates the visual JSON, OBJ face indices, material references, the standalone C17 core, visual mesh loading and the HopeYouRise adapter. Results must be read from the GitHub Actions run after the latest commit; no local build or passing CI result is claimed by this update.
 
 ## Remaining production gates
 
-1. Bounded OBJ/MTL importer or compile-time mesh baker for the HopeYouRise raster path.
+1. HopeYouRise triangle-presentation adapter for the loaded meshes, including camera projection and depth handling.
 2. DAK desktop host integration for scene, camera, input, render surface and packaging.
 3. Combat-driven character presentation, readable telegraph animation, hit effects and HUD.
 4. Audio integration through the project's approved repository tooling; do not generate audio with Suno unless explicitly re-enabled.
