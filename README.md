@@ -6,7 +6,7 @@ A medieval fantasy arena boss-fight game centered on close-quarters cold-weapon 
 
 ## Project status
 
-The repository contains a deterministic combat slice, bounded OBJ/MTL loading and the first texture-free low-poly asset set. This is not yet a finished shipping game.
+The repository contains a deterministic combat slice, bounded OBJ/MTL loading and a first low-poly rendering path. This is not yet a finished shipping game.
 
 Current implementation:
 - deterministic 120 Hz fixed-duel C17 combat core;
@@ -19,13 +19,13 @@ Current implementation:
 - Reaper policy and assertion fixtures;
 - low-poly OBJ models for the Warden, champion and Court of Verdict arena;
 - bounded in-memory OBJ/MTL parser with fixed limits and real-asset tests;
+- HopeYouRise 3D presentation adapter with reversed-Z camera, triangle clipping, flat material lighting and depth-buffer output;
 - frost and ember arena presentation profiles and boss phase visuals;
-- CI validation for combat, visual meshes, JSON and OBJ/MTL references.
+- CI validation for combat, visual meshes, renderer, JSON and OBJ/MTL references.
 
 Remaining production gates:
-- HopeYouRise 3D raster presentation adapter for loaded mesh triangles;
 - DAK desktop host integration and a running 3D scene;
-- production character animation, camera direction and HUD;
+- scene composition, production character animation, camera direction and HUD;
 - final audio integration, accessibility, packaging and release validation.
 
 ## Architecture and ownership
@@ -67,7 +67,7 @@ See [Visual Direction and Low-Poly Asset Slice](docs/ART_DIRECTION_AND_3D_ASSETS
 - `data/arena-visuals.v1.json` — frost and ember variants sharing geometry.
 - `data/boss-visuals.v1.json` — three visual states aligned to existing boss phases.
 
-The C17 OBJ/MTL loader reads the source meshes into bounded in-memory buffers and is covered by tests against the actual asset files. The HopeYouRise raster adapter and DAK render-host integration are still required before the models appear in a running game.
+The C17 OBJ/MTL loader reads these assets into bounded buffers. The HopeYouRise renderer now consumes the mesh buffers and writes a depth-tested color surface; the DAK host still needs to create the window/render surface and drive the camera and scene lifecycle.
 
 ## Build and test
 
@@ -81,7 +81,7 @@ cmake --build build/core --parallel
 ctest --test-dir build/core --output-on-failure
 ~~~
 
-Build with HopeYouRise and its input adapter:
+Build with HopeYouRise and its input and visual adapters:
 
 ~~~sh
 cmake -S . -B build/hyr -DCMAKE_BUILD_TYPE=Debug -DRW_FETCH_HOPE_YOU_RISE=ON -DBUILD_TESTING=ON
@@ -98,8 +98,8 @@ python3 tools/validate_assets.py
 ## Repository layout
 
 - `include/rift_warden/` — public game, visual mesh and HopeYouRise adapter headers.
-- `src/` — deterministic combat implementation, OBJ/MTL loader and input bridge.
-- `tests/` — headless combat, visual-mesh and engine-adapter tests.
+- `src/` — deterministic combat implementation, OBJ/MTL loader, input bridge and raster adapter.
+- `tests/` — headless combat, visual-mesh, renderer and engine-adapter tests.
 - `data/` — versioned combat, attack, arena, input and visual profiles.
 - `assets/` — low-poly OBJ source meshes and MTL material libraries.
 - `integrations/reaper/` — policy source and assertion fixtures.
