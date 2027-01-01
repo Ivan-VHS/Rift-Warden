@@ -31,16 +31,24 @@ jobs:
   fixed-duel:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref_name }}
+      - name: Checkout SHA-256 repository
+        env:
+          REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          REF_NAME: ${{ github.head_ref || github.ref_name }}
+          SERVER_URL: ${{ github.server_url }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "${SERVER_URL}/${REPOSITORY}.git"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 -w0)" fetch --no-tags --depth=1 origin "${REF_NAME}"
+          git checkout --detach FETCH_HEAD
       - name: Configure standalone C17 core
         run: cmake -S . -B build/core -DCMAKE_BUILD_TYPE=Debug -DRW_FETCH_HOPE_YOU_RISE=OFF -DBUILD_TESTING=ON
       - name: Build standalone core
         run: cmake --build build/core --parallel 2
       - name: Run fixed-duel and visual-cue regression tests
         run: ctest --test-dir build/core --output-on-failure
-      - name: Validate game-data JSON
+      - name: Validate game-data JSON and 3D blockout
         run: |
           python3 -m json.tool data/combat-profile.v1.json >/dev/null
           python3 -m json.tool data/boss-attacks.v1.json >/dev/null
@@ -52,9 +60,17 @@ jobs:
   hope-you-rise-integration:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref_name }}
+      - name: Checkout SHA-256 repository
+        env:
+          REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          REF_NAME: ${{ github.head_ref || github.ref_name }}
+          SERVER_URL: ${{ github.server_url }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "${SERVER_URL}/${REPOSITORY}.git"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 -w0)" fetch --no-tags --depth=1 origin "${REF_NAME}"
+          git checkout --detach FETCH_HEAD
       - name: Configure pinned HopeYouRise integration
         run: cmake -S . -B build/hyr -DCMAKE_BUILD_TYPE=Debug -DRW_FETCH_HOPE_YOU_RISE=ON -DBUILD_TESTING=ON
       - name: Build combat, visual and HopeYouRise adapter tests
