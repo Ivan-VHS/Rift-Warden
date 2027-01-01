@@ -1,6 +1,7 @@
+
 cmake_minimum_required(VERSION 3.20)
 
-project(RiftWarden VERSION 0.1.0 LANGUAGES C)
+project(RiftWarden VERSION 0.1.1 LANGUAGES C)
 
 include(CTest)
 include(FetchContent)
@@ -15,7 +16,6 @@ set(CMAKE_C_EXTENSIONS OFF)
 if(RW_FETCH_HOPE_YOU_RISE)
     set(HYR_ENABLE_JOLT_PHYSICS OFF CACHE BOOL "Disable optional Jolt backend for the first deterministic slice" FORCE)
     set(HYR_BUILD_TOOLS OFF CACHE BOOL "Do not build unrelated HYR tools" FORCE)
-
     FetchContent_Declare(
         hope_you_rise
         GIT_REPOSITORY https://github.com/Ivan-VHS/HopeYouRise.git
@@ -28,34 +28,38 @@ endif()
 
 add_library(rift_warden_core STATIC
     src/fixed_duel.c
+    src/presentation.c
+    src/visual_mesh.c
     include/rift_warden/fixed_duel.h
+    include/rift_warden/presentation.h
+    include/rift_warden/visual_mesh.h
 )
 target_include_directories(rift_warden_core PUBLIC include)
 target_compile_features(rift_warden_core PUBLIC c_std_17)
 set_target_properties(rift_warden_core PROPERTIES
-    C_STANDARD 17
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
+    C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
     POSITION_INDEPENDENT_CODE ON
 )
 if(TARGET hyr)
-    target_sources(rift_warden_core PRIVATE src/hyr_input_adapter.c)
+    target_sources(rift_warden_core PRIVATE
+        src/hyr_input_adapter.c
+        src/hyr_visual_renderer.c
+        include/rift_warden/hyr_visual_renderer.h
+    )
     target_link_libraries(rift_warden_core PUBLIC hyr)
     target_compile_definitions(rift_warden_core PUBLIC RW_HAS_HYR=1)
+endif()
+if(UNIX)
+    target_link_libraries(rift_warden_core PUBLIC m)
 endif()
 
 if(MSVC)
     target_compile_options(rift_warden_core PRIVATE /W4 /sdl)
 else()
-    target_compile_options(rift_warden_core PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-    )
+    target_compile_options(rift_warden_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
-
 if(RW_ENABLE_SANITIZERS AND NOT MSVC)
-    target_compile_options(rift_warden_core PUBLIC
-        -fsanitize=address,undefined -fno-omit-frame-pointer
-    )
+    target_compile_options(rift_warden_core PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
     target_link_options(rift_warden_core PUBLIC -fsanitize=address,undefined)
 endif()
 
@@ -65,11 +69,35 @@ if(BUILD_TESTING)
     if(MSVC)
         target_compile_options(rift_warden_tests PRIVATE /W4 /UNDEBUG)
     else()
-        target_compile_options(rift_warden_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
-        )
+        target_compile_options(rift_warden_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
     endif()
     add_test(NAME rift-warden-fixed-duel COMMAND rift_warden_tests)
+
+    add_executable(rift_warden_presentation_tests tests/test_presentation.c)
+    target_link_libraries(rift_warden_presentation_tests PRIVATE rift_warden_core)
+    if(MSVC)
+        target_compile_options(rift_warden_presentation_tests PRIVATE /W4 /UNDEBUG)
+    else()
+        target_compile_options(rift_warden_presentation_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
+    endif()
+    add_test(NAME rift-warden-presentation COMMAND rift_warden_presentation_tests)
+
+    add_executable(rift_warden_visual_tests tests/test_visual_mesh.c)
+    target_link_libraries(rift_warden_visual_tests PRIVATE rift_warden_core)
+    if(MSVC)
+        target_compile_options(rift_warden_visual_tests PRIVATE /W4 /UNDEBUG)
+    else()
+        target_compile_options(rift_warden_visual_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
+    endif()
+    add_test(NAME rift-warden-visual-mesh COMMAND rift_warden_visual_tests)
+    set_tests_properties(rift-warden-visual-mesh PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME rift-warden-content COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_content.py)
+        add_test(NAME rift-warden-assets COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_assets.py)
+        set_tests_properties(rift-warden-assets PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+    endif()
 
     if(TARGET hyr)
         add_executable(rift_warden_hyr_input_tests tests/test_hyr_input_adapter.c)
@@ -77,11 +105,18 @@ if(BUILD_TESTING)
         if(MSVC)
             target_compile_options(rift_warden_hyr_input_tests PRIVATE /W4 /UNDEBUG)
         else()
-            target_compile_options(rift_warden_hyr_input_tests PRIVATE
-                -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
-            )
+            target_compile_options(rift_warden_hyr_input_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
         endif()
         add_test(NAME rift-warden-hyr-input COMMAND rift_warden_hyr_input_tests)
+
+        add_executable(rift_warden_hyr_visual_tests tests/test_hyr_visual_renderer.c)
+        target_link_libraries(rift_warden_hyr_visual_tests PRIVATE rift_warden_core)
+        if(MSVC)
+            target_compile_options(rift_warden_hyr_visual_tests PRIVATE /W4 /UNDEBUG)
+        else()
+            target_compile_options(rift_warden_hyr_visual_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
+        endif()
+        add_test(NAME rift-warden-hyr-visual-renderer COMMAND rift_warden_hyr_visual_tests)
     endif()
 endif()
 
