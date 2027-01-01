@@ -1,7 +1,7 @@
 {
   "schema": "rift-warden.audio-cue-sheet.v1",
   "production_owner": "VentuSample",
-  "production_method": "Original sound design and synthesis through VentuSample internal/repository tools only.",
+  "production_method": "No Suno generation or assets. Original sound design and synthesis through VentuSample internal/repository tools only.",
   "mix_identity": "original medieval dark-fantasy score: low strings, solemn brass, frame drums, distant iron bells, restrained choral texture and icy transient detail",
   "music_states": [
     {
