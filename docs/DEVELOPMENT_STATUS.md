@@ -30,9 +30,9 @@
 ## Validation state
 
 A structural audit of the three committed OBJ files now reports valid positive face indices and complete material references:
-- Warden: 299 vertices, 227 faces, 39 groups, 6 materials.
-- Champion: 189 vertices, 139 faces, 23 groups, 6 materials.
-- Court of Verdict: 851 vertices, 591 faces, 84 groups, 7 materials.
+- Warden: 299 vertices, 227 faces, 39 OBJ object/group declarations, 6 materials.
+- Champion: 189 vertices, 139 faces, 23 OBJ object/group declarations, 6 materials.
+- Court of Verdict: 851 vertices, 591 faces, 84 OBJ object/group declarations, 7 materials.
 
 GitHub Actions is configured to validate the JSON, OBJ/MTL assets, standalone C17 core, visual mesh loading, HopeYouRise raster presentation and input adapter. The current PR runs have not completed yet; no passing CI result is claimed.
 
