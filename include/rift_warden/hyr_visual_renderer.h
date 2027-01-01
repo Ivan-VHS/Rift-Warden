@@ -22,6 +22,8 @@ typedef struct RwVisualRenderStyle {
     float ambient_strength;
     float diffuse_strength;
     uint32_t tint_argb;
+    const uint8_t *group_visibility;
+    uint16_t group_visibility_count;
 } RwVisualRenderStyle;
 
 typedef struct RwVisualRenderStats {
@@ -29,6 +31,7 @@ typedef struct RwVisualRenderStats {
     uint32_t triangles_after_clip;
     uint32_t triangles_drawn;
     uint32_t triangles_rejected;
+    uint32_t triangles_hidden;
 } RwVisualRenderStats;
 
 /* Builds a column-major view-projection matrix with Vulkan clip depth and
