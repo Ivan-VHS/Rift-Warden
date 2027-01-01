@@ -1,0 +1,35 @@
+{
+  "schema": "rift-warden.ui-flow.v1",
+  "resolution_policy": "responsive 16:9 composition; safe-area scaling for ultrawide and smaller windows",
+  "screens": [
+    {"id": "main_menu", "entries": ["continue", "new_game", "options", "credits", "quit"], "background": "The Last Hearth"},
+    {"id": "home_hub", "widgets": ["health", "coins", "renown", "seven-seal-map", "guide-prompt", "service-prompts"], "services": ["guide", "blacksmith", "merchant", "archive", "hearth"]},
+    {"id": "room_map", "widgets": ["seven-room-node-map", "guardian-name", "room-objective", "first-clear-reward", "locked-room-reason"]},
+    {"id": "blacksmith", "widgets": ["weapon-level", "weapon-next-level-preview", "weapon-price", "armour-level", "armour-next-level-preview", "armour-price"]},
+    {"id": "merchant", "widgets": ["potion-count", "potion-heal-preview", "potion-price"]},
+    {"id": "archive", "widgets": ["story-recap", "recovered-lore", "guardian-notes"]},
+    {"id": "combat_hud", "widgets": ["player-health", "boss-health", "boss-phase", "boss-telegraph-icon", "action-feedback", "potion-count", "current-seal-count"]},
+    {"id": "pause", "entries": ["resume", "controls", "accessibility", "audio", "video", "return-to-home", "main-menu"]},
+    {"id": "room_clear", "widgets": ["guardian-defeated", "seal-earned", "coins-earned", "next-room-unlocked"], "actions": ["return-to-home", "continue-to-next-room"]},
+    {"id": "player_down", "widgets": ["retry-room", "health-at-home", "return-to-home"], "actions": ["retry-after-rest", "return-to-home"]},
+    {"id": "campaign_complete", "widgets": ["seven-seals-complete", "ending-summary", "credits"], "actions": ["return-to-home", "credits"]}
+  ],
+  "combat_hud_rules": {
+    "boss_telegraph": "communicate attack family with shape, animation and text label; do not rely on color alone",
+    "critical_feedback": ["perfect_parry", "perfect_shift", "counter_confirmed", "boss_phase_changed"],
+    "combat_camera": "stable arena camera; no shake during a precision telegraph",
+    "world_roots": "UI and camera must not write combat root coordinates"
+  },
+  "accessibility": {
+    "subtitle_toggle": true,
+    "ui_scale": true,
+    "high_contrast_telegraphs": true,
+    "colorblind_safe_icons": true,
+    "reduced_camera_shake": true,
+    "remappable_keyboard": true,
+    "remappable_gamepad": true,
+    "independent_music_sfx_ambience_sliders": true,
+    "hold_or_toggle_options": true
+  },
+  "implementation_status": "interface contract and screen inventory only; host UI implementation is still a production gate"
+}

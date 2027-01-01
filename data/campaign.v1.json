@@ -7,11 +7,26 @@
     "title": "The Last Hearth",
     "type": "home_hub",
     "services": [
-      {"id": "guide", "role": "quest briefing, room map and story recap"},
-      {"id": "blacksmith", "role": "weapon and armour upgrades"},
-      {"id": "merchant", "role": "healing potions and supplies"},
-      {"id": "archive", "role": "short lore notes and recovered records"},
-      {"id": "hearth", "role": "rest, recover health and prepare"}
+      {
+        "id": "guide",
+        "role": "quest briefing, room map and story recap"
+      },
+      {
+        "id": "blacksmith",
+        "role": "weapon and armour upgrades"
+      },
+      {
+        "id": "merchant",
+        "role": "healing potions and supplies"
+      },
+      {
+        "id": "archive",
+        "role": "short lore notes and recovered records"
+      },
+      {
+        "id": "hearth",
+        "role": "rest, recover health and prepare"
+      }
     ],
     "loop": "hub -> choose unlocked chamber -> duel -> claim seal and reward -> return to hub"
   },
@@ -28,13 +43,97 @@
     ]
   },
   "rooms": [
-    {"index": 1, "id": "bellfoundry", "title": "Bellfoundry Steps", "biome": "bronze foundry and slate stairs", "guardian": "The Bell-Ringer", "challenge": "introductory timing duel", "reward_coins": 100, "seal": "Ember Seal"},
-    {"index": 2, "id": "ash_orchard", "title": "Ash Orchard", "biome": "cinderwood, red leaves and leaning walls", "guardian": "The Ash Matron", "challenge": "delayed sweep and Pivot read", "reward_coins": 125, "seal": "Root Seal"},
-    {"index": 3, "id": "drowned_gallery", "title": "Drowned Gallery", "biome": "submerged marble and cold stained glass", "guardian": "The Drowned Knight", "challenge": "echo tell and controlled spacing", "reward_coins": 150, "seal": "Tide Seal"},
-    {"index": 4, "id": "tollkeepers_causeway", "title": "Tollkeeper's Causeway", "biome": "mossed stone bridge over a black river", "guardian": "The Tollkeeper", "challenge": "bait recognition and recovery punish", "reward_coins": 175, "seal": "Iron Seal"},
-    {"index": 5, "id": "knotted_vows_chapel", "title": "Chapel of Knotted Vows", "biome": "wax, ash and fractured stained glass", "guardian": "The Vow-Eater", "challenge": "perfect defence and counter discipline", "reward_coins": 200, "seal": "Glass Seal"},
-    {"index": 6, "id": "crownless_court", "title": "Crownless Court", "biome": "storm-worn throne hall", "guardian": "The Crownless Regent", "challenge": "multi-hit sequence and phase control", "reward_coins": 225, "seal": "Crown Seal"},
-    {"index": 7, "id": "last_gate", "title": "The Last Gate", "biome": "unfinished cathedral at the Rift", "guardian": "RIFT WARDEN — Keeper of the Unfinished Gate", "challenge": "three-phase final duel", "reward_coins": 400, "seal": "Last Seal"}
+    {
+      "index": 1,
+      "id": "bellfoundry",
+      "title": "Bellfoundry Steps",
+      "biome": "bronze foundry and slate stairs",
+      "guardian": "The Bell-Ringer",
+      "challenge": "introductory timing duel",
+      "reward_coins": 100,
+      "seal": "Ember Seal",
+      "attack_pattern_id": 0,
+      "signature_move": "Bell Toll",
+      "signature_tell": "high feint followed by a heavy bell strike"
+    },
+    {
+      "index": 2,
+      "id": "ash_orchard",
+      "title": "Ash Orchard",
+      "biome": "cinderwood, red leaves and leaning walls",
+      "guardian": "The Ash Matron",
+      "challenge": "delayed sweep and Pivot read",
+      "reward_coins": 125,
+      "seal": "Root Seal",
+      "attack_pattern_id": 1,
+      "signature_move": "Cinder Sweep",
+      "signature_tell": "delayed wide sweep that punishes early Slip"
+    },
+    {
+      "index": 3,
+      "id": "drowned_gallery",
+      "title": "Drowned Gallery",
+      "biome": "submerged marble and cold stained glass",
+      "guardian": "The Drowned Knight",
+      "challenge": "echo tell and controlled spacing",
+      "reward_coins": 150,
+      "seal": "Tide Seal",
+      "attack_pattern_id": 2,
+      "signature_move": "Echo Thrust",
+      "signature_tell": "echo-timed thrust with a late recovery window"
+    },
+    {
+      "index": 4,
+      "id": "tollkeepers_causeway",
+      "title": "Tollkeeper's Causeway",
+      "biome": "mossed stone bridge over a black river",
+      "guardian": "The Tollkeeper",
+      "challenge": "bait recognition and recovery punish",
+      "reward_coins": 175,
+      "seal": "Iron Seal",
+      "attack_pattern_id": 3,
+      "signature_move": "False Toll",
+      "signature_tell": "empty guard bait followed by a short punish window"
+    },
+    {
+      "index": 5,
+      "id": "knotted_vows_chapel",
+      "title": "Chapel of Knotted Vows",
+      "biome": "wax, ash and fractured stained glass",
+      "guardian": "The Vow-Eater",
+      "challenge": "perfect defence and counter discipline",
+      "reward_coins": 200,
+      "seal": "Glass Seal",
+      "attack_pattern_id": 4,
+      "signature_move": "Knotted Chain",
+      "signature_tell": "two-beat chain with a narrow Counter opening"
+    },
+    {
+      "index": 6,
+      "id": "crownless_court",
+      "title": "Crownless Court",
+      "biome": "storm-worn throne hall",
+      "guardian": "The Crownless Regent",
+      "challenge": "multi-hit sequence and phase control",
+      "reward_coins": 225,
+      "seal": "Crown Seal",
+      "attack_pattern_id": 5,
+      "signature_move": "King's Measure",
+      "signature_tell": "three-part sequence with a phase-aware finish"
+    },
+    {
+      "index": 7,
+      "id": "last_gate",
+      "title": "The Last Gate",
+      "biome": "unfinished cathedral at the Rift",
+      "guardian": "RIFT WARDEN — Keeper of the Unfinished Gate",
+      "challenge": "three-phase final duel",
+      "reward_coins": 400,
+      "seal": "Last Seal",
+      "attack_pattern_id": 6,
+      "signature_move": "Final Silence",
+      "signature_tell": "three-phase signature sequence of the Rift Warden"
+    }
   ],
   "progression": {
     "unlock_rule": "linear: each chamber unlocks after the preceding chamber is cleared",
