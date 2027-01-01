@@ -15,6 +15,7 @@ The current engineering slice contains:
 - Strike startup, combo, Perfect Parry, Perfect Shift and Counter timing;
 - three boss phases and multi-hit attack sequences;
 - a presentation-only visual cue bridge for phase materials, attack telegraphs and camera impulses;
+- an editable 18 × 18 metre low-poly arena OBJ/MTL blockout with 163 named modular pieces;
 - versioned arena, boss attack, combat, input and visual profiles;
 - unit tests and an optional HopeYouRise input adapter;
 - Reaper policy and assertion fixtures.
@@ -78,10 +79,12 @@ ctest --test-dir build/hyr --output-on-failure
 
 - `include/rift_warden/` — public game, visual cue and HopeYouRise adapter headers.
 - `src/` — deterministic combat, presentation cues and input bridge.
+- `assets/3d/` — editable low-poly OBJ/MTL arena, player and Warden blockouts.
 - `tests/` — headless combat, presentation and engine-adapter tests.
 - `data/` — versioned combat, attack, arena, input and visual profiles.
 - `integrations/reaper/` — policy source and assertion fixtures.
 - `docs/` — visual production bible, engine boundaries and development status.
+- `tools/` — dependency-free OBJ/MTL asset validator.
 - `.github/workflows/` — CI build/test gates.
 
 ## Design pillars
