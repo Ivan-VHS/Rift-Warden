@@ -355,6 +355,8 @@ RwVisualStatus rw_visual_mesh_validate(const RwVisualMesh *mesh)
         mesh->material_count == 0u || mesh->material_count > RW_VISUAL_MAX_MATERIALS ||
         mesh->group_count == 0u || mesh->group_count > RW_VISUAL_MAX_GROUPS)
         return RW_VISUAL_INVALID_ARGUMENT;
+    if (mesh->vertex_count == 0u || mesh->triangle_count == 0u)
+        return RW_VISUAL_INCONSISTENT;
 
     for (index = 0u; index < mesh->vertex_count; ++index) {
         const RwVisualVec3 *vertex = &mesh->vertices[index];
