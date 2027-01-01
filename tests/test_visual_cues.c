@@ -76,6 +76,29 @@ static void test_defeat_overrides_other_spotlights(void)
     assert(frame.camera_impulse_q16 == 0u);
 }
 
+static void test_scaled_windups_start_at_zero_progress(void)
+{
+    RwState state;
+    RwConfig config = rw_default_config();
+    RwVisualFrame frame;
+
+    assert(rw_init(&state, &config) == RW_OK);
+    state.phase = RW_PHASE_LAST_WARDEN;
+    state.boss_mode = RW_BOSS_TELEGRAPH;
+    state.boss_attack = RW_ATTACK_FINAL_SILENCE;
+    state.boss_attack_shape = RW_ATTACK_SHAPE_UNBLOCKABLE;
+    state.telegraph_remaining = 9u;
+    assert(rw_visual_frame_from_state(&state, &frame) == RW_VISUAL_OK);
+    assert(frame.telegraph_progress_permille == 0u);
+
+    state.phase = RW_PHASE_EXAMINATION;
+    state.boss_attack = RW_ATTACK_BELL_STRIKE;
+    state.telegraph_remaining = 64u;
+    state.rage_active = 1u;
+    assert(rw_visual_frame_from_state(&state, &frame) == RW_VISUAL_OK);
+    assert(frame.telegraph_progress_permille == 0u);
+}
+
 static void test_invalid_inputs(void)
 {
     RwState state;
@@ -95,6 +118,7 @@ int main(void)
     test_telegraph_progress_is_presentation_only();
     test_phase_materials_and_event_impulses();
     test_defeat_overrides_other_spotlights();
+    test_scaled_windups_start_at_zero_progress();
     test_invalid_inputs();
     puts("RIFT WARDEN visual cue tests: OK");
     return 0;
