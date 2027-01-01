@@ -70,6 +70,10 @@ RwVisualStatus rw_mtl_load_memory(
     size_t text_length);
 
 RwVisualStatus rw_visual_mesh_validate(const RwVisualMesh *mesh);
+RwVisualStatus rw_visual_material_set_color(
+    RwVisualMesh *mesh,
+    const char *name,
+    uint32_t color_argb);
 int rw_visual_material_index(const RwVisualMesh *mesh, const char *name);
 int rw_visual_group_index(const RwVisualMesh *mesh, const char *name);
 
