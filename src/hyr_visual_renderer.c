@@ -158,6 +158,8 @@ void rw_visual_render_style_default(RwVisualRenderStyle *style)
     style->ambient_strength = 0.34f;
     style->diffuse_strength = 0.78f;
     style->tint_argb = UINT32_C(0xffffffff);
+    style->group_visibility = NULL;
+    style->group_visibility_count = 0u;
 }
 
 static int transform_position(
@@ -237,7 +239,7 @@ RwVisualStatus rw_hyr_render_mesh(
     const RwVisualRenderStyle *active_style = style;
     const float *model = world_matrix != NULL ? world_matrix : identity;
     Hyr3DVec3 light_direction;
-    RwVisualRenderStats stats = {0u,0u,0u,0u};
+    RwVisualRenderStats stats = {0u,0u,0u,0u,0u};
     uint32_t triangle_index;
 
     if (mesh == NULL || view_projection == NULL || target.color_argb == NULL ||
@@ -267,6 +269,10 @@ RwVisualStatus rw_hyr_render_mesh(
         active_style->ambient_strength > 1.0f ||
         active_style->diffuse_strength < 0.0f ||
         active_style->diffuse_strength > 2.0f ||
+        (active_style->group_visibility == NULL &&
+            active_style->group_visibility_count != 0u) ||
+        (active_style->group_visibility != NULL &&
+            active_style->group_visibility_count < mesh->group_count) ||
         !vec3_normalize(active_style->light_direction, &light_direction)) {
         return RW_VISUAL_INVALID_ARGUMENT;
     }
@@ -287,6 +293,12 @@ RwVisualStatus rw_hyr_render_mesh(
         uint32_t color;
         unsigned vertex_index;
         HyrRenderStatus clip_status;
+
+        if (active_style->group_visibility != NULL &&
+            active_style->group_visibility[triangle->group_index] == 0u) {
+            ++stats.triangles_hidden;
+            continue;
+        }
 
         for (vertex_index = 0u; vertex_index < 3u; ++vertex_index) {
             const RwVisualVec3 *source =
