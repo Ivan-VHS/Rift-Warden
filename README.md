@@ -66,6 +66,7 @@ See [Visual Direction and Low-Poly Asset Slice](docs/ART_DIRECTION_AND_3D_ASSETS
 - `assets/arenas/court_of_verdict_lowpoly.obj` — reusable circular arena kit.
 - `data/arena-visuals.v1.json` — frost and ember variants sharing geometry.
 - `data/boss-visuals.v1.json` — three visual states aligned to existing boss phases.
+- `data/scene-presentation.v1.json` — actor root bindings, two camera shots and render defaults.
 
 The C17 OBJ/MTL loader reads these assets into bounded buffers. The HopeYouRise renderer now consumes the mesh buffers and writes a depth-tested color surface; the DAK host still needs to create the window/render surface and drive the camera and scene lifecycle.
 
