@@ -9,17 +9,18 @@
 - Headless combat and HopeYouRise input adapter regression tests.
 - Presentation-only `RwVisualFrame` mapping phase materials, attack telegraphs, camera impulses and victory/defeat focus without mutating combat state.
 - Versioned arena, boss attack, combat, input and visual JSON profiles.
+- Editable low-poly arena blockout in OBJ/MTL: 1,285 vertices, 1,062 polygon faces, 163 named pieces and 8 materials.
 - Low-cost 3D art direction: one modular arena kit, three material/decal variants, one boss base model with three material phases.
 - Reaper policy and assertion fixtures.
 - HopeYouRise integration boundary and pinned dependency configuration.
 
 ## Visual vertical slice
 
-The visual cue mapper is now part of `rift_warden_core` and has dedicated CTest coverage. It exposes presentation cues only; it does not render meshes or become a second combat authority. The art direction and asset budget are documented in `docs/ART_DIRECTION_AND_3D_CONCEPTS.md`, with machine-readable production constraints in `data/visual-profile.v1.json`.
+The visual cue mapper is now part of `rift_warden_core` and has dedicated CTest coverage. It exposes presentation cues only; it does not render meshes or become a second combat authority. The first actual arena blockout is supplied as OBJ/MTL and validated by `tools/validate_scene_asset.py`; it uses simple primitives and keeps the player/Warden roots at the authoritative positions. The model is static and not rigged or animated yet. The art direction and asset budget are documented in `docs/ART_DIRECTION_AND_3D_CONCEPTS.md`, with machine-readable production constraints in `data/visual-profile.v1.json`.
 
 ## Remaining production gates
 
-- Actual 3D arena mesh assembly and render-surface presentation through HopeYouRise.
+- Runtime loading/render-surface presentation of the OBJ blockout through HopeYouRise, plus collision/visibility QA.
 - Production character meshes, shared rigs, animations and hit-react polish.
 - Native host window/input loop, camera director, HUD, accessibility options and settings.
 - Audio authoring/integration, localization, release packaging and performance validation.
