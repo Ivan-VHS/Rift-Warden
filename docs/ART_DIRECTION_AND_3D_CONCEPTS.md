@@ -1,6 +1,6 @@
 # RIFT WARDEN — visual direction and low-cost 3D production bible
 
-Status: production brief and first greybox delivery for the playable visual vertical slice. The repository now includes an editable OBJ/MTL arena scene with 1,285 vertices, 1,062 polygon faces and 163 named modular objects. It is a buildable blockout, not final production art or a rigged character mesh.
+Status: production brief and first greybox delivery for the playable visual vertical slice. The repository now includes an editable OBJ/MTL arena scene with 1,305 vertices, 1,062 polygon faces and 162 named modular objects. It is a buildable blockout, not final production art or a rigged character mesh.
 
 ## Identity
 
@@ -41,7 +41,7 @@ Three arena variants reuse the same kit: **Frozen Ring** swaps to ash-white ston
 
 ## Main boss: The Last Warden
 
-A single 2.55 metre armoured judge carries the entire boss-fight identity. Use a broad torso, a narrow crown-shaped helm, one oversized pauldron, a long two-handed execution sword and a short torn mantle. The face stays mostly hidden; the silhouette must remain readable against the bright portal and the yellow banners.
+A single 2.65 metre armoured judge carries the entire boss-fight identity. Use a broad torso, a narrow crown-shaped helm, one oversized pauldron, a long two-handed execution sword and a short torn mantle. The face stays mostly hidden; the silhouette must remain readable against the bright portal and the yellow banners.
 
 The same base model carries the three canonical combat phases:
 
