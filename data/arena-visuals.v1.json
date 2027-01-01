@@ -26,20 +26,20 @@
       "title_en": "The Court of Verdict",
       "title_ru": "Двор Вердикта",
       "palette": {
-        "stone": "#697783",
-        "stone_dark": "#202A34",
-        "iron": "#394A57",
-        "gold": "#C89A45",
-        "crimson": "#6C1E2D",
-        "ember": "#FF7A35",
-        "ice": "#C5E4F2"
+        "stone": "#707276",
+        "stone_dark": "#17191C",
+        "iron": "#2B2E33",
+        "gold": "#FFC928",
+        "ivory": "#E8E8E3",
+        "ember": "#D8A13A",
+        "ice": "#EEF4F6"
       },
       "atmosphere": {
         "key_light": "cold_moon",
-        "fill_light": "warm_braziers",
+        "fill_light": "restrained_yellow_braziers",
         "fog": "thin_ground_haze",
         "weather": "light_snow",
-        "ground": "frost_over_cracked_stone"
+        "ground": "frost_over_black_cracked_stone"
       },
       "group_visibility": {
         "default_visible": true,
@@ -55,20 +55,20 @@
       "title_en": "The Vault of Sentence",
       "title_ru": "Подземелье Приговора",
       "palette": {
-        "stone": "#413B38",
-        "stone_dark": "#171414",
-        "iron": "#292629",
-        "gold": "#C58A37",
-        "crimson": "#541B20",
-        "ember": "#FF5A1F",
-        "ice": "#453A39"
+        "stone": "#44464A",
+        "stone_dark": "#101113",
+        "iron": "#24262A",
+        "gold": "#FFC928",
+        "ivory": "#D8D8D2",
+        "ember": "#FF9624",
+        "ice": "#D0D6D9"
       },
       "atmosphere": {
         "key_light": "low_ember_bounce",
-        "fill_light": "dim_candle_gold",
+        "fill_light": "dim_yellow_candles",
         "fog": "low_smoke_planes",
         "weather": "falling_ash",
-        "ground": "wet_black_stone"
+        "ground": "wet_charcoal_stone"
       },
       "group_visibility": {
         "default_visible": true,
@@ -97,5 +97,22 @@
     "boss_root_locked": true,
     "arena_geometry_is_non_authoritative": true,
     "decoration_must_not_occlude_attack_telegraphs": true
+  },
+  "palette_discipline": {
+    "dominant": [
+      "stone_dark",
+      "iron",
+      "stone"
+    ],
+    "secondary": [
+      "ivory",
+      "ice"
+    ],
+    "signal": "gold",
+    "phase_accents": {
+      "frost": "ice",
+      "ember": "ember"
+    },
+    "rule": "Black, ash-white and signal yellow carry the identity. Ice and ember remain local phase accents; never wash the full frame in either color."
   }
 }
