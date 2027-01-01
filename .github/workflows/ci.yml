@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Configure pinned HopeYouRise integration
         run: cmake -S . -B build/hyr -DCMAKE_BUILD_TYPE=Debug -DRW_FETCH_HOPE_YOU_RISE=ON -DBUILD_TESTING=ON
-      - name: Build combat, visual mesh and HopeYouRise adapter tests
-        run: cmake --build build/hyr --target rift_warden_tests rift_warden_visual_tests rift_warden_hyr_input_tests --parallel 2
+      - name: Build combat, input, mesh and visual renderer tests
+        run: cmake --build build/hyr --target rift_warden_tests rift_warden_visual_tests rift_warden_hyr_input_tests rift_warden_hyr_visual_tests --parallel 2
       - name: Run engine integration tests
         run: ctest --test-dir build/hyr --output-on-failure
