@@ -50,6 +50,7 @@ jobs:
           python3 -m json.tool data/input-profile.v1.json >/dev/null
           python3 -m json.tool data/arena-visuals.v1.json >/dev/null
           python3 -m json.tool data/boss-visuals.v1.json >/dev/null
+          python3 -m json.tool data/scene-presentation.v1.json >/dev/null
       - name: Validate low-poly OBJ and MTL assets
         run: python3 tools/validate_assets.py
 
