@@ -40,6 +40,7 @@ jobs:
           python3 -m json.tool data/boss-attacks.v1.json >/dev/null
           python3 -m json.tool data/arena.v1.json >/dev/null
           python3 -m json.tool data/input-profile.v1.json >/dev/null
+          python3 -m json.tool audio/cues.v1.json >/dev/null
 
   hope-you-rise-integration:
     runs-on: ubuntu-latest

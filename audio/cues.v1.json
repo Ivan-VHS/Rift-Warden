@@ -1,0 +1,41 @@
+{
+  "schema": "rift-warden.audio-cues.v1",
+  "owner": "Ivan-VHS/Rift-Warden",
+  "audio_owner": "Ivan-VHS/VentuSample",
+  "runtime_owner": "Ivan-VHS/VentuSample",
+  "device_host": "DAK",
+  "simulation_tick_rate_hz": 120,
+  "status": "contract-only-assets-not-rendered",
+  "buses": [
+    { "id": 0, "name": "music", "priority": 20 },
+    { "id": 1, "name": "arena_ambience", "priority": 15 },
+    { "id": 2, "name": "warden", "priority": 40 },
+    { "id": 3, "name": "combat", "priority": 50 },
+    { "id": 4, "name": "player", "priority": 45 },
+    { "id": 5, "name": "ui_cinematic", "priority": 10 }
+  ],
+  "cues": [
+    { "id": "rw.music.court_theme", "kind": "music", "trigger": "encounter_started", "asset_status": "pending_ventusample_render" },
+    { "id": "rw.music.phase_ii", "kind": "music_transition", "trigger": "phase_changed_to_fracture", "asset_status": "pending_ventusample_render" },
+    { "id": "rw.music.phase_iii", "kind": "music_transition", "trigger": "phase_changed_to_last_warden", "asset_status": "pending_ventusample_render" },
+    { "id": "rw.music.victory_resolve", "kind": "music_transition", "trigger": "boss_defeated", "asset_status": "pending_ventusample_render" },
+    { "id": "rw.ambience.rift_breath", "kind": "ambience", "trigger": "arena_loaded", "asset_status": "pending_ventusample_render" },
+    { "id": "rw.warden.telegraph.heavy", "kind": "telegraph", "trigger": "heavy_attack_telegraph", "asset_status": "pending_ventusample_render" },
+    { "id": "rw.warden.telegraph.unblockable", "kind": "telegraph", "trigger": "unblockable_attack_telegraph", "asset_status": "pending_ventusample_render" },
+    { "id": "rw.combat.parry", "kind": "defense", "trigger": "parry_confirmed", "asset_status": "pending_ventusample_render" },
+    { "id": "rw.combat.perfect_parry", "kind": "defense", "trigger": "perfect_parry_confirmed", "asset_status": "pending_ventusample_render" },
+    { "id": "rw.combat.perfect_shift", "kind": "defense", "trigger": "perfect_shift_confirmed", "asset_status": "pending_ventusample_render" },
+    { "id": "rw.combat.counter", "kind": "counter", "trigger": "counter_landed", "asset_status": "pending_ventusample_render" },
+    { "id": "rw.combat.warden_stagger", "kind": "impact", "trigger": "warden_staggered", "asset_status": "pending_ventusample_render" },
+    { "id": "rw.combat.phase_transition", "kind": "transition", "trigger": "phase_changed", "asset_status": "pending_ventusample_render" },
+    { "id": "rw.combat.final_strike", "kind": "impact", "trigger": "final_strike_confirmed", "asset_status": "pending_ventusample_render" },
+    { "id": "rw.combat.player_damage", "kind": "impact", "trigger": "player_hit_confirmed", "asset_status": "pending_ventusample_render" },
+    { "id": "rw.ui.confirm", "kind": "ui", "trigger": "ui_confirmed", "asset_status": "pending_ventusample_render" }
+  ],
+  "delivery": {
+    "preferred_master": { "format": "wav-pcm24", "sample_rate_hz": 48000, "channels": 2 },
+    "render_receipt_required": true,
+    "source_provenance_required": true,
+    "true_peak_and_mono_review_required": true
+  }
+}
