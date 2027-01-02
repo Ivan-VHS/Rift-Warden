@@ -24,8 +24,10 @@ These are low-poly source assets, not production-sculpted, rigged or animated ch
 - `rw_geometry_build_arena` creates a separate procedural triangle-soup greybox arena.
 - `rw_geometry_build_boss` creates procedural Warden greybox presentation variants for Examination and Fracture. These are phase looks of the same boss; Phase III is a material/emission escalation, not a second character.
 - `rw_presentation_resolve` maps authoritative phase, boss mode, rage and confirmed event bits to presentation values and semantic cues.
+- `rw_visual_render_style_from_presentation` maps those phase values to GGX roughness/metallic, rift emission and bounded depth fog; `rw_hyr_render_mesh` applies GGX lighting and ACES tone mapping to the existing mesh path.
+- `rw_combat_telegraph_resolve` and `rw_hyr_draw_combat_telegraph` map all six attack shapes to distinct geometric tells, with urgency driven by the real defense timing windows and a white high-contrast mode.
 
-The OBJ mesh path is the authored asset path. The procedural geometry path is a lightweight greybox/authoring fallback, not a second gameplay authority.
+The OBJ mesh path is the authored asset path. The procedural geometry path is a lightweight greybox/authoring fallback, not a second gameplay authority. Phase shading is currently face-normal/flat-shaded with a depth-based fog treatment; it is not a full volumetric, normal-mapped or skinned PBR pipeline.
 
 ## Phase visual language
 
@@ -41,4 +43,4 @@ The Warden/player world roots remain the values in the combat profile. Root moti
 
 ## Remaining integration work
 
-The DAK host must still create the real window/surface, load assets off the render callback, call the HYR raster adapter, provide transforms for rigid model groups, supply a true 3D camera director, draw the live gameplay HUD and handle device/window lifecycle. Skeletons, production animation clips, final VFX, audio assets and packaged game builds are not claimed as complete.
+The DAK host must still create the real window/surface, load assets off the render callback, call the HYR raster adapter, provide transforms for rigid model groups, supply a true 3D camera director, draw the live gameplay HUD/telegraph surface in the correct render order and handle device/window lifecycle. Skeletons, production animation clips, final VFX, audio assets and packaged game builds are not claimed as complete.
