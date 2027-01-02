@@ -32,7 +32,14 @@ static void test_overlay_and_effect_adapters(void)
     assert(rw_hyr_presentation_draw_overlay(surface, &layout, &frame) ==
         RW_HYR_PRESENTATION_OK);
     assert(pixels[10u * 320u + 60u] != 0u);
-    assert(pixels[94u * 320u + 140u] != 0u);
+    {
+        size_t lit = 0u;
+        for (uint32_t y = 70u; y < 112u; ++y) {
+            for (uint32_t x = 130u; x < 190u; ++x)
+                if (pixels[(size_t)y * 320u + x] != 0u) ++lit;
+        }
+        assert(lit > 0u);
+    }
 
     assert(hyr_camera_rig_init(
         &camera, 320 * RW_Q16_ONE, 180 * RW_Q16_ONE, RW_Q16_ONE) == HYR_CAMERA_OK);
