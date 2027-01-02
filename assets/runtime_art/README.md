@@ -1,3 +1,5 @@
 # Runtime Art
 
-The game consumes the fifteen concept images and the main-menu key art from assets/runtime_art_v1.zip. CMake extracts the archive into the build tree as runtime-art/. See docs/RUNTIME_ART_INTEGRATION.md for the render mapping and host API.
+The indexed-BMP art pack is supplied as the companion archive `rift_warden_runtime_art_v1.zip`. Place the archive at `assets/runtime_art_v1.zip`; CMake extracts it into the build tree as `runtime-art/` when the file is present.
+
+The runtime loader and HopeYouRise render integration are committed in the game branch. If the companion archive is absent, the renderer uses the procedural 3D blockout fallback. See `docs/RUNTIME_ART_INTEGRATION.md`.
