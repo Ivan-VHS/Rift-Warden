@@ -38,6 +38,14 @@ static void strike(RwState *s, const RwConfig *c)
     uint32_t i;
     assert(rw_submit_action(s, RW_ACTION_STRIKE, RW_SHIFT_NONE) == RW_OK);
     tick(s, c);
+    if (s->strike_pending != 1u) {
+        (void)fprintf(stderr,
+            "strike input was not armed: tick=%llu mode=%u attack=%u recovery=%u stagger=%u queue=%u health=%u boss=%u phase=%u\\n",
+            (unsigned long long)s->tick, (unsigned)s->boss_mode,
+            (unsigned)s->boss_attack, (unsigned)s->recovery_remaining,
+            (unsigned)s->boss_stagger_ticks, (unsigned)s->input_count,
+            (unsigned)s->player_health, (unsigned)s->boss_health, (unsigned)s->phase);
+    }
     assert(s->strike_pending == 1u);
     for (i = 0u; i < c->strike_startup_ticks; ++i) tick(s, c);
 }
