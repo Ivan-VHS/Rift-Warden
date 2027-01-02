@@ -243,7 +243,7 @@ if(WIN32)
     )
 
     if(MSVC)
-        target_compile_options(rift_warden PRIVATE /W4 /sdl)
+        target_compile_options(rift_warden PRIVATE /W4 /sdl /utf-8)
     else()
         target_compile_options(rift_warden PRIVATE
             -Wall -Wextra -Wpedantic -Wconversion -Wshadow
