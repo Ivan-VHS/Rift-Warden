@@ -1,6 +1,3 @@
-#define WIN32_LEAN_AND_MEAN
-#define UNICODE
-#define _UNICODE
 #include <windows.h>
 #include <shellapi.h>
 
@@ -95,6 +92,9 @@ static const wchar_t *const kGuardianNames[RW_CAMPAIGN_ROOM_COUNT] = {
     L"Безкоронный регент",
     L"RIFT WARDEN"
 };
+
+static int write_bmp_file(const RwDesktopApp *app, const wchar_t *path);
+static int ensure_directory_recursive(const wchar_t *path);
 
 static const wchar_t *const kPhaseNames[4] = {
     L"—",
