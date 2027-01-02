@@ -22,7 +22,7 @@ The short story is about recovering seven seals to close a small Rift beneath a 
 
 - One game-session orchestrator connects the home hub, room entry, fixed-duel ticks, health sync, potion use, victory rewards and return-home flow.
 - Each of the seven guardians has its own three-phase attack-pattern profile; equipment modifiers affect confirmed damage in the shared combat core.
-- HopeYouRise renders the authored arena, hero and Warden OBJ meshes with a perspective camera, room materials, phase tinting, concept-art backplates, portraits and combat HUD.
+- HopeYouRise renders the authored arena, hero and Warden OBJ meshes with a perspective camera, room materials, phase tinting, optional concept-art backplates, portraits and combat HUD.
 
 - Deterministic 120 Hz melee duel: Strike, Parry, Slip, Pivot, Rift Shift and Counter.
 - Linear room unlocks, first-clear seals, coins and replay support without duplicate first-clear payouts.
@@ -35,7 +35,34 @@ The short story is about recovering seven seals to close a small Rift beneath a 
 - Rift Warden (C17): authoritative combat, campaign state, damage, health, boss phase, unlocks and rewards.
 - HopeYouRise: reusable deterministic runtime, input and 3D math/raster/presentation primitives.
 - Reaper (.rpr): project composition, campaign/art manifest validation and combat-policy checks.
-- DAK: intended future standalone desktop host/package; the game remains a user-space application.
+- Native Win32 host: standalone `rift_warden.exe`, window lifecycle, keyboard/mouse input, 120 Hz simulation pump, GDI presentation and frame capture.
+- DAK: future user-space launch/package integration only; the game remains an independently owned application in this repository.
+
+## Native Windows desktop application
+
+The repository contains a standalone native Win32 desktop host. The executable opens its own resizable window and uses the same HopeYouRise render target for visible presentation and frame capture.
+
+Build on Windows with Visual Studio 2022 x64:
+~~~powershell
+cmake -S . -B build/win -A x64 -DCMAKE_BUILD_TYPE=Release -DRW_FETCH_HOPE_YOU_RISE=ON -DBUILD_TESTING=ON
+cmake --build build/win --config Release --parallel
+ctest --test-dir build/win -C Release --output-on-failure
+.\build\win\Release\rift_warden.exe
+~~~
+
+The build copies the arena, challenger and Warden OBJ/MTL resources beside the executable. The companion 16-image runtime concept-art archive is distributed separately; place it at `assets/runtime_art_v1.zip` before configuring to enable all room backplates and portraits. Without it, the renderer uses its built-in procedural backplate fallback while keeping the authored 3D models.
+
+**Controls:** J / left mouse — strike; K / right mouse — parry; Q — slip; E — pivot; Left Shift — Rift Shift; F — counter; R — potion (or rest at the hub); WASD — stance/spacing bias only; I — inventory; Tab — room map; B/M/A — hub services; Enter — confirm; Escape — pause/back; F12 — save the current frame to `screenshots/latest.bmp`.
+
+For a native window and a reproducible capture set:
+~~~powershell
+.\build\win\Release\rift_warden.exe --self-test
+.\build\win\Release\rift_warden.exe --capture-all .\artifacts\rift-warden
+~~~
+
+The second command opens a Win32 window, drives the same frame compositor through deterministic menu/hub/combat/inventory/result states, saves eight 1280×720 32-bit BMP files and writes `capture_manifest.json` with the build SHA and asset readiness. These are frames produced by the running executable, not concept illustrations. During normal play F12 captures the current interactive game state.
+
+GitHub Actions publishes `rift-warden-windows-x64` (the executable, assets and required runtime files) and `rift-warden-windows-captures` (the verified frame set).
 
 ## Build and test
 
@@ -72,4 +99,4 @@ python3 tools/validate_reaper_contract.py
 
 ## Production boundary
 
-The campaign and systems source is an implementation increment, not a claim that a finished commercial 3D game is already shippable. Production 3D host/presentation, finished meshes and rigs, authored animation, room collision geometry, full NPC dialogue runtime, save-file I/O, controller/UI integration, final audio and DAK packaging remain explicit production gates. No Suno-generated material is included.
+The native desktop application and first playable flow are implemented and Windows-CI verified. The current game is an early low-poly 3D vertical slice: authored OBJ/MTL arena and character meshes render through HopeYouRise, but the separate 16-image concept-art archive is not bundled in the executable package. Finished high-resolution character/environment art, skinned rigs and authored animations, room collision, full NPC dialogue, persistent save/load, remappable/gamepad controls, accessibility, final audio, performance certification and DAK user-space packaging remain explicit production gates. No Suno-generated material is included.
