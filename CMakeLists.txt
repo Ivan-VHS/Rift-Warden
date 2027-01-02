@@ -45,7 +45,15 @@ if(RW_FETCH_HOPE_YOU_RISE)
         SOURCE_SUBDIR src/engine/hyr
         DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     )
+    # HopeYouRise has its own engine test matrix. Do not build that
+    # internal test suite as part of this consumer application; Rift Warden
+    # builds and runs its own adapter, renderer and gameplay regression tests.
+    set(RW_SAVED_BUILD_TESTING "${BUILD_TESTING}")
+    set(BUILD_TESTING OFF CACHE BOOL
+        "Disable HopeYouRise's internal tests in the Rift Warden consumer build" FORCE)
     FetchContent_MakeAvailable(hope_you_rise)
+    set(BUILD_TESTING "${RW_SAVED_BUILD_TESTING}" CACHE BOOL
+        "Build Rift Warden regression tests" FORCE)
 endif()
 
 add_library(rift_warden_core STATIC
