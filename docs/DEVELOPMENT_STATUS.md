@@ -9,7 +9,7 @@
 - Headless combat and HopeYouRise input adapter test sources.
 - Versioned arena, boss attacks, combat and input JSON profiles.
 - Reaper policy and assertion fixtures.
-- HopeYouRise integration boundary and pinned dependency configuration.
+- HopeYouRise integration boundary and pinned dependency configuration (feature revision `7b9895a53cb137dc07fdfb035903c4068cdf4d238b908a38d7bbe720cd0bb722`, proposed in [HopeYouRise PR #57](https://github.com/Ivan-VHS/HopeYouRise/pull/57)).
 
 ## 3D presentation workstream
 
@@ -17,7 +17,7 @@
 - Scene: tiled stone arena, brass floor inlays, iron pillars, procedural low-poly player/Warden silhouettes, weapon geometry, phase-specific PBR materials, attack telegraph rings, hit sparks and health HUD.
 - Rendering: HopeYouRise 3D clip/raster/depth path, GGX direct lighting, ACES tone mapping and the new 3×3 reversed-Z PCF filtering primitive. Character contact shadows are currently a bounded procedural approximation, not production cascaded shadows.
 - The render entry point accepts `const RwState *` and is read-only. A regression fixture checks deterministic framebuffer output and verifies that the canonical combat-state hash does not change.
-- Reaper now validates offline render profiles, materials, indexed-mesh descriptors, pass order and backend capabilities; an unverified Vulkan/DX12 description cannot be selected for execution.
+- Reaper now validates offline render profiles, materials, indexed-mesh and four-bone skinning descriptors, pass order and backend capabilities; an unverified Vulkan/DX12 description cannot be selected for execution. See [Reaper PR #1540](https://github.com/Ivan-VHS/Reaper/pull/1540).
 
 ## Validation state
 
