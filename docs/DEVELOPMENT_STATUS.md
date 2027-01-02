@@ -23,14 +23,16 @@
 
 ## Verification baseline
 
-At commit `db70c925df186fea8397ea7f0d36d088f145b260957ec2d264d587d363318736`, Windows GitHub Actions completed successfully:
-- native Windows CMake configure and full build;
-- 9/9 CTest executables passed, including fixed duel, campaign, HopeYouRise input/world rendering, art catalog, visual mesh, arena geometry and desktop self-test;
-- the executable's `--self-test` and `--capture-all` completed;
-- eight 1280×720 32-bit BMPs passed signature, dimension, bit-depth, uniqueness and build-SHA manifest validation;
-- the capture artifact was uploaded.
+At commit `aa1ee7ec1953054c374dabb8f3f86b869fe35ced5290431680c64f9e18d23b8a`, Windows GitHub Actions completed successfully:
+- native x64 Windows CMake configure and full build;
+- 9/9 CTest tests passed (fixed duel, seven-room campaign, HopeYouRise input/world renderer, runtime-art catalog, mesh renderer, visual mesh, arena geometry and desktop self-test);
+- the app's `--self-test` passed;
+- `--capture-all` opened a native Win32 window, presented the same frame compositor used in interactive play, and captured eight deterministic screen-state fixtures;
+- all eight 1280×720 32-bit BMP files passed signature, size, format, uniqueness and build-SHA manifest validation;
+- a standalone Windows x64 app bundle and the frame-capture archive were both uploaded as GitHub Actions artifacts;
+- the packaged executable uses the static MSVC runtime. Its PE import table contains only USER32, GDI32, SHELL32 and KERNEL32; no Visual C++ Redistributable DLL is required by the executable.
 
-The next CI run covers the subsequent changes that make `--capture-all` open and present a native Win32 window before saving frames and publish a runnable Windows x64 application bundle. Do not treat those newest additions as verified until that run is green.
+The frame set is genuine output from the running native executable and its HopeYouRise renderer, but the batch capture uses deterministic menu/hub/combat/result fixtures rather than a human-driven playthrough. F12 captures the exact current frame during interactive play.
 
 ## Cross-repository boundaries
 
