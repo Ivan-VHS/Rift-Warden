@@ -36,10 +36,12 @@ add_library(rift_warden_core STATIC
     src/campaign.c
     src/visual_mesh.c
     src/arena_geometry.c
+    src/world_visual_assets.c
     include/rift_warden/fixed_duel.h
     include/rift_warden/campaign.h
     include/rift_warden/visual_mesh.h
     include/rift_warden/arena_geometry.h
+    include/rift_warden/world_visual_assets.h
 )
 target_include_directories(rift_warden_core PUBLIC include)
 target_compile_features(rift_warden_core PUBLIC c_std_17)

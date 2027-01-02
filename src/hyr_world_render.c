@@ -1,5 +1,6 @@
 #include "rift_warden/hyr_world_render.h"
 #include "rift_warden/campaign.h"
+#include "rift_warden/hyr_visual_renderer.h"
 #include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -210,7 +211,94 @@ static int combat_portraits(HyrRenderSurface dst,const RwArtCatalog *art,uint8_t
  RwArtImageId enemy=room==(uint8_t)RW_ROOM_LAST_GATE?RW_ART_RIFT_WARDEN:RW_ART_HEARTH_CREST_MESSENGER;
  return portrait(dst,art,RW_ART_OATHBOUND_DUELIST,8,y,size)&&portrait(dst,art,enemy,right,y,size);
 }
-RwWorldRenderStatus rw_hyr_world_render(Hyr3DTarget target,uint8_t room,const RwState *duel,uint64_t tick,const RwArtCatalog *art,RwWorldRenderState *state)
+static void matrix_identity(float matrix[16])
+{
+    static const float identity[16] = {
+        1.0f,0.0f,0.0f,0.0f,
+        0.0f,1.0f,0.0f,0.0f,
+        0.0f,0.0f,1.0f,0.0f,
+        0.0f,0.0f,0.0f,1.0f
+    };
+    memcpy(matrix, identity, sizeof(identity));
+}
+
+static int render_authored_duel(
+    Hyr3DTarget target,
+    uint8_t room,
+    const RwState *duel,
+    const RwWorldVisualAssets *assets)
+{
+    RwVisualCamera camera;
+    RwVisualRenderStyle arena_style, hero_style, boss_style;
+    RwVisualRenderStats stats;
+    float view_projection[16];
+    float arena_world[16], hero_world[16], boss_world[16];
+    float player_x = (float)duel->player_root_q16[0] / (float)RW_Q16_ONE;
+    float player_y = (float)duel->player_root_q16[1] / (float)RW_Q16_ONE;
+    float player_z = (float)duel->player_root_q16[2] / (float)RW_Q16_ONE;
+    float boss_x = (float)duel->boss_root_q16[0] / (float)RW_Q16_ONE;
+    float boss_y = (float)duel->boss_root_q16[1] / (float)RW_Q16_ONE;
+    float boss_z = (float)duel->boss_root_q16[2] / (float)RW_Q16_ONE;
+
+    if (!rw_world_visual_assets_ready(assets)) return 0;
+    camera.position = (Hyr3DVec3){0.0f, 5.2f, 11.8f};
+    camera.target = (Hyr3DVec3){0.0f, 1.25f, -1.8f};
+    camera.up = (Hyr3DVec3){0.0f, 1.0f, 0.0f};
+    camera.vertical_fov_degrees = 49.0f;
+    camera.near_plane = 0.1f;
+    camera.far_plane = 80.0f;
+    if (rw_visual_camera_build_view_projection(&camera, target.width, target.height,
+            view_projection) != RW_VISUAL_OK) return 0;
+
+    matrix_identity(arena_world);
+    matrix_identity(hero_world);
+    matrix_identity(boss_world);
+    hero_world[0] = -0.78f;
+    hero_world[5] = 0.78f;
+    hero_world[10] = -0.78f;
+    hero_world[12] = player_x;
+    hero_world[13] = player_y;
+    hero_world[14] = player_z;
+    boss_world[0] = 0.92f;
+    boss_world[5] = 0.92f;
+    boss_world[10] = 0.92f;
+    boss_world[12] = boss_x;
+    boss_world[13] = boss_y;
+    boss_world[14] = boss_z;
+
+    rw_visual_render_style_default(&arena_style);
+    arena_style.ambient_strength = 0.40f;
+    arena_style.diffuse_strength = 0.76f;
+    rw_visual_render_style_default(&hero_style);
+    hero_style.ambient_strength = 0.48f;
+    hero_style.diffuse_strength = 0.82f;
+    hero_style.tint_argb = UINT32_C(0xFFF2E8D8);
+    rw_visual_render_style_default(&boss_style);
+    boss_style.ambient_strength = 0.34f;
+    boss_style.diffuse_strength = 0.90f;
+    switch ((RwPhase)duel->phase) {
+    case RW_PHASE_EXAMINATION: boss_style.tint_argb = UINT32_C(0xFFE5E8EC); break;
+    case RW_PHASE_FRACTURE: boss_style.tint_argb = UINT32_C(0xFFB3C4D4); break;
+    case RW_PHASE_LAST_WARDEN: boss_style.tint_argb = UINT32_C(0xFFFFC7A2); break;
+    default: boss_style.tint_argb = UINT32_C(0xFFFFFFFF); break;
+    }
+    if ((RwRoomId)room == RW_ROOM_DROWNED_GALLERY)
+        arena_style.tint_argb = UINT32_C(0xFFB8D0D7);
+    else if ((RwRoomId)room == RW_ROOM_ASH_ORCHARD)
+        arena_style.tint_argb = UINT32_C(0xFFD7B3A0);
+    else
+        arena_style.tint_argb = UINT32_C(0xFFE2D5C2);
+
+    if (rw_hyr_render_mesh(assets->arena, arena_world, view_projection, target,
+            &arena_style, &stats) != RW_VISUAL_OK) return 0;
+    if (rw_hyr_render_mesh(assets->hero, hero_world, view_projection, target,
+            &hero_style, &stats) != RW_VISUAL_OK) return 0;
+    if (rw_hyr_render_mesh(assets->warden, boss_world, view_projection, target,
+            &boss_style, &stats) != RW_VISUAL_OK) return 0;
+    return 1;
+}
+
+RwWorldRenderStatus rw_hyr_world_render_with_assets(Hyr3DTarget target,uint8_t room,const RwState *duel,uint64_t tick,const RwArtCatalog *art,const RwWorldVisualAssets *visual_assets,RwWorldRenderState *state)
 {
  HyrRenderSurface surface;Hyr2DRect full;const RwPalette *palette;size_t count;uint32_t frame,palette_index=0u;
  int menu=room==RW_WORLD_MAIN_MENU,ending=room==RW_WORLD_ENDING_SCREEN,hub=room==RW_WORLD_HOME_HUB,combat=room<RW_CAMPAIGN_ROOM_COUNT;
@@ -224,9 +312,18 @@ RwWorldRenderStatus rw_hyr_world_render(Hyr3DTarget target,uint8_t room,const Rw
  else if(hyr2d_fill_gradient_v(surface,full,palette->sky_top,palette->sky_bottom)!=HYR_RENDER_OK)return RW_WORLD_RENDER_ENGINE_ERROR;
  count=(size_t)target.pitch_pixels*target.height;memset(target.depth24,0,count*sizeof(uint32_t));
  if(art_ready!=0){
-  if(combat){if(!draw_character(target,duel,0,room)||!draw_character(target,duel,1,room)||!combat_portraits(surface,art,room)||!combat_hud(surface,duel))return RW_WORLD_RENDER_ENGINE_ERROR;}
+  if(combat){
+   if(rw_world_visual_assets_ready(visual_assets)!=0){
+    if(!render_authored_duel(target,room,duel,visual_assets))return RW_WORLD_RENDER_ENGINE_ERROR;
+   }else if(!draw_character(target,duel,0,room)||!draw_character(target,duel,1,room))return RW_WORLD_RENDER_ENGINE_ERROR;
+   if(!combat_portraits(surface,art,room)||!combat_hud(surface,duel))return RW_WORLD_RENDER_ENGINE_ERROR;
+  }
   else if(hub){if(!hub_portraits(surface,art))return RW_WORLD_RENDER_ENGINE_ERROR;}
   else if(ending){int32_t sz=(int32_t)surface.height/4,y=(int32_t)surface.height-sz-8;if(!portrait(surface,art,RW_ART_OATHBOUND_DUELIST,8,y,sz)||!portrait(surface,art,RW_ART_HEARTH_CREST_MESSENGER,(int32_t)surface.width-sz-8,y,sz))return RW_WORLD_RENDER_ENGINE_ERROR;}
+  return RW_WORLD_RENDER_OK;
+ }
+ if(rw_world_visual_assets_ready(visual_assets)!=0 && combat){
+  if(!render_authored_duel(target,room,duel,visual_assets))return RW_WORLD_RENDER_ENGINE_ERROR;
   return RW_WORLD_RENDER_OK;
  }
  if(!draw_box(target,0,-0.25f,0,7,0.25f,5.2f,palette->floor,0.92f,0)||!draw_box(target,0,3.1f,-5,7,3.1f,0.25f,palette->wall,0.9f,0)||
@@ -237,4 +334,9 @@ RwWorldRenderStatus rw_hyr_world_render(Hyr3DTarget target,uint8_t room,const Rw
  if(combat&&!draw_character(target,duel,0,room))return RW_WORLD_RENDER_ENGINE_ERROR;
  if(combat&&!draw_character(target,duel,1,room))return RW_WORLD_RENDER_ENGINE_ERROR;
  return RW_WORLD_RENDER_OK;
+}
+
+RwWorldRenderStatus rw_hyr_world_render(Hyr3DTarget target,uint8_t room,const RwState *duel,uint64_t tick,const RwArtCatalog *art,RwWorldRenderState *state)
+{
+    return rw_hyr_world_render_with_assets(target,room,duel,tick,art,NULL,state);
 }

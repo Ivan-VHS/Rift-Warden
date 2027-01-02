@@ -5,6 +5,7 @@
 #include "hyr/hyr_render_plus.h"
 #include "rift_warden/art_catalog.h"
 #include "rift_warden/fixed_duel.h"
+#include "rift_warden/world_visual_assets.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -17,6 +18,9 @@ typedef struct RwWorldRenderState {
 } RwWorldRenderState;
 /* Art mode composes room backplates and concept portraits with live duel silhouettes.
  * A null/incomplete catalog retains the procedural HopeYouRise blockout fallback. */
+RwWorldRenderStatus rw_hyr_world_render_with_assets(Hyr3DTarget target,uint8_t room_id,const RwState *duel_state,
+ uint64_t simulation_tick,const RwArtCatalog *art,const RwWorldVisualAssets *visual_assets,
+ RwWorldRenderState *render_state);
 RwWorldRenderStatus rw_hyr_world_render(Hyr3DTarget target,uint8_t room_id,const RwState *duel_state,
  uint64_t simulation_tick,const RwArtCatalog *art,RwWorldRenderState *render_state);
 #ifdef __cplusplus
