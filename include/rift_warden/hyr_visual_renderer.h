@@ -59,10 +59,6 @@ RwVisualStatus rw_visual_render_style_from_presentation(
     const RwPresentationFrame *presentation,
     RwVisualRenderStyle *style);
 
-/* Draws an already-loaded mesh into a HopeYouRise color/depth target.
- * The optional world matrix is column-major; NULL means identity.
- * Uses face-normal GGX lighting, ACES tonemapping, phase emission and depth fog.
- * Rendering is presentation-only and never changes combat state. */
 /* Draws a shape-coded 2D attack tell; geometry remains readable without color. */
 RwVisualStatus rw_hyr_draw_combat_telegraph(
     HyrRenderSurface surface,
@@ -71,6 +67,10 @@ RwVisualStatus rw_hyr_draw_combat_telegraph(
     int32_t radius,
     const RwCombatTelegraph *telegraph);
 
+/* Draws an already-loaded mesh into a HopeYouRise color/depth target.
+ * The optional world matrix is column-major; NULL means identity.
+ * Uses face-normal GGX lighting, ACES tonemapping, phase emission and depth fog.
+ * Rendering is presentation-only and never changes combat state. */
 RwVisualStatus rw_hyr_render_mesh(
     const RwVisualMesh *mesh,
     const float world_matrix[16],
