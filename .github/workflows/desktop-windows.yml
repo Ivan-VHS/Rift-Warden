@@ -54,6 +54,36 @@ jobs:
         shell: pwsh
         run: ./tests/desktop_capture_smoke.ps1 -ExecutablePath ./build/win/Release/rift_warden.exe -CaptureDirectory ./artifacts/rift-warden
 
+      - name: Package standalone Windows application
+        shell: pwsh
+        run: |
+          $releaseDir = (Resolve-Path "./build/win/Release").Path
+          $packageDir = Join-Path $env:GITHUB_WORKSPACE "artifacts/windows-x64"
+          New-Item -ItemType Directory -Force -Path $packageDir | Out-Null
+          Copy-Item -LiteralPath (Join-Path $releaseDir "rift_warden.exe") -Destination $packageDir
+          Copy-Item -Path (Join-Path $releaseDir "assets") -Destination $packageDir -Recurse
+          Get-ChildItem -LiteralPath $releaseDir -Filter "*.dll" -File | Copy-Item -Destination $packageDir
+          @(
+            "RIFT WARDEN — native Windows x64 build",
+            "",
+            "Run rift_warden.exe to start the game.",
+            "F12 saves the current game frame to screenshots\latest.bmp.",
+            "The assets directory must remain beside the executable.",
+            "",
+            "Build SHA: $env:GITHUB_SHA",
+            "Renderer: HopeYouRise software 3D + native GDI presentation."
+          ) | Set-Content -LiteralPath (Join-Path $packageDir "README.txt") -Encoding utf8
+          Compress-Archive -Path (Join-Path $packageDir "*") -DestinationPath "./artifacts/rift-warden-windows-x64.zip" -Force
+
+      - name: Upload runnable Windows application
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rift-warden-windows-x64
+          path: artifacts/rift-warden-windows-x64.zip
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Upload native game frame captures
         if: always()
         uses: actions/upload-artifact@v4
