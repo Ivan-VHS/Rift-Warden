@@ -241,8 +241,10 @@ static int render_authored_duel(
     float boss_z = (float)duel->boss_root_q16[2] / (float)RW_Q16_ONE;
 
     if (!rw_world_visual_assets_ready(assets)) return 0;
-    camera.position = (Hyr3DVec3){0.0f, 5.2f, 11.8f};
-    camera.target = (Hyr3DVec3){0.0f, 1.25f, -1.8f};
+    /* An oblique shoulder view keeps the fixed duel lane clear of the
+       central entrance pillar in the authored arena mesh. */
+    camera.position = (Hyr3DVec3){5.2f, 5.5f, 10.8f};
+    camera.target = (Hyr3DVec3){0.0f, 1.30f, -1.8f};
     camera.up = (Hyr3DVec3){0.0f, 1.0f, 0.0f};
     camera.vertical_fov_degrees = 49.0f;
     camera.near_plane = 0.1f;
