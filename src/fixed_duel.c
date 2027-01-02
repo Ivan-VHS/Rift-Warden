@@ -636,6 +636,9 @@ RwStatus rw_step(RwState *state, const RwConfig *config_in)
     if (state->strike_pending != 0u && state->player_strike_ticks == 0u)
         resolve_pending_strike(state, &config);
     consume_input(state, &config);
+    /* Apply externally loaded/threshold-crossed health bands before choosing
+     * the next attack, so phase two begins with its own first move. */
+    update_phase(state);
 
     if (state->boss_stagger_ticks > 0u) {
         --state->boss_stagger_ticks;
@@ -706,7 +709,6 @@ RwStatus rw_step(RwState *state, const RwConfig *config_in)
     default:
         return RW_ILLEGAL_STATE;
     }
-    update_phase(state);
     return rw_validate_state(state);
 }
 
