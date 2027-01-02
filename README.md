@@ -6,7 +6,7 @@
 
 ## Project status
 
-The dedicated repository now contains the first consolidated source foundation: deterministic 120 Hz C17 combat, fixed player/Warden anchors, three boss phases, sequenced attacks, versioned gameplay data, a pure phase-driven presentation resolver, low-poly source meshes for the Warden/player/arena, bounded OBJ/MTL parsing, a HopeYouRise 3D raster adapter, a procedural geometry fallback and headless test targets.
+The dedicated repository now contains the first consolidated source foundation: deterministic 120 Hz C17 combat, fixed player/Warden anchors, three boss phases, sequenced attacks, versioned gameplay data, a pure phase-driven presentation resolver, low-poly source meshes for the Warden/player/arena, bounded OBJ/MTL parsing, a HopeYouRise 3D raster adapter with phase-driven GGX/ACES shading and depth fog, shape-coded attack telegraphs, a procedural geometry fallback and headless test targets.
 
 This is **not yet a complete playable 3D production game**. The DAK native host, a live window/render surface, integrated over-shoulder camera, production character rigs/animation, full HUD/VFX, authored audio assets, accessibility QA and release packaging remain production gates.
 
@@ -16,7 +16,7 @@ RIFT WARDEN is a dark medieval-fantasy duel in the **Court of Unfinished Stories
 
 The tone is gothic, grotesque and beautiful, with fairy-tale strangeness and dry black humour. It is not a sci-fi, orbital or space-combat game. Tether, orbital, phase-pulse and resonant-shield mechanics are outside the game's canon.
 
-See [Game Design Canon](docs/GAME_DESIGN_CANON_V1.md), [3D Production Plan](docs/3D_PRODUCTION_PLAN_V1.md), [Visual Assets](docs/ART_DIRECTION_AND_3D_ASSETS.md), [Cinematic Shot Plan](docs/CINEMATIC_SHOT_PLAN_V1.md), and [Playable Slice Acceptance](docs/PLAYABLE_SLICE_ACCEPTANCE_V1.md).
+See [Game Design Canon](docs/GAME_DESIGN_CANON_V1.md), [3D Production Plan](docs/3D_PRODUCTION_PLAN_V1.md), [Visual Assets](docs/ART_DIRECTION_AND_3D_ASSETS.md), [Combat Visual Enhancement](docs/COMBAT_VISUAL_ENHANCEMENT_V1.md), [Cinematic Shot Plan](docs/CINEMATIC_SHOT_PLAN_V1.md), and [Playable Slice Acceptance](docs/PLAYABLE_SLICE_ACCEPTANCE_V1.md).
 
 ## Fixed-duel invariants
 
