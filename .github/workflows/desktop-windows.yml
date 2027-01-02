@@ -45,7 +45,7 @@ jobs:
         run: cmake -S . -B build/win -DCMAKE_BUILD_TYPE=Release -DRW_FETCH_HOPE_YOU_RISE=ON -DBUILD_TESTING=ON
 
       - name: Build native game and all tests
-        run: cmake --build build/win --config Release --target rift_warden --parallel 2
+        run: cmake --build build/win --config Release --parallel 2
 
       - name: Run C and renderer regression tests
         run: ctest --test-dir build/win -C Release --output-on-failure
