@@ -6,11 +6,13 @@ on:
     paths:
       - "RiftWarden.rpr"
       - "integrations/reaper/**"
+      - "tools/validate_reaper_contract.py"
       - ".github/workflows/reaper-policy.yml"
   pull_request:
     paths:
       - "RiftWarden.rpr"
       - "integrations/reaper/**"
+      - "tools/validate_reaper_contract.py"
       - ".github/workflows/reaper-policy.yml"
   workflow_dispatch:
 
@@ -18,7 +20,7 @@ permissions:
   contents: read
 
 jobs:
-  reaper-policy:
+  reaper-source-contract:
     runs-on: ubuntu-latest
     steps:
       - name: Download Rift Warden source snapshot
@@ -33,7 +35,7 @@ jobs:
           root="$(find "$RUNNER_TEMP/rift-warden-src" -mindepth 1 -maxdepth 1 -type d -print -quit)"
           test -n "$root"
           cp -a "$root/." "$GITHUB_WORKSPACE/"
-      - name: Download Reaper toolchain snapshot
+      - name: Download Reaper source toolchain
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/reaper-src" "$GITHUB_WORKSPACE/toolchain/reaper"
@@ -44,30 +46,5 @@ jobs:
           root="$(find "$RUNNER_TEMP/reaper-src" -mindepth 1 -maxdepth 1 -type d -print -quit)"
           test -n "$root"
           cp -a "$root/." "$GITHUB_WORKSPACE/toolchain/reaper/"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Validate Reaper project, campaign and policy source
-        env:
-          PYTHONPATH: ${{ github.workspace }}/toolchain/reaper
-        run: |
-          python -m reaper --check RiftWarden.rpr
-          python -m reaper --check integrations/reaper/campaign_content.rpr
-          python -m reaper --check integrations/reaper/campaign_content_tests.rpr
-          python -m reaper --check integrations/reaper/project_tests.rpr
-          python -m reaper --check integrations/reaper/fixed_duel_policy.rpr
-          python -m reaper --check integrations/reaper/fixed_duel_policy_tests.rpr
-      - name: Run campaign assertions on reference engine
-        env:
-          PYTHONPATH: ${{ github.workspace }}/toolchain/reaper
-        run: python -m reaper integrations/reaper/campaign_content_tests.rpr
-      - name: Run project assertions on reference engine
-        env:
-          PYTHONPATH: ${{ github.workspace }}/toolchain/reaper
-        run: python -m reaper integrations/reaper/project_tests.rpr
-      - name: Run existing duel assertions on reference engine and VM
-        env:
-          PYTHONPATH: ${{ github.workspace }}/toolchain/reaper
-        run: |
-          python -m reaper integrations/reaper/fixed_duel_policy_tests.rpr
-          python -m reaper --engine vm integrations/reaper/fixed_duel_policy_tests.rpr
+      - name: Check canonical Reaper project and content contracts
+        run: python3 tools/validate_reaper_contract.py

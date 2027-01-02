@@ -24,7 +24,7 @@ if(RW_FETCH_HOPE_YOU_RISE)
 
     FetchContent_Declare(
         hope_you_rise
-        URL https://codeload.github.com/Ivan-VHS/HopeYouRise/zip/3a66ce6fe97b7a393c1bc4d063dd30db9b7eb17caa0ca326ea5c68cd053174c0
+        URL https://codeload.github.com/Ivan-VHS/HopeYouRise/zip/c9ca1a08ccf56ef60c47b92dad1a5087d2bcf4121e79c6aa9f2a53c7ae27a7cd
         SOURCE_SUBDIR src/engine/hyr
         DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     )
