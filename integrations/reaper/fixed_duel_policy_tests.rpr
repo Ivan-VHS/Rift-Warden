@@ -27,3 +27,35 @@ assert(rw["rw_phase_valid"]("fracture",50), "phase two health accepted")
 assert(rw["rw_phase_valid"]("last_warden",20), "phase three health accepted")
 assert(not rw["rw_phase_valid"]("last_warden",50), "wrong phase/health relation rejected")
 assert(rw["rw_profile_valid"]("rift-warden.reaper-policy/v1",120,3,[0,0,0],[0,0,-4.5],[140,220,150,450,650,200,0,0]), "full profile contract accepted")
+
+assert(rw["rw_telegraph_glyph_valid"]("high","high_arc"),
+    "high attack has its own arc glyph")
+assert(rw["rw_telegraph_glyph_valid"]("thrust","thrust_line"),
+    "thrust uses a narrow line glyph")
+assert(rw["rw_telegraph_glyph_valid"]("sweep","sweep_arc"),
+    "sweep uses a wide arc glyph")
+assert(rw["rw_telegraph_glyph_valid"]("projectile","rift_diamond"),
+    "projectile uses a rift diamond")
+assert(rw["rw_telegraph_glyph_valid"]("unblockable","void_cross"),
+    "unblockable attack uses a void cross")
+assert(rw["rw_telegraph_glyph_valid"]("bait","wax_seal"),
+    "bait uses a wax seal")
+assert(not rw["rw_telegraph_glyph_valid"]("high","rift_diamond"),
+    "attack/glyph mismatch rejected")
+assert(rw["rw_visual_profile_valid"](520,1000,650,24,true,true),
+    "last phase visual budget accepted")
+assert(not rw["rw_visual_profile_valid"](900,1000,650,24,true,true),
+    "excessive phase fog rejected")
+assert(not rw["rw_visual_profile_valid"](520,1000,900,24,true,true),
+    "camera impulse cap enforced")
+assert(not rw["rw_visual_profile_valid"](520,1000,650,100,true,true),
+    "particle burst cap enforced")
+assert(not rw["rw_visual_profile_valid"](520,1000,650,24,false,true),
+    "high-contrast accessibility requirement enforced")
+assert(rw["rw_presentation_non_authoritative"](false,false,false,false),
+    "presentation remains a pure consumer")
+assert(not rw["rw_presentation_non_authoritative"](false,false,true,false),
+    "presentation cannot confirm combat contact")
+assert(not rw["rw_presentation_non_authoritative"](false,false,false,true),
+    "presentation cannot translate combat root")
+

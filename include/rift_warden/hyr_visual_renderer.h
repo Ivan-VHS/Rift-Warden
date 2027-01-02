@@ -3,6 +3,7 @@
 
 #include "hyr/hyr_render_plus.h"
 #include "rift_warden/visual_mesh.h"
+#include "rift_warden/presentation.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -19,9 +20,18 @@ typedef struct RwVisualCamera {
 
 typedef struct RwVisualRenderStyle {
     Hyr3DVec3 light_direction;
+    Hyr3DVec3 view_direction;
     float ambient_strength;
     float diffuse_strength;
+    float roughness;
+    float metallic;
+    float exposure;
+    float emission_strength;
+    uint16_t fog_density_permille;
+    uint16_t reserved;
     uint32_t tint_argb;
+    uint32_t emission_argb;
+    uint32_t fog_argb;
     const uint8_t *group_visibility;
     uint16_t group_visibility_count;
 } RwVisualRenderStyle;
@@ -44,8 +54,22 @@ RwVisualStatus rw_visual_camera_build_view_projection(
 
 void rw_visual_render_style_default(RwVisualRenderStyle *style);
 
+/* Derives a PBR, emission and depth-fog profile from the pure phase resolver. */
+RwVisualStatus rw_visual_render_style_from_presentation(
+    const RwPresentationFrame *presentation,
+    RwVisualRenderStyle *style);
+
+/* Draws a shape-coded 2D attack tell; geometry remains readable without color. */
+RwVisualStatus rw_hyr_draw_combat_telegraph(
+    HyrRenderSurface surface,
+    int32_t center_x,
+    int32_t center_y,
+    int32_t radius,
+    const RwCombatTelegraph *telegraph);
+
 /* Draws an already-loaded mesh into a HopeYouRise color/depth target.
  * The optional world matrix is column-major; NULL means identity.
+ * Uses face-normal GGX lighting, ACES tonemapping, phase emission and depth fog.
  * Rendering is presentation-only and never changes combat state. */
 RwVisualStatus rw_hyr_render_mesh(
     const RwVisualMesh *mesh,

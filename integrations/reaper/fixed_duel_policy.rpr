@@ -114,3 +114,43 @@ export craft rw_profile_valid(schema, tick_rate_hz, buffer_frames,
         timing_profile[0], timing_profile[1], timing_profile[2],
         timing_profile[3], timing_profile[4], timing_profile[5])
 }
+
+# Phase-aware PBR/fog and geometric tell contracts.
+export make RIFT_WARDEN_MAX_TELEGRAPH_URGENCY_PERMILLE := 1000
+export make RIFT_WARDEN_MAX_PHASE_FOG_PERMILLE := 650
+export make RIFT_WARDEN_MAX_RIFT_EMISSION_PERMILLE := 1000
+export make RIFT_WARDEN_MAX_CAMERA_IMPULSE_PERMILLE := 800
+export make RIFT_WARDEN_MAX_PARTICLE_BURST := 24
+
+export craft rw_telegraph_glyph_valid(attack_shape, glyph) {
+    when attack_shape == "high" { yield glyph == "high_arc" }
+    when attack_shape == "thrust" { yield glyph == "thrust_line" }
+    when attack_shape == "sweep" { yield glyph == "sweep_arc" }
+    when attack_shape == "projectile" { yield glyph == "rift_diamond" }
+    when attack_shape == "unblockable" { yield glyph == "void_cross" }
+    when attack_shape == "bait" { yield glyph == "wax_seal" }
+    yield false
+}
+
+export craft rw_visual_profile_valid(fog_density_permille,
+    rift_emission_permille, camera_impulse_permille,
+    particle_burst, high_contrast_supported, reduced_motion_supported) {
+    yield rw_integer_between(fog_density_permille, 0,
+            RIFT_WARDEN_MAX_PHASE_FOG_PERMILLE) and
+        rw_integer_between(rift_emission_permille, 0,
+            RIFT_WARDEN_MAX_RIFT_EMISSION_PERMILLE) and
+        rw_integer_between(camera_impulse_permille, 0,
+            RIFT_WARDEN_MAX_CAMERA_IMPULSE_PERMILLE) and
+        rw_integer_between(particle_burst, 0,
+            RIFT_WARDEN_MAX_PARTICLE_BURST) and
+        kind(high_contrast_supported) == "boolean" and
+        kind(reduced_motion_supported) == "boolean" and
+        high_contrast_supported == true and reduced_motion_supported == true
+}
+
+export craft rw_presentation_non_authoritative(
+    writes_health, writes_phase, confirms_contact, moves_combat_root) {
+    yield writes_health == false and writes_phase == false and
+        confirms_contact == false and moves_combat_root == false
+}
+

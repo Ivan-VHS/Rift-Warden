@@ -158,5 +158,54 @@
     "subtitles": true,
     "remappable_input": true,
     "hold_or_toggle_options": true
+  },
+  "telegraph_geometry": {
+    "shape_to_glyph": {
+      "high": "high_arc",
+      "thrust": "thrust_line",
+      "sweep": "sweep_arc",
+      "projectile": "rift_diamond",
+      "unblockable": "void_cross",
+      "bait": "wax_seal"
+    },
+    "urgency_permille": {
+      "readable_tell": 420,
+      "normal_defense_window": 760,
+      "precision_window": 920,
+      "active_release": 1000
+    },
+    "readability": {
+      "high_contrast_color": "#FFFFFF",
+      "distinct_geometry_required": true,
+      "color_never_the_only_signal": true,
+      "attack_shape_must_match_glyph": true
+    }
+  },
+  "pbr_rendering": {
+    "direct_lighting": "GGX",
+    "tone_mapping": "ACES",
+    "depth_fog": "phase-driven and bounded; never obscures attack telegraphs",
+    "phase_materials": {
+      "frost_court": {
+        "roughness": 0.76,
+        "metallic": 0.08,
+        "emission_argb": "#6C8DAD"
+      },
+      "fractured_abyss": {
+        "roughness": 0.48,
+        "metallic": 0.34,
+        "emission_argb": "#41D8E8"
+      },
+      "last_eclipse": {
+        "roughness": 0.36,
+        "metallic": 0.56,
+        "emission_argb": "#B64CEB"
+      }
+    },
+    "render_constraints": {
+      "simulation_authority": "C17 fixed duel only",
+      "render_frame_may_mutate_combat": false,
+      "per_frame_heap_allocations": 0
+    }
   }
 }

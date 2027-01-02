@@ -87,10 +87,57 @@ static void test_camera_rejects_degenerate_up(void)
         RW_VISUAL_INVALID_ARGUMENT);
 }
 
+static void test_phase_pbr_style_and_telegraph_render(void)
+{
+    RwState state;
+    RwConfig config = rw_default_config();
+    RwPresentationFrame presentation;
+    RwVisualRenderStyle frost;
+    RwVisualRenderStyle fracture;
+    RwVisualRenderStyle eclipse;
+    RwCombatTelegraph telegraph;
+    uint32_t pixels[64u * 64u];
+    HyrRenderSurface surface = {pixels, sizeof(pixels), 64u, 64u, 64u};
+    size_t lit = 0u;
+
+    assert(rw_init(&state, &config) == RW_OK);
+    assert(rw_presentation_resolve(&state, &presentation) == RW_OK);
+    assert(rw_visual_render_style_from_presentation(&presentation, &frost) == RW_VISUAL_OK);
+
+    state.phase = RW_PHASE_FRACTURE;
+    assert(rw_presentation_resolve(&state, &presentation) == RW_OK);
+    assert(rw_visual_render_style_from_presentation(&presentation, &fracture) == RW_VISUAL_OK);
+
+    state.phase = RW_PHASE_LAST_WARDEN;
+    assert(rw_presentation_resolve(&state, &presentation) == RW_OK);
+    assert(rw_visual_render_style_from_presentation(&presentation, &eclipse) == RW_VISUAL_OK);
+
+    assert(frost.fog_density_permille < fracture.fog_density_permille);
+    assert(fracture.fog_density_permille < eclipse.fog_density_permille);
+    assert(frost.emission_strength < fracture.emission_strength);
+    assert(fracture.emission_strength < eclipse.emission_strength);
+    assert(frost.roughness > fracture.roughness);
+    assert(fracture.roughness > eclipse.roughness);
+    assert(rw_visual_render_style_from_presentation(NULL, &frost) ==
+        RW_VISUAL_INVALID_ARGUMENT);
+
+    assert(rw_init(&state, &config) == RW_OK);
+    assert(rw_step(&state, &config) == RW_OK);
+    assert(rw_combat_telegraph_resolve(&state, &config, 0u, &telegraph) == RW_OK);
+    assert(telegraph.active == 1u);
+    memset(pixels, 0, sizeof(pixels));
+    assert(rw_hyr_draw_combat_telegraph(surface, 32, 30, 14, &telegraph) == RW_VISUAL_OK);
+    for (size_t i = 0u; i < 64u * 64u; ++i) {
+        if (pixels[i] != 0u) ++lit;
+    }
+    assert(lit > 8u);
+}
+
 int main(void)
 {
     test_camera_and_triangle_render();
     test_camera_rejects_degenerate_up();
+    test_phase_pbr_style_and_telegraph_render();
     puts("RIFT WARDEN HopeYouRise visual renderer tests: OK");
     return 0;
 }
