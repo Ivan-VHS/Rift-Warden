@@ -1,0 +1,55 @@
+name: Rift Warden — Windows desktop and real frame capture
+
+on:
+  push:
+    branches: [feat/native-win32-host-capture]
+    paths:
+      - "CMakeLists.txt"
+      - "src/**"
+      - "include/**"
+      - "assets/**"
+      - "tests/**"
+      - ".github/workflows/desktop-windows.yml"
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "src/**"
+      - "include/**"
+      - "assets/**"
+      - "tests/**"
+      - ".github/workflows/desktop-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-desktop:
+    name: Build, launch and capture native game frames
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out game source
+        uses: actions/checkout@v4
+
+      - name: Configure native Windows build
+        run: cmake -S . -B build/win -DCMAKE_BUILD_TYPE=Release -DRW_FETCH_HOPE_YOU_RISE=ON -DBUILD_TESTING=ON
+
+      - name: Build native game and all tests
+        run: cmake --build build/win --config Release --target rift_warden --parallel 2
+
+      - name: Run C and renderer regression tests
+        run: ctest --test-dir build/win -C Release --output-on-failure
+
+      - name: Launch game self-test and capture real frames
+        shell: pwsh
+        run: ./tests/desktop_capture_smoke.ps1 -ExecutablePath ./build/win/Release/rift_warden.exe -CaptureDirectory ./artifacts/rift-warden
+
+      - name: Upload native game frame captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rift-warden-windows-captures
+          path: artifacts/rift-warden/
+          if-no-files-found: warn
+          retention-days: 14
