@@ -1315,16 +1315,32 @@ static int ensure_directory_recursive(const wchar_t *path)
 {
     wchar_t buffer[MAX_PATH];
     size_t length;
-    size_t index;
-    if (path == NULL || path[0] == L'\0') return 0;
+    size_t index = 1u;
+    if (path == NULL || path[0] == L'\\0') return 0;
     lstrcpynW(buffer, path, MAX_PATH);
     length = wcslen(buffer);
     if (length == 0u || length >= MAX_PATH) return 0;
-    for (index = 1u; index < length; ++index) {
+
+    /* Do not try to create a drive root such as "D:". */
+    if (length >= 3u && buffer[1] == L':' &&
+        (buffer[2] == L'\\' || buffer[2] == L'/')) {
+        index = 3u;
+    } else if (length >= 2u && buffer[0] == L'\\\\' && buffer[1] == L'\\\\') {
+        /* Keep the UNC server/share root intact. */
+        index = 2u;
+        while (index < length && buffer[index] != L'\\' && buffer[index] != L'/')
+            ++index;
+        if (index < length) ++index;
+        while (index < length && buffer[index] != L'\\' && buffer[index] != L'/')
+            ++index;
+        if (index < length) ++index;
+    }
+
+    for (; index < length; ++index) {
         if (buffer[index] == L'\\' || buffer[index] == L'/') {
             wchar_t saved = buffer[index];
-            buffer[index] = L'\0';
-            if (buffer[0] != L'\0' && CreateDirectoryW(buffer, NULL) == 0 &&
+            buffer[index] = L'\\0';
+            if (buffer[0] != L'\\0' && CreateDirectoryW(buffer, NULL) == 0 &&
                 GetLastError() != ERROR_ALREADY_EXISTS) return 0;
             buffer[index] = saved;
         }
