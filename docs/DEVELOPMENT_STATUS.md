@@ -40,7 +40,7 @@ Automated captures are deterministic menu/hub/combat/result screen-state fixture
 
 ## PBR graphics expansion — 2027-01-02
 
-- HopeYouRise is pinned to verified C17 material/raster implementation commit `506691227fed692af567098400aed8b7751cc275a678cb7d9e823db1ade22de1`.
+- HopeYouRise is pinned to verified C17 material/raster implementation commit `7396f102620bc7f64ad48622d4598159447774efa6c06fd373f09398eddcaa5d`.
 - Added bounded multi-light GGX material evaluation, ambient/AO, emissive, clearcoat and ACES output.
 - Added a dedicated per-pixel material triangle path: homogeneous clipping carries world-position/world-normal varyings, reciprocal-w interpolation reconstructs them at each covered pixel, GGX shades the fragment and the same pass writes reversed-Z depth + ARGB.
 - OBJ import generates area-weighted smooth vertex normals; the mesh renderer transforms them with the inverse-transpose model matrix.
@@ -50,10 +50,10 @@ Automated captures are deterministic menu/hub/combat/result screen-state fixture
 
 ## Graphics verification
 
-- HopeYouRise per-pixel material/raster conformance passed on Windows and Linux, building `hyr`, `test_material` and `test_material_raster`: https://github.com/Ivan-VHS/HopeYouRise/actions/runs/53319589608
+- HopeYouRise per-pixel material/raster conformance passed on Windows and Linux, building `hyr`, `test_material` and `test_material_raster`: https://github.com/Ivan-VHS/HopeYouRise/actions/runs/53320150671
 - Reaper semantic graphics native lexer passed: https://github.com/Ivan-VHS/Reaper/actions/runs/53317964781
-- RIFT WARDEN with the verified per-pixel HUR pin passed Windows x64 configure/build, 9/9 CTest, app self-test, 8 BMP frame/provenance validation and package uploads: https://github.com/Ivan-VHS/Rift-Warden/actions/runs/53319735439
-- Verified RIFT WARDEN build SHA: `bb84c52dc5f842bfc5899d0c50709092feb84efbec5e1255f4fcd04ddfd0efe8`.
+- RIFT WARDEN with the verified per-pixel HUR pin passed Windows x64 configure/build, 9/9 CTest, app self-test, 8 BMP frame/provenance validation and package uploads: https://github.com/Ivan-VHS/Rift-Warden/actions/runs/53320266116
+- Verified RIFT WARDEN build SHA: `6af4c9ee4c9b2929f731409bf6cd9504ac26fb4f166b2e4d12e0a6a3640ec418`.
 
 The actual combat framebuffer differs from the earlier Gouraud-PBR build across 38.32% of pixels (same 1280×720 scene/capture size, direct pixel comparison).
 
