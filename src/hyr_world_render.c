@@ -144,6 +144,66 @@ static int hub_portraits(HyrRenderSurface dst,const RwArtCatalog *art)
  return portrait(dst,art,RW_ART_FORGE_COMPANION,start,y,size)&&portrait(dst,art,RW_ART_WITCH_CHRONICLER,start+gap,y,size)&&
  portrait(dst,art,RW_ART_HOODED_CARTOGRAPHER,start+gap*2,y,size)&&portrait(dst,art,RW_ART_HEARTH_CREST_MESSENGER,start+gap*3,y,size);
 }
+static int combat_hud(HyrRenderSurface surface,const RwState *duel)
+{
+    const int32_t margin=12;
+    const int32_t bar_height=surface.height<360u?8:14;
+    const int32_t bar_width=(int32_t)surface.width/3;
+    const int32_t right_x=(int32_t)surface.width-margin-bar_width;
+    const int32_t y=margin;
+    const int32_t player_fill=duel->player_max_health==0u?0:
+        (int32_t)(((uint64_t)(uint32_t)bar_width*duel->player_health)/duel->player_max_health);
+    const int32_t boss_fill=duel->boss_max_health==0u?0:
+        (int32_t)(((uint64_t)(uint32_t)bar_width*duel->boss_health)/duel->boss_max_health);
+    const Hyr2DRect player_border={margin-2,y-2,bar_width+4,bar_height+4};
+    const Hyr2DRect boss_border={right_x-2,y-2,bar_width+4,bar_height+4};
+    const Hyr2DRect player_back={margin,y,bar_width,bar_height};
+    const Hyr2DRect boss_back={right_x,y,bar_width,bar_height};
+    const Hyr2DRect player_value={margin,y,player_fill,bar_height};
+    const Hyr2DRect boss_value={right_x,y,boss_fill,bar_height};
+    const int32_t phase_width=16;
+    const int32_t phase_gap=6;
+    const int32_t phase_total=phase_width*3+phase_gap*2;
+    const int32_t phase_x=((int32_t)surface.width-phase_total)/2;
+    const int32_t phase_y=y+bar_height+12;
+    const int32_t tell_size=surface.height<360u?12:22;
+    const int32_t tell_x=((int32_t)surface.width-tell_size)/2;
+    const int32_t tell_y=phase_y+12;
+    uint32_t tell_color=UINT32_C(0xFF5C626B);
+    Hyr2DRect tell_border={tell_x-3,tell_y-3,tell_size+6,tell_size+6};
+    Hyr2DRect tell_rect={tell_x,tell_y,tell_size,tell_size};
+    unsigned i;
+
+    if(hyr2d_clear_rect(surface,player_border,UINT32_C(0xFFC4A66C))!=HYR_RENDER_OK ||
+       hyr2d_clear_rect(surface,boss_border,UINT32_C(0xFFC4A66C))!=HYR_RENDER_OK ||
+       hyr2d_clear_rect(surface,player_back,UINT32_C(0xFF17151A))!=HYR_RENDER_OK ||
+       hyr2d_clear_rect(surface,boss_back,UINT32_C(0xFF17151A))!=HYR_RENDER_OK) return 0;
+    if(player_fill>0 && hyr2d_clear_rect(surface,player_value,UINT32_C(0xFFB94943))!=HYR_RENDER_OK) return 0;
+    if(boss_fill>0 && hyr2d_clear_rect(surface,boss_value,UINT32_C(0xFF8060BA))!=HYR_RENDER_OK) return 0;
+
+    for(i=0u;i<3u;++i){
+        const Hyr2DRect segment={phase_x+(int32_t)i*(phase_width+phase_gap),phase_y,phase_width,6};
+        const uint32_t color=(uint8_t)(i+1u)==duel->phase?
+            UINT32_C(0xFFFFC66A):UINT32_C(0xFF39343D);
+        if(hyr2d_clear_rect(surface,segment,color)!=HYR_RENDER_OK) return 0;
+    }
+
+    switch((RwAttackShape)duel->boss_attack_shape){
+    case RW_ATTACK_SHAPE_HIGH:tell_color=UINT32_C(0xFFE4B75F);break;
+    case RW_ATTACK_SHAPE_THRUST:tell_color=UINT32_C(0xFFCF5C52);break;
+    case RW_ATTACK_SHAPE_SWEEP:tell_color=UINT32_C(0xFFD48D48);break;
+    case RW_ATTACK_SHAPE_PROJECTILE:tell_color=UINT32_C(0xFF5FADC4);break;
+    case RW_ATTACK_SHAPE_UNBLOCKABLE:tell_color=UINT32_C(0xFFB66CE0);break;
+    case RW_ATTACK_SHAPE_BAIT:tell_color=UINT32_C(0xFF9B9B9B);break;
+    default:break;
+    }
+    if(duel->boss_mode==RW_BOSS_TELEGRAPH){
+        if(hyr2d_clear_rect(surface,tell_border,UINT32_C(0xFFD9C18D))!=HYR_RENDER_OK ||
+           hyr2d_clear_rect(surface,tell_rect,tell_color)!=HYR_RENDER_OK) return 0;
+    }
+    return 1;
+}
+
 static int combat_portraits(HyrRenderSurface dst,const RwArtCatalog *art,uint8_t room)
 {
  int32_t size=(int32_t)dst.height/4,y=(int32_t)dst.height-size-8,right=(int32_t)dst.width-size-8;
@@ -164,7 +224,7 @@ RwWorldRenderStatus rw_hyr_world_render(Hyr3DTarget target,uint8_t room,const Rw
  else if(hyr2d_fill_gradient_v(surface,full,palette->sky_top,palette->sky_bottom)!=HYR_RENDER_OK)return RW_WORLD_RENDER_ENGINE_ERROR;
  count=(size_t)target.pitch_pixels*target.height;memset(target.depth24,0,count*sizeof(uint32_t));
  if(art_ready!=0){
-  if(combat){if(!draw_character(target,duel,0,room)||!draw_character(target,duel,1,room)||!combat_portraits(surface,art,room))return RW_WORLD_RENDER_ENGINE_ERROR;}
+  if(combat){if(!draw_character(target,duel,0,room)||!draw_character(target,duel,1,room)||!combat_portraits(surface,art,room)||!combat_hud(surface,duel))return RW_WORLD_RENDER_ENGINE_ERROR;}
   else if(hub){if(!hub_portraits(surface,art))return RW_WORLD_RENDER_ENGINE_ERROR;}
   else if(ending){int32_t sz=(int32_t)surface.height/4,y=(int32_t)surface.height-sz-8;if(!portrait(surface,art,RW_ART_OATHBOUND_DUELIST,8,y,sz)||!portrait(surface,art,RW_ART_HEARTH_CREST_MESSENGER,(int32_t)surface.width-sz-8,y,sz))return RW_WORLD_RENDER_ENGINE_ERROR;}
   return RW_WORLD_RENDER_OK;
