@@ -11,6 +11,26 @@ typedef enum RwWorldMood {
     RW_MOOD_LAST_ECLIPSE
 } RwWorldMood;
 
+typedef enum RwTelegraphGlyph {
+    RW_TELEGRAPH_GLYPH_NONE = 0,
+    RW_TELEGRAPH_GLYPH_HIGH_ARC,
+    RW_TELEGRAPH_GLYPH_THRUST_LINE,
+    RW_TELEGRAPH_GLYPH_SWEEP_ARC,
+    RW_TELEGRAPH_GLYPH_RIFT_DIAMOND,
+    RW_TELEGRAPH_GLYPH_VOID_CROSS,
+    RW_TELEGRAPH_GLYPH_WAX_SEAL
+} RwTelegraphGlyph;
+
+typedef struct RwCombatTelegraph {
+    uint16_t remaining_ticks;
+    uint16_t urgency_permille;
+    uint32_t color_argb;
+    uint8_t active;
+    uint8_t attack_shape;
+    uint8_t glyph;
+    uint8_t high_contrast;
+} RwCombatTelegraph;
+
 typedef enum RwPresentationCue {
     RW_CUE_NONE = 0,
     RW_CUE_VERDICT_TELEGRAPH,
@@ -49,6 +69,13 @@ typedef struct RwPresentationFrame {
 } RwPresentationFrame;
 
 RwStatus rw_presentation_resolve(const RwState *state, RwPresentationFrame *frame);
+
+/* Read-only attack tell for HUD/arena geometry; never resolves hit contact. */
+RwStatus rw_combat_telegraph_resolve(
+    const RwState *state,
+    const RwConfig *config,
+    uint8_t high_contrast,
+    RwCombatTelegraph *telegraph);
 const char *rw_world_mood_name(RwWorldMood mood);
 const char *rw_presentation_cue_name(RwPresentationCue cue);
 
