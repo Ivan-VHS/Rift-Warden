@@ -9,7 +9,7 @@ static void test_initial_snapshot(void)
     RwConfig config = rw_default_config();
     RwState state;
     RwPresentationFrame frame;
-    const uint64_t before;
+    uint64_t before;
 
     assert(rw_init(&state, &config) == RW_OK);
     before = rw_state_hash(&state);
