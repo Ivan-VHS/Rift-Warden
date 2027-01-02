@@ -27,3 +27,38 @@ assert(rw["rw_phase_valid"]("fracture",50), "phase two health accepted")
 assert(rw["rw_phase_valid"]("last_warden",20), "phase three health accepted")
 assert(not rw["rw_phase_valid"]("last_warden",50), "wrong phase/health relation rejected")
 assert(rw["rw_profile_valid"]("rift-warden.reaper-policy/v1",120,3,[0,0,0],[0,0,-4.5],[140,220,150,450,650,200,0,0]), "full profile contract accepted")
+
+assert(rw["rw_presentation_profile_valid"](
+    "rift-warden.presentation/v1",120,760,24,700,60,10,true,true),
+    "bounded presentation profile accepted")
+assert(not rw["rw_presentation_profile_valid"](
+    "rift-warden.presentation/v1",60,760,24,700,60,10,true,true),
+    "presentation cannot alter fixed simulation rate")
+assert(not rw["rw_presentation_profile_valid"](
+    "rift-warden.presentation/v1",120,500,24,700,60,10,true,true),
+    "low-contrast telegraph profile rejected")
+assert(not rw["rw_presentation_profile_valid"](
+    "rift-warden.presentation/v1",120,760,64,700,60,10,true,true),
+    "unbounded particle burst rejected")
+assert(not rw["rw_presentation_profile_valid"](
+    "rift-warden.presentation/v1",120,760,24,900,60,10,true,true),
+    "excessive camera shake rejected")
+assert(not rw["rw_presentation_profile_valid"](
+    "rift-warden.presentation/v1",120,760,24,700,60,30,true,true),
+    "inactive rendering cap rejected")
+assert(not rw["rw_presentation_profile_valid"](
+    "rift-warden.presentation/v1",120,760,24,700,60,10,false,true),
+    "reduced-motion support is mandatory")
+assert(rw["rw_visual_glyph_matches"]("sweep","sweep_arc"),
+    "sweep telegraph uses a sweep arc")
+assert(rw["rw_visual_glyph_matches"]("unblockable","void_mark"),
+    "unblockable attack uses a distinct void mark")
+assert(not rw["rw_visual_glyph_matches"]("high","rift_projectile"),
+    "mismatched attack glyph rejected")
+assert(rw["rw_presentation_authority_valid"](false,false),
+    "presentation remains non-authoritative")
+assert(not rw["rw_presentation_authority_valid"](true,false),
+    "presentation cannot write combat state")
+assert(not rw["rw_presentation_authority_valid"](false,true),
+    "presentation cannot confirm hit contact")
+
