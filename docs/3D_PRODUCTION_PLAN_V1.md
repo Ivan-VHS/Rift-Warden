@@ -63,4 +63,6 @@ Replace greybox models/materials, optimize draw submissions and visibility, test
 
 **Not yet demonstrated:** native DAK game window, visible arena/characters in a running session, production rigs/clips, integrated over-shoulder 3D camera director, event-bound VFX/HUD and end-to-end playable session.
 
+The phase-driven GGX/ACES material pass, depth fog and shape-coded attack telegraphs are now present in source as an incremental step toward 3D-4. They remain CPU-reference-renderer features and still need a live DAK scene submission, camera director and visual review on target hardware.
+
 The sequence above is the production path to a real playable slice.
