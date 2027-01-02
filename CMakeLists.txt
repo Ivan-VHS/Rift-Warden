@@ -197,3 +197,69 @@ endif()
 install(TARGETS rift_warden_core ARCHIVE DESTINATION lib)
 install(DIRECTORY include/rift_warden DESTINATION include)
 install(DIRECTORY data/ DESTINATION share/rift-warden)
+
+
+# Native Windows desktop application. Rift Warden remains an independent
+# user-space game; DAK integration is a later, separate release gate.
+if(WIN32)
+    if(NOT TARGET hyr)
+        message(FATAL_ERROR
+            "The native Rift Warden desktop host requires HopeYouRise. "
+            "Configure with -DRW_FETCH_HOPE_YOU_RISE=ON.")
+    endif()
+
+    if(DEFINED ENV{GITHUB_SHA} AND NOT "$ENV{GITHUB_SHA}" STREQUAL "")
+        set(RW_BUILD_GIT_SHA "$ENV{GITHUB_SHA}")
+    else()
+        set(RW_BUILD_GIT_SHA "local")
+    endif()
+
+    add_executable(rift_warden WIN32 src/win32_main.c)
+    target_link_libraries(rift_warden PRIVATE
+        rift_warden_core
+        user32
+        gdi32
+        shell32
+    )
+    target_compile_definitions(rift_warden PRIVATE
+        WIN32_LEAN_AND_MEAN
+        UNICODE
+        _UNICODE
+        RW_BUILD_GIT_SHA="${RW_BUILD_GIT_SHA}"
+    )
+    target_compile_features(rift_warden PRIVATE c_std_17)
+    set_target_properties(rift_warden PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+
+    if(MSVC)
+        target_compile_options(rift_warden PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(rift_warden PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+
+    add_custom_command(TARGET rift_warden POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets"
+            "$<TARGET_FILE_DIR:rift_warden>/assets"
+        COMMENT "Copying Rift Warden OBJ/MTL assets beside the executable"
+        VERBATIM
+    )
+
+    if(BUILD_TESTING)
+        add_test(
+            NAME rift-warden-desktop-self-test
+            COMMAND $<TARGET_FILE:rift_warden> --self-test
+        )
+        set_tests_properties(rift-warden-desktop-self-test PROPERTIES
+            WORKING_DIRECTORY "$<TARGET_FILE_DIR:rift_warden>"
+        )
+    endif()
+
+    install(TARGETS rift_warden RUNTIME DESTINATION .)
+    install(DIRECTORY assets/ DESTINATION assets)
+endif()
