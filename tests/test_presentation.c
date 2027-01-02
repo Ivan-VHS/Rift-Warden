@@ -101,6 +101,7 @@ static void test_shape_coded_telegraph(void)
     RwConfig config = rw_default_config();
     RwCombatTelegraph telegraph;
     uint32_t ticks = 0u;
+    uint64_t before_hash;
 
     assert(rw_init(&state, &config) == RW_OK);
     while (state.boss_mode != RW_BOSS_TELEGRAPH && ticks < 8u) {
@@ -108,7 +109,9 @@ static void test_shape_coded_telegraph(void)
         ++ticks;
     }
     assert(state.boss_mode == RW_BOSS_TELEGRAPH);
+    before_hash = rw_state_hash(&state);
     assert(rw_combat_telegraph_resolve(&state, &config, 0u, &telegraph) == RW_OK);
+    assert(rw_state_hash(&state) == before_hash);
     assert(telegraph.active == 1u);
     assert(telegraph.attack_shape == RW_ATTACK_SHAPE_HIGH);
     assert(telegraph.glyph == RW_TELEGRAPH_GLYPH_HIGH_ARC);
