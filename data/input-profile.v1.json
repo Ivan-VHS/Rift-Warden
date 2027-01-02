@@ -4,6 +4,7 @@
     "strike": {"mouse": "left_button", "keyboard": null},
     "parry": {"mouse": "right_button", "keyboard": null},
     "shift": {"keyboard": "left_shift", "mouse": "middle_button"},
+    "counter": {"keyboard": "q", "mouse": null},
     "spacing_left": {"keyboard": "a"},
     "spacing_right": {"keyboard": "d"},
     "spacing_forward": {"keyboard": "w"},
