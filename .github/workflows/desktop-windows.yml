@@ -31,6 +31,8 @@ jobs:
     steps:
       - name: Check out game source
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref }}
 
       - name: Configure native Windows build
         run: cmake -S . -B build/win -DCMAKE_BUILD_TYPE=Release -DRW_FETCH_HOPE_YOU_RISE=ON -DBUILD_TESTING=ON
