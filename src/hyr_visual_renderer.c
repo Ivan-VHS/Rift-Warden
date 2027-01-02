@@ -210,66 +210,6 @@ static int transform_normal(
     return vec3_normalize(normal, out_normal);
 }
 
-static float raster_color_channel(float value)
-{
-    return clamp_float(value, 0.0f, 255.0f);
-}
-
-static uint8_t raster_color_byte(float value)
-{
-    return (uint8_t)lroundf(raster_color_channel(value));
-}
-
-static uint32_t clipped_vertex_color(const Hyr3DClipVertex *vertex)
-{
-    return ((uint32_t)raster_color_byte(vertex->attributes[3]) << 24u) |
-        ((uint32_t)raster_color_byte(vertex->attributes[0]) << 16u) |
-        ((uint32_t)raster_color_byte(vertex->attributes[1]) << 8u) |
-        (uint32_t)raster_color_byte(vertex->attributes[2]);
-}
-
-static int clip_to_raster_vertex(
-    Hyr3DClipVertex clipped,
-    Hyr3DTarget target,
-    Hyr3DVertex *out_vertex)
-{
-    float inverse_w;
-    float ndc_x;
-    float ndc_y;
-    float ndc_z;
-    float screen_x;
-    float screen_y;
-    float screen_x_q8;
-    float screen_y_q8;
-    float depth;
-
-    if (out_vertex == NULL || !isfinite(clipped.clip.w) ||
-        clipped.clip.w <= 1.0e-8f) return 0;
-    inverse_w = 1.0f / clipped.clip.w;
-    ndc_x = clipped.clip.x * inverse_w;
-    ndc_y = clipped.clip.y * inverse_w;
-    ndc_z = clipped.clip.z * inverse_w;
-    if (!isfinite(ndc_x) || !isfinite(ndc_y) || !isfinite(ndc_z))
-        return 0;
-
-    screen_x = (ndc_x * 0.5f + 0.5f) * (float)target.width;
-    screen_y = (0.5f - ndc_y * 0.5f) * (float)target.height;
-    screen_x_q8 = screen_x * 256.0f;
-    screen_y_q8 = screen_y * 256.0f;
-    if (screen_x_q8 < (float)INT32_MIN || screen_x_q8 > (float)INT32_MAX ||
-        screen_y_q8 < (float)INT32_MIN || screen_y_q8 > (float)INT32_MAX) {
-        return 0;
-    }
-    depth = clamp_float(ndc_z, 0.0f, 1.0f) * (float)RW_DEPTH24_MAX;
-
-    out_vertex->x_q8 = (int32_t)lroundf(screen_x_q8);
-    out_vertex->y_q8 = (int32_t)lroundf(screen_y_q8);
-    out_vertex->depth24 = (uint32_t)lroundf(depth);
-    out_vertex->reciprocal_w = inverse_w;
-    out_vertex->color_argb = clipped_vertex_color(&clipped);
-    return 1;
-}
-
 RwVisualStatus rw_hyr_render_mesh(
     const RwVisualMesh *mesh,
     const float world_matrix[16],
@@ -366,8 +306,8 @@ RwVisualStatus rw_hyr_render_mesh(
     for (triangle_index = 0u; triangle_index < mesh->triangle_count; ++triangle_index) {
         const RwVisualTriangle *triangle = &mesh->triangles[triangle_index];
         Hyr3DVec3 world[3];
-        Hyr3DClipVertex input[3];
-        Hyr3DClipVertex clipped[HYR3D_CLIP_VERTEX_CAPACITY];
+        Hyr3DMaterialClipVertex input[3];
+        Hyr3DMaterialClipVertex clipped[HYR3D_MATERIAL_CLIP_VERTEX_CAPACITY];
         size_t clipped_count = 0u;
         Hyr3DVec3 edge_a;
         Hyr3DVec3 edge_b;
@@ -432,31 +372,23 @@ RwVisualStatus rw_hyr_render_mesh(
         for (vertex_index = 0u; vertex_index < 3u; ++vertex_index) {
             const uint32_t vertex_id = triangle->vertex[vertex_index];
             Hyr3DVec3 world_normal = face_normal;
-            Hyr3DFragment fragment;
-            uint32_t shaded;
             if (mesh->normals_valid != 0u &&
                 !transform_normal(model, mesh->normals[vertex_id],
                     &world_normal)) return RW_VISUAL_INCONSISTENT;
             if (!transform_normal(identity, (RwVisualVec3){
                     world_normal.x, world_normal.y, world_normal.z},
                     &world_normal)) return RW_VISUAL_INCONSISTENT;
-            fragment.world_position = world[vertex_index];
-            fragment.world_normal = world_normal;
-            if (hyr3d_material_shade_argb(&material, &fragment,
-                    &lighting, &shaded) != HYR_RENDER_OK)
-                return RW_VISUAL_INCONSISTENT;
-            input[vertex_index].attributes[0] =
-                (float)((shaded >> 16u) & 255u);
-            input[vertex_index].attributes[1] =
-                (float)((shaded >> 8u) & 255u);
-            input[vertex_index].attributes[2] =
-                (float)(shaded & 255u);
-            input[vertex_index].attributes[3] =
-                (float)((shaded >> 24u) & 255u);
+
+            input[vertex_index].attributes[0] = world[vertex_index].x;
+            input[vertex_index].attributes[1] = world[vertex_index].y;
+            input[vertex_index].attributes[2] = world[vertex_index].z;
+            input[vertex_index].attributes[3] = world_normal.x;
+            input[vertex_index].attributes[4] = world_normal.y;
+            input[vertex_index].attributes[5] = world_normal.z;
         }
 
-        clip_status = hyr3d_clip_triangle(input, clipped,
-            HYR3D_CLIP_VERTEX_CAPACITY, &clipped_count);
+        clip_status = hyr3d_clip_material_triangle(input, clipped,
+            HYR3D_MATERIAL_CLIP_VERTEX_CAPACITY, &clipped_count);
         if (clip_status != HYR_RENDER_OK) return hyr_status_to_visual(clip_status);
         if (clipped_count < 3u) {
             ++stats.triangles_rejected;
@@ -465,15 +397,19 @@ RwVisualStatus rw_hyr_render_mesh(
         stats.triangles_after_clip += (uint32_t)(clipped_count - 2u);
 
         for (size_t fan_index = 1u; fan_index + 1u < clipped_count; ++fan_index) {
-            Hyr3DVertex a, b, c;
+            Hyr3DMaterialRasterVertex a, b, c;
             HyrRenderStatus raster_status;
-            if (!clip_to_raster_vertex(clipped[0], target, &a) ||
-                !clip_to_raster_vertex(clipped[fan_index], target, &b) ||
-                !clip_to_raster_vertex(clipped[fan_index + 1u], target, &c)) {
+            if (hyr3d_material_clip_to_raster_vertex(clipped[0],
+                    target.width, target.height, &a) != HYR_RENDER_OK ||
+                hyr3d_material_clip_to_raster_vertex(clipped[fan_index],
+                    target.width, target.height, &b) != HYR_RENDER_OK ||
+                hyr3d_material_clip_to_raster_vertex(clipped[fan_index + 1u],
+                    target.width, target.height, &c) != HYR_RENDER_OK) {
                 ++stats.triangles_rejected;
                 continue;
             }
-            raster_status = hyr3d_raster_triangle(target, a, b, c);
+            raster_status = hyr3d_raster_triangle_material(
+                target, a, b, c, &material, &lighting);
             if (raster_status != HYR_RENDER_OK) return hyr_status_to_visual(raster_status);
             ++stats.triangles_drawn;
         }
