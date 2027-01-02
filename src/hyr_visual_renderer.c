@@ -56,17 +56,36 @@ static float clamp_float(float value, float minimum, float maximum)
     return value;
 }
 
-static uint32_t shade_color(uint32_t color, float shade, uint32_t tint)
+static float srgb_to_linear(float value)
 {
-    uint32_t output = UINT32_C(0xff000000);
-    unsigned shift;
-    for (shift = 0u; shift <= 16u; shift += 8u) {
-        float source = (float)((color >> shift) & 255u);
-        float tint_channel = (float)((tint >> shift) & 255u) / 255.0f;
-        float value = clamp_float(source * tint_channel * shade, 0.0f, 255.0f);
-        output |= (uint32_t)floorf(value + 0.5f) << shift;
-    }
-    return output;
+    value = clamp_float(value, 0.0f, 1.0f);
+    return value <= 0.04045f
+        ? value / 12.92f
+        : powf((value + 0.055f) / 1.055f, 2.4f);
+}
+
+static Hyr3DVec3 argb_to_linear_rgb(uint32_t color)
+{
+    return (Hyr3DVec3){
+        srgb_to_linear((float)((color >> 16u) & 255u) / 255.0f),
+        srgb_to_linear((float)((color >> 8u) & 255u) / 255.0f),
+        srgb_to_linear((float)(color & 255u) / 255.0f)
+    };
+}
+
+static Hyr3DVec3 vec3_multiply(Hyr3DVec3 a, Hyr3DVec3 b)
+{
+    return (Hyr3DVec3){a.x * b.x, a.y * b.y, a.z * b.z};
+}
+
+static Hyr3DVec3 vec3_add_local(Hyr3DVec3 a, Hyr3DVec3 b)
+{
+    return (Hyr3DVec3){a.x + b.x, a.y + b.y, a.z + b.z};
+}
+
+static Hyr3DVec3 vec3_scale_local(Hyr3DVec3 value, float scale)
+{
+    return (Hyr3DVec3){value.x * scale, value.y * scale, value.z * scale};
 }
 
 static RwVisualStatus hyr_status_to_visual(HyrRenderStatus status)
@@ -155,11 +174,80 @@ void rw_visual_render_style_default(RwVisualRenderStyle *style)
 {
     if (style == NULL) return;
     style->light_direction = (Hyr3DVec3){0.35f, 0.80f, 0.48f};
+    style->view_direction = (Hyr3DVec3){0.0f, 0.0f, 1.0f};
     style->ambient_strength = 0.34f;
     style->diffuse_strength = 0.78f;
+    style->roughness = 0.62f;
+    style->metallic = 0.18f;
+    style->exposure = 1.0f;
+    style->emission_strength = 0.0f;
+    style->fog_density_permille = 0u;
+    style->reserved = 0u;
     style->tint_argb = UINT32_C(0xffffffff);
+    style->emission_argb = UINT32_C(0xff6c8dad);
+    style->fog_argb = UINT32_C(0xff0c1119);
     style->group_visibility = NULL;
     style->group_visibility_count = 0u;
+}
+
+RwVisualStatus rw_visual_render_style_from_presentation(
+    const RwPresentationFrame *presentation,
+    RwVisualRenderStyle *style)
+{
+    if (presentation == NULL || style == NULL ||
+        presentation->mood < RW_MOOD_FROST_COURT ||
+        presentation->mood > RW_MOOD_LAST_ECLIPSE ||
+        presentation->fog_density_permille > 1000u ||
+        presentation->frost_density_permille > 1000u ||
+        presentation->ash_density_permille > 1000u ||
+        presentation->rift_emission_permille > 1000u ||
+        presentation->motion_streak_permille > 1000u ||
+        presentation->silhouette_strength_permille > 1000u ||
+        presentation->wax_seal_strength_permille > 1000u) {
+        return RW_VISUAL_INVALID_ARGUMENT;
+    }
+
+    rw_visual_render_style_default(style);
+    style->fog_density_permille = presentation->fog_density_permille;
+
+    switch ((RwWorldMood)presentation->mood) {
+    case RW_MOOD_FROST_COURT:
+        style->light_direction = (Hyr3DVec3){0.24f, 0.86f, 0.46f};
+        style->ambient_strength = 0.42f;
+        style->diffuse_strength = 0.82f;
+        style->roughness = 0.76f;
+        style->metallic = 0.08f;
+        style->tint_argb = UINT32_C(0xffd7e4ee);
+        style->emission_argb = UINT32_C(0xff6c8dad);
+        style->fog_argb = UINT32_C(0xff0c1119);
+        break;
+    case RW_MOOD_FRACTURED_ABYSS:
+        style->light_direction = (Hyr3DVec3){0.38f, 0.72f, 0.58f};
+        style->ambient_strength = 0.30f;
+        style->diffuse_strength = 0.94f;
+        style->roughness = 0.48f;
+        style->metallic = 0.34f;
+        style->tint_argb = UINT32_C(0xffded8e8);
+        style->emission_argb = UINT32_C(0xff41d8e8);
+        style->fog_argb = UINT32_C(0xff21172b);
+        break;
+    case RW_MOOD_LAST_ECLIPSE:
+        style->light_direction = (Hyr3DVec3){0.52f, 0.42f, 0.74f};
+        style->ambient_strength = 0.22f;
+        style->diffuse_strength = 1.05f;
+        style->roughness = 0.36f;
+        style->metallic = 0.56f;
+        style->tint_argb = UINT32_C(0xffe2d5ce);
+        style->emission_argb = UINT32_C(0xffb64ceb);
+        style->fog_argb = UINT32_C(0xff171316);
+        break;
+    default:
+        return RW_VISUAL_INVALID_ARGUMENT;
+    }
+
+    style->emission_strength =
+        0.04f + 0.40f * ((float)presentation->rift_emission_permille / 1000.0f);
+    return RW_VISUAL_OK;
 }
 
 static int transform_position(
@@ -221,6 +309,140 @@ static int clip_to_raster_vertex(
     return 1;
 }
 
+static HyrRenderStatus draw_telegraph_line(
+    HyrRenderSurface surface,
+    int32_t x0,
+    int32_t y0,
+    int32_t x1,
+    int32_t y1,
+    uint32_t color)
+{
+    const Hyr2DPointQ8 a = {x0 * 256, y0 * 256};
+    const Hyr2DPointQ8 b = {x1 * 256, y1 * 256};
+    return hyr2d_line_aa(surface, a, b, color);
+}
+
+RwVisualStatus rw_hyr_draw_combat_telegraph(
+    HyrRenderSurface surface,
+    int32_t center_x,
+    int32_t center_y,
+    int32_t radius,
+    const RwCombatTelegraph *telegraph)
+{
+    const int64_t left = (int64_t)center_x - radius;
+    const int64_t top = (int64_t)center_y - radius;
+    const int64_t right = (int64_t)center_x + radius;
+    const int64_t bottom = (int64_t)center_y + radius + 6;
+    const int32_t half = radius / 2;
+    const int32_t quarter = radius / 4;
+    HyrRenderStatus status = HYR_RENDER_OK;
+    int32_t urgency_half_span;
+
+    if (surface.pixels == NULL || surface.width == 0u || surface.height == 0u ||
+        surface.width > HYR_RENDER_MAX_DIMENSION ||
+        surface.height > HYR_RENDER_MAX_DIMENSION ||
+        surface.pitch_pixels < surface.width ||
+        (size_t)surface.pitch_pixels > SIZE_MAX / (size_t)surface.height ||
+        (size_t)surface.pitch_pixels * (size_t)surface.height >
+            surface.buffer_bytes / sizeof(uint32_t) ||
+        telegraph == NULL || telegraph->active > 1u ||
+        telegraph->high_contrast > 1u ||
+        telegraph->urgency_permille > 1000u ||
+        telegraph->glyph > RW_TELEGRAPH_GLYPH_WAX_SEAL ||
+        radius < 4 || left < 0 || top < 0 ||
+        right >= (int64_t)surface.width ||
+        bottom >= (int64_t)surface.height) {
+        return RW_VISUAL_INVALID_ARGUMENT;
+    }
+    if (telegraph->active == 0u ||
+        telegraph->glyph == RW_TELEGRAPH_GLYPH_NONE) {
+        return RW_VISUAL_OK;
+    }
+
+#define RW_TELL_SEG(ax, ay, bx, by) do { \
+    status = draw_telegraph_line(surface, (ax), (ay), (bx), (by), telegraph->color_argb); \
+    if (status != HYR_RENDER_OK) return hyr_status_to_visual(status); \
+} while (0)
+
+    switch ((RwTelegraphGlyph)telegraph->glyph) {
+    case RW_TELEGRAPH_GLYPH_HIGH_ARC:
+        RW_TELL_SEG(center_x - radius, center_y + quarter,
+                    center_x - half, center_y - quarter);
+        RW_TELL_SEG(center_x - half, center_y - quarter,
+                    center_x, center_y - half);
+        RW_TELL_SEG(center_x, center_y - half,
+                    center_x + half, center_y - quarter);
+        RW_TELL_SEG(center_x + half, center_y - quarter,
+                    center_x + radius, center_y + quarter);
+        break;
+    case RW_TELEGRAPH_GLYPH_THRUST_LINE:
+        RW_TELL_SEG(center_x, center_y - radius,
+                    center_x, center_y + radius);
+        RW_TELL_SEG(center_x, center_y + radius,
+                    center_x - quarter, center_y + half);
+        RW_TELL_SEG(center_x, center_y + radius,
+                    center_x + quarter, center_y + half);
+        break;
+    case RW_TELEGRAPH_GLYPH_SWEEP_ARC:
+        RW_TELL_SEG(center_x - radius, center_y,
+                    center_x - (radius * 3) / 4, center_y - half);
+        RW_TELL_SEG(center_x - (radius * 3) / 4, center_y - half,
+                    center_x - quarter, center_y - (radius * 3) / 4);
+        RW_TELL_SEG(center_x - quarter, center_y - (radius * 3) / 4,
+                    center_x + quarter, center_y - (radius * 3) / 4);
+        RW_TELL_SEG(center_x + quarter, center_y - (radius * 3) / 4,
+                    center_x + (radius * 3) / 4, center_y - half);
+        RW_TELL_SEG(center_x + (radius * 3) / 4, center_y - half,
+                    center_x + radius, center_y);
+        break;
+    case RW_TELEGRAPH_GLYPH_RIFT_DIAMOND:
+        RW_TELL_SEG(center_x, center_y - radius,
+                    center_x + half, center_y);
+        RW_TELL_SEG(center_x + half, center_y,
+                    center_x, center_y + radius);
+        RW_TELL_SEG(center_x, center_y + radius,
+                    center_x - half, center_y);
+        RW_TELL_SEG(center_x - half, center_y,
+                    center_x, center_y - radius);
+        RW_TELL_SEG(center_x - radius, center_y,
+                    center_x - half, center_y);
+        break;
+    case RW_TELEGRAPH_GLYPH_VOID_CROSS:
+        RW_TELL_SEG(center_x - half, center_y - half,
+                    center_x + half, center_y + half);
+        RW_TELL_SEG(center_x - half, center_y + half,
+                    center_x + half, center_y - half);
+        RW_TELL_SEG(center_x, center_y - radius,
+                    center_x, center_y + radius);
+        RW_TELL_SEG(center_x - radius, center_y,
+                    center_x + radius, center_y);
+        break;
+    case RW_TELEGRAPH_GLYPH_WAX_SEAL:
+        RW_TELL_SEG(center_x, center_y - radius,
+                    center_x + radius, center_y);
+        RW_TELL_SEG(center_x + radius, center_y,
+                    center_x, center_y + radius);
+        RW_TELL_SEG(center_x, center_y + radius,
+                    center_x - radius, center_y);
+        RW_TELL_SEG(center_x - radius, center_y,
+                    center_x, center_y - radius);
+        RW_TELL_SEG(center_x - quarter, center_y,
+                    center_x + quarter, center_y);
+        break;
+    case RW_TELEGRAPH_GLYPH_NONE:
+    default:
+        return RW_VISUAL_OK;
+    }
+
+    urgency_half_span = (int32_t)(((int64_t)radius * telegraph->urgency_permille) / 1000);
+    if (urgency_half_span > 0) {
+        RW_TELL_SEG(center_x - urgency_half_span, center_y + radius + 5,
+                    center_x + urgency_half_span, center_y + radius + 5);
+    }
+#undef RW_TELL_SEG
+    return RW_VISUAL_OK;
+}
+
 RwVisualStatus rw_hyr_render_mesh(
     const RwVisualMesh *mesh,
     const float world_matrix[16],
@@ -239,6 +461,7 @@ RwVisualStatus rw_hyr_render_mesh(
     const RwVisualRenderStyle *active_style = style;
     const float *model = world_matrix != NULL ? world_matrix : identity;
     Hyr3DVec3 light_direction;
+    Hyr3DVec3 view_direction;
     RwVisualRenderStats stats = {0u,0u,0u,0u,0u};
     uint32_t triangle_index;
 
@@ -269,12 +492,22 @@ RwVisualStatus rw_hyr_render_mesh(
         active_style->ambient_strength > 1.0f ||
         active_style->diffuse_strength < 0.0f ||
         active_style->diffuse_strength > 2.0f ||
+        !isfinite(active_style->roughness) ||
+        active_style->roughness < 0.045f || active_style->roughness > 1.0f ||
+        !isfinite(active_style->metallic) ||
+        active_style->metallic < 0.0f || active_style->metallic > 1.0f ||
+        !isfinite(active_style->exposure) ||
+        active_style->exposure <= 0.0f || active_style->exposure > 8.0f ||
+        !isfinite(active_style->emission_strength) ||
+        active_style->emission_strength < 0.0f || active_style->emission_strength > 2.0f ||
+        active_style->fog_density_permille > 1000u ||
         (active_style->group_visibility == NULL &&
             active_style->group_visibility_count != 0u) ||
         active_style->group_visibility_count > RW_VISUAL_MAX_GROUPS ||
         (active_style->group_visibility != NULL &&
             active_style->group_visibility_count < mesh->group_count) ||
-        !vec3_normalize(active_style->light_direction, &light_direction)) {
+        !vec3_normalize(active_style->light_direction, &light_direction) ||
+        !vec3_normalize(active_style->view_direction, &view_direction)) {
         return RW_VISUAL_INVALID_ARGUMENT;
     }
 
@@ -288,8 +521,14 @@ RwVisualStatus rw_hyr_render_mesh(
         Hyr3DVec3 edge_a;
         Hyr3DVec3 edge_b;
         Hyr3DVec3 normal;
-        float lambert;
-        float shade;
+        Hyr3DVec3 albedo;
+        Hyr3DVec3 lit;
+        Hyr3DVec3 emission;
+        Hyr3DVec3 fog_color;
+        Hyr3DVec3 tint;
+        float average_depth = 0.0f;
+        float fog_factor;
+        float material_roughness;
         uint32_t base_color;
         uint32_t color;
         unsigned vertex_index;
@@ -313,6 +552,9 @@ RwVisualStatus rw_hyr_render_mesh(
                 &clip_position);
             if (clip_status != HYR_RENDER_OK) return hyr_status_to_visual(clip_status);
             input[vertex_index].clip = clip_position;
+            if (!isfinite(clip_position.w) || clip_position.w <= 1.0e-8f)
+                return RW_VISUAL_INCONSISTENT;
+            average_depth += clamp_float(clip_position.z / clip_position.w, 0.0f, 1.0f) / 3.0f;
             input[vertex_index].attributes[0] = 0.0f;
             input[vertex_index].attributes[1] = 0.0f;
             input[vertex_index].attributes[2] = 0.0f;
@@ -327,11 +569,40 @@ RwVisualStatus rw_hyr_render_mesh(
             continue;
         }
 
-        lambert = fmaxf(vec3_dot(normal, light_direction), 0.0f);
-        shade = clamp_float(active_style->ambient_strength +
-            active_style->diffuse_strength * lambert, 0.0f, 1.0f);
         base_color = mesh->materials[triangle->material_index].color_argb;
-        color = shade_color(base_color, shade, active_style->tint_argb);
+        albedo = argb_to_linear_rgb(base_color);
+        tint = argb_to_linear_rgb(active_style->tint_argb);
+        albedo = vec3_multiply(albedo, tint);
+        emission = vec3_scale_local(
+            argb_to_linear_rgb(active_style->emission_argb),
+            active_style->emission_strength);
+        fog_color = argb_to_linear_rgb(active_style->fog_argb);
+        material_roughness = active_style->roughness;
+        if (mesh->materials[triangle->material_index].shininess != 0u) {
+            const float mtl_roughness = sqrtf(
+                2.0f / ((float)mesh->materials[triangle->material_index].shininess + 2.0f));
+            material_roughness = clamp_float(
+                (material_roughness * 0.65f) + (mtl_roughness * 0.35f),
+                0.045f, 1.0f);
+        }
+
+        clip_status = hyr3d_ggx_lighting(
+            normal, view_direction, light_direction, albedo,
+            material_roughness, active_style->metallic, &lit);
+        if (clip_status != HYR_RENDER_OK) return hyr_status_to_visual(clip_status);
+
+        lit = vec3_add_local(lit, vec3_scale_local(albedo, active_style->ambient_strength));
+        lit = vec3_add_local(lit, emission);
+        fog_factor = ((float)active_style->fog_density_permille / 1000.0f) *
+            (1.0f - average_depth) * (1.0f - average_depth);
+        fog_factor = clamp_float(fog_factor, 0.0f, 1.0f);
+        if (fog_factor > 0.0f) {
+            lit = vec3_add_local(
+                vec3_scale_local(lit, 1.0f - fog_factor),
+                vec3_scale_local(fog_color, fog_factor));
+        }
+        clip_status = hyr3d_tonemap_aces(lit, active_style->exposure, &color);
+        if (clip_status != HYR_RENDER_OK) return hyr_status_to_visual(clip_status);
 
         clip_status = hyr3d_clip_triangle(input, clipped,
             HYR3D_CLIP_VERTEX_CAPACITY, &clipped_count);
