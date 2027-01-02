@@ -35,7 +35,34 @@ The short story is about recovering seven seals to close a small Rift beneath a 
 - Rift Warden (C17): authoritative combat, campaign state, damage, health, boss phase, unlocks and rewards.
 - HopeYouRise: reusable deterministic runtime, input and 3D math/raster/presentation primitives.
 - Reaper (.rpr): project composition, campaign/art manifest validation and combat-policy checks.
-- DAK: intended future standalone desktop host/package; the game remains a user-space application.
+- Native Win32 host: standalone `rift_warden.exe`, window lifecycle, keyboard/mouse input, 120 Hz simulation pump, GDI presentation and frame capture.
+- DAK: future user-space launch/package integration only; the game remains an independently owned application in this repository.
+
+## Native Windows desktop application
+
+The repository now contains a native Win32 desktop host. The executable opens its own resizable window and uses the same HopeYouRise render target for visible presentation and frame capture.
+
+Build on Windows with Visual Studio 2022 x64:
+~~~powershell
+cmake -S . -B build/win -A x64 -DCMAKE_BUILD_TYPE=Release -DRW_FETCH_HOPE_YOU_RISE=ON -DBUILD_TESTING=ON
+cmake --build build/win --config Release --parallel
+ctest --test-dir build/win -C Release --output-on-failure
+.\build\win\Release\rift_warden.exe
+~~~
+
+The build copies the OBJ/MTL scene assets beside the executable. The optional runtime concept-art archive is not part of the repository yet; the game continues with the authored 3D meshes and its procedural room/menu fallback.
+
+**Controls:** J / left mouse — strike; K / right mouse — parry; Q — slip; E — pivot; Left Shift — Rift Shift; F — counter; R — potion (or rest at the hub); WASD — stance/spacing bias only; I — inventory; Tab — room map; B/M/A — hub services; Enter — confirm; Escape — pause/back; F12 — save the current frame to `screenshots/latest.bmp`.
+
+For a native window and a reproducible set of screen-state captures:
+~~~powershell
+.\build\win\Release\rift_warden.exe --self-test
+.\build\win\Release\rift_warden.exe --capture-all .\artifacts\rift-warden
+~~~
+
+The second command opens a Win32 window, drives the same app renderer through deterministic menu/hub/combat/inventory/result states, saves eight 1280×720 32-bit BMP files and writes `capture_manifest.json` with the build SHA and asset readiness. These are frames produced by the running executable, not concept illustrations. During normal play F12 captures the current interactive game state.
+
+GitHub Actions also publishes `rift-warden-windows-x64` (the executable, runtime DLLs if required, and assets) and `rift-warden-windows-captures` (the verified frame set).
 
 ## Build and test
 
@@ -76,4 +103,4 @@ python -m reaper integrations/reaper/project_tests.rpr
 
 ## Production boundary
 
-The campaign and systems source is an implementation increment, not a claim that a finished commercial 3D game is already shippable. Production 3D host/presentation, finished meshes and rigs, authored animation, room collision geometry, full NPC dialogue runtime, save-file I/O, controller/UI integration, final audio and DAK packaging remain explicit production gates. No Suno-generated material is included.
+The native desktop application and its first playable screen flow are implemented and build-verified through Windows CI. The present game is an early low-poly 3D blockout: the committed arena/challenger/Warden OBJ meshes render through HopeYouRise, but the optional 16-image runtime concept-art archive is not bundled. Finished character/environment art, skinned rigs and authored animation, full room collision, richer NPC dialogue, persistent save/load, gamepad/remappable controls, accessibility, final audio, performance certification and DAK user-space packaging remain production gates. No Suno-generated material is included.
