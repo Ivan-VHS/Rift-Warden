@@ -27,6 +27,7 @@ typedef struct RwVisualRenderStyle {
     uint16_t group_visibility_count;
     Hyr3DVec3 camera_position;
     Hyr3DVec3 ambient_color;
+    float ambient_intensity;
     Hyr3DLight lights[HYR3D_MATERIAL_MAX_LIGHTS];
     uint32_t light_count;
     float exposure;
