@@ -40,31 +40,32 @@ Automated captures are deterministic menu/hub/combat/result screen-state fixture
 
 ## PBR graphics expansion — 2027-01-02
 
-- Pinned HopeYouRise to the C17 PBR material surface branch after its dedicated Linux + Windows conformance workflow passed.
-- Added bounded multi-light GGX surface evaluation, ambient/AO, emissive, clearcoat and ACES output to HopeYouRise.
-- OBJ import now generates area-weighted smooth vertex normals; mesh rendering transforms normals with the inverse-transpose world matrix.
+- HopeYouRise is pinned to verified C17 material/raster implementation commit `506691227fed692af567098400aed8b7751cc275a678cb7d9e823db1ade22de1`.
+- Added bounded multi-light GGX material evaluation, ambient/AO, emissive, clearcoat and ACES output.
+- Added a dedicated per-pixel material triangle path: homogeneous clipping carries world-position/world-normal varyings, reciprocal-w interpolation reconstructs them at each covered pixel, GGX shades the fragment and the same pass writes reversed-Z depth + ARGB.
+- OBJ import generates area-weighted smooth vertex normals; the mesh renderer transforms them with the inverse-transpose model matrix.
 - MTL preserves `Kd` / `Ns` and adds `Pr`, `Pm`, `Pao`, `Ke`, `d` / `Tr`, `Pc` / `Pcr` and double-sided metadata.
-- Arena, challenger and Warden materials now have independently tuned stone, iron, gold, leather, wood, ember and ice response.
-- Rift Warden render style supplies per-object camera and ambient profiles plus a multi-light environment. The renderer uses smooth-normal Gouraud PBR and perspective-correct colour interpolation.
-- Added regression coverage for MTL properties, imported normals and pixel-different polished gold vs rough dielectric response.
-- Reaper adds a versioned semantic material/primitive/LOD descriptor policy; its current CI verifies these source files with the native C17 lexer, not yet the full Reaper parser/type checker or runtime lowering.
+- Arena, challenger and Warden materials have independent roughness/metallic/emissive/clearcoat tuning for stone, iron, gold, leather, wood, ember and ice.
+- Reaper adds versioned Q16.16 semantic material/primitive/LOD/alpha-sort descriptors. Its current CI validates all three source files through the native C17 lexer; full parser/type-checker execution and compiler-to-renderer lowering remain future work.
 
 ## Graphics verification
 
-- HopeYouRise PBR evaluator workflow passed on Linux and Windows: https://github.com/Ivan-VHS/HopeYouRise/actions/runs/53317734710
-- Reaper semantic graphics native lexer workflow passed: https://github.com/Ivan-VHS/Reaper/actions/runs/53317964781
-- Rift Warden Windows x64 build, 9/9 CTest, app self-test, 8-frame capture validation and standalone packaging passed: https://github.com/Ivan-VHS/Rift-Warden/actions/runs/53318320529
-- Verified build SHA: `28f79e94b40ae8bee694b1de7a0556b08fd56f95027482549fcd1f73f918baa9`.
+- HopeYouRise per-pixel material/raster conformance passed on Windows and Linux, building `hyr`, `test_material` and `test_material_raster`: https://github.com/Ivan-VHS/HopeYouRise/actions/runs/53319589608
+- Reaper semantic graphics native lexer passed: https://github.com/Ivan-VHS/Reaper/actions/runs/53317964781
+- RIFT WARDEN with the verified per-pixel HUR pin passed Windows x64 configure/build, 9/9 CTest, app self-test, 8 BMP frame/provenance validation and package uploads: https://github.com/Ivan-VHS/Rift-Warden/actions/runs/53319735439
+- Verified RIFT WARDEN build SHA: `bb84c52dc5f842bfc5899d0c50709092feb84efbec5e1255f4fcd04ddfd0efe8`.
+
+The actual combat framebuffer differs from the earlier Gouraud-PBR build across 38.32% of pixels (same 1280×720 scene/capture size, direct pixel comparison).
 
 ## PBR roadmap not yet implemented
 
-- Per-pixel interpolation of world position, normals, tangents, UV and material IDs; per-pixel normal mapping.
+- Tangent-frame/UV/material-ID interpolation and tangent-space normal-map sampling.
 - KTX2/Basis import, sRGB/linear texture resources, ORM/normal/emissive maps and mip streaming.
 - Shadow maps, contact shadows, IBL, SSR, volumetric lighting and transparent blend queue.
 - True adaptive tessellation, silhouette displacement, physically based cloth/skin/SSS.
 - Vulkan/D3D12 dispatch, GPU frame graph, neural reconstruction/denoising or ray tracing.
 
-The EIP-Ω document supplies the broader target architecture; these future stages remain plans until each has an implemented API, tested backend and real in-game capture. The current output is a materially richer low-poly vertical slice, not final AAA artwork.
+The EIP-Ω document supplies the broader target architecture; these future stages remain plans until each has an implemented API, tested backend and real in-game capture. The current output is a real per-pixel PBR low-poly vertical slice, not final AAA artwork.
 
 ## Cross-repository boundaries
 
