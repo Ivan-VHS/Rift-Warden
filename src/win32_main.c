@@ -79,7 +79,7 @@ static const wchar_t *const kRoomNames[RW_CAMPAIGN_ROOM_COUNT] = {
     L"Затопленная галерея",
     L"Дорога сборщика пошлин",
     L"Часовня узловатых клятв",
-    L"Безкоронный двор",
+    L"Бескоронный двор",
     L"Последние врата"
 };
 
@@ -220,9 +220,7 @@ static int initialize_desktop_app(RwDesktopApp *app)
     if (!app->art_ready) rw_art_catalog_destroy(&app->art_catalog);
 
     if (app->world_assets_ready == 0)
-        set_status(app, L"Используется процедурная геометрия: модели не найдены");
-    else if (app->art_ready == 0)
-        set_status(app, L"Дополнительный арт-пак не найден — используется штатный рендер");
+        set_status(app, L"Модели сцены не найдены. Используется резервная геометрия.");
     return 1;
 }
 
@@ -401,7 +399,7 @@ static void draw_hub(RwDesktopApp *app)
 {
     wchar_t economy[128];
     draw_panel(app->frame_dc, 42, 40, 600, 655, 0);
-    draw_text(app->frame_dc, app->title_font, RGB(239, 228, 208),
+    draw_text(app->frame_dc, app->subtitle_font, RGB(239, 228, 208),
         L"ПОСЛЕДНИЙ ОЧАГ", 72, 66, 565, 124,
         DT_LEFT | DT_VCENTER | DT_SINGLELINE);
     (void)swprintf(economy, sizeof(economy) / sizeof(economy[0]),
@@ -477,16 +475,16 @@ static void draw_combat_hud(RwDesktopApp *app)
             L"ТЕЛЕГРАФ: %hs  •  %u мс",
             rw_attack_name((RwBossAttack)app->duel.boss_attack),
             (unsigned)((uint32_t)app->duel.telegraph_remaining * 1000u / RW_TICK_RATE_HZ));
-        draw_panel(app->frame_dc, 455, 145, 835, 202, 1);
-        draw_text(app->frame_dc, app->subtitle_font, RGB(255, 220, 142),
-            L"ПРИГОТОВЬТЕСЬ К УДАРУ", 476, 157, 815, 186,
-            DT_CENTER | DT_SINGLELINE);
+        draw_panel(app->frame_dc, 390, 145, 890, 202, 1);
+        draw_text(app->frame_dc, app->body_font, RGB(255, 220, 142),
+            L"ПРИГОТОВЬТЕСЬ К УДАРУ", 410, 154, 870, 181,
+            DT_CENTER | DT_VCENTER | DT_SINGLELINE);
         draw_text(app->frame_dc, app->small_font, RGB(236, 228, 213),
-            attack_text, 476, 184, 815, 196, DT_CENTER | DT_SINGLELINE);
+            attack_text, 410, 182, 870, 198, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
     } else if (app->duel.counter_available != 0u) {
-        draw_panel(app->frame_dc, 470, 145, 820, 197, 1);
-        draw_text(app->frame_dc, app->subtitle_font, RGB(255, 220, 142),
-            L"ОТВЕТНЫЙ УДАР ОТКРЫТ — F", 488, 151, 802, 191,
+        draw_panel(app->frame_dc, 390, 145, 890, 197, 1);
+        draw_text(app->frame_dc, app->body_font, RGB(255, 220, 142),
+            L"ОТВЕТНЫЙ УДАР ОТКРЫТ — F", 410, 151, 870, 191,
             DT_CENTER | DT_VCENTER | DT_SINGLELINE);
     }
 
