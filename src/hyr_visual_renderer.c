@@ -419,7 +419,11 @@ RwVisualStatus rw_hyr_render_mesh(
         material.metallic = source_material->metallic;
         material.roughness = source_material->roughness;
         material.ambient_occlusion = source_material->ambient_occlusion;
-        material.emissive = source_material->emissive;
+        material.emissive = (Hyr3DVec3){
+            source_material->emissive.x,
+            source_material->emissive.y,
+            source_material->emissive.z
+        };
         material.clearcoat = source_material->clearcoat;
         material.clearcoat_roughness = source_material->clearcoat_roughness;
         if (hyr3d_material_validate(&material) != HYR_RENDER_OK)
