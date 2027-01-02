@@ -19,7 +19,7 @@ if(RW_FETCH_HOPE_YOU_RISE)
     FetchContent_Declare(
         hope_you_rise
         GIT_REPOSITORY https://github.com/Ivan-VHS/HopeYouRise.git
-        GIT_TAG 4f4f1ed3833ac7b669d1f848087fc9edf996dd09a066a26f40e5ca818691b7ca
+        GIT_TAG 9963958ab10b968a51107ba0b274a66393f3e43b9080b155315eed535c709c84
         GIT_SHALLOW FALSE
         SOURCE_SUBDIR src/engine/hyr
     )
