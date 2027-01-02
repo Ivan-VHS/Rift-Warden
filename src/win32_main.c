@@ -578,9 +578,9 @@ static void draw_room_clear(RwDesktopApp *app)
     const RwRoomDefinition *definition = rw_campaign_room_definition((RwRoomId)room);
     wchar_t reward[128];
     draw_panel(app->frame_dc, 320, 112, 960, 596, 1);
-    draw_text(app->frame_dc, app->title_font, RGB(255, 222, 142),
-        L"ХРАНИТЕЛЬ ПОВЕРЖЕН", 360, 158, 920, 220,
-        DT_CENTER | DT_SINGLELINE);
+    draw_text(app->frame_dc, app->subtitle_font, RGB(255, 222, 142),
+        L"ХРАНИТЕЛЬ ПОВЕРЖЕН", 360, 158, 920, 216,
+        DT_CENTER | DT_VCENTER | DT_SINGLELINE);
     draw_text(app->frame_dc, app->subtitle_font, RGB(239, 229, 212),
         kGuardianNames[room], 360, 240, 920, 288,
         DT_CENTER | DT_SINGLELINE);
@@ -597,7 +597,7 @@ static void draw_room_clear(RwDesktopApp *app)
         reward, 380, 326, 900, 372, DT_CENTER | DT_SINGLELINE);
     draw_text(app->frame_dc, app->body_font, RGB(218, 211, 198),
         L"Враг отступил. Путь к следующему чертогу открыт.",
-        380, 390, 900, 440, DT_CENTER | DT_WORDBREAK);
+        370, 384, 910, 492, DT_CENTER | DT_VCENTER | DT_WORDBREAK);
     draw_footer(app, L"ENTER — вернуться в Последний Очаг");
 }
 
@@ -619,12 +619,12 @@ static void draw_ending(RwDesktopApp *app)
     draw_text(app->frame_dc, app->title_font, RGB(255, 225, 151),
         L"РАЗЛОМ ЗАПЕЧАТАН", 300, 174, 980, 244,
         DT_CENTER | DT_SINGLELINE);
-    draw_text(app->frame_dc, app->subtitle_font, RGB(240, 229, 210),
-        L"СЕМЬ ПЕЧАТЕЙ. ОДИН ПОСЛЕДНИЙ СТРАЖ.", 310, 270, 970, 322,
-        DT_CENTER | DT_SINGLELINE);
+    draw_text(app->frame_dc, app->body_font, RGB(240, 229, 210),
+        L"СЕМЬ ПЕЧАТЕЙ. ОДИН ПОСЛЕДНИЙ СТРАЖ.", 300, 268, 980, 312,
+        DT_CENTER | DT_VCENTER | DT_SINGLELINE);
     draw_text(app->frame_dc, app->body_font, RGB(221, 212, 196),
         L"Хранитель освобождён от древней клятвы.\nРазлом затихает, а Последний Очаг снова наполнен голосами.",
-        330, 362, 950, 440, DT_CENTER | DT_WORDBREAK);
+        320, 350, 960, 494, DT_CENTER | DT_VCENTER | DT_WORDBREAK);
     draw_footer(app, L"ENTER — вернуться в Последний Очаг");
 }
 
