@@ -39,6 +39,7 @@ It does not resolve attacks, confirm contact, change health or simulate the duel
 - Telegraph intensity increases at the actual parry and shift windows already defined by the combat configuration.
 - Player/boss health, combo count, sequence position, counter-window progress, rage, echo and defeat cues are exposed to render code.
 - rw_hyr_presentation_draw_overlay draws boss/player health bars and the attack glyph using HopeYouRise's bounded 2D line and gradient routines.
+- rw_hyr_presentation_draw_rift_ring draws a host-projected annular rift rim with HYR's 3D triangle rasterizer, GGX lighting and ACES tone mapping. The host supplies screen-space center, radii and depth; this is a composable scene accent, not a full arena renderer.
 - rw_hyr_presentation_apply routes one-shot confirmed event cues into the HopeYouRise camera rig and bounded particle system. Impact coordinates are supplied by the host after projection; the adapter does not invent world-to-screen positions.
 - Reduced-motion and high-contrast presentation options are part of the public C17 contract.
 
@@ -80,6 +81,7 @@ The adapter uses APIs present in the pinned HopeYouRise runtime:
 - hyr_particles_emit for small deterministic bursts.
 - hyr2d_fill_gradient_v for health bars.
 - hyr2d_line_aa for attack telegraph geometry.
+- hyr3d_raster_triangle, hyr3d_ggx_lighting and hyr3d_tonemap_aces for the projected rift rim.
 
 HopeYouRise also exposes 3D clipping, depth rasterization, GGX lighting, ACES tone mapping, material descriptors and render techniques for a later host-owned scene pass. The current RIFT WARDEN adapter does not claim a finished hardware GPU/Vulkan backend or production PBR character renderer. The existing HYR CPU reference path remains the baseline that can be built and tested without inventing a new renderer contract.
 
