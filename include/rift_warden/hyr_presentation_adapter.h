@@ -29,6 +29,14 @@ typedef struct RwHyrPresentationContext {
     uint64_t effect_seed;
 } RwHyrPresentationContext;
 
+typedef struct RwHyrRiftRing {
+    int32_t center_x_px;
+    int32_t center_y_px;
+    int32_t inner_radius_px;
+    int32_t outer_radius_px;
+    uint32_t depth24;
+} RwHyrRiftRing;
+
 typedef struct RwHyrOverlayLayout {
     int32_t boss_bar_x;
     int32_t boss_bar_y;
@@ -47,6 +55,12 @@ typedef struct RwHyrOverlayLayout {
 RwHyrPresentationStatus rw_hyr_presentation_apply(
     const RwPresentationFrame *frame,
     const RwHyrPresentationContext *context);
+
+/* Draws a shaded, screen-projected rift rim with HYR's 3D triangle rasterizer. */
+RwHyrPresentationStatus rw_hyr_presentation_draw_rift_ring(
+    Hyr3DTarget target,
+    const RwHyrRiftRing *ring,
+    const RwPresentationFrame *frame);
 
 /* Draws health bars and a shape-specific, readable attack telegraph. */
 RwHyrPresentationStatus rw_hyr_presentation_draw_overlay(
