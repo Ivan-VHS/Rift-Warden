@@ -16,9 +16,10 @@ The initial committed slice contains:
 - three boss phases and multi-hit attack sequences;
 - arena, boss attack, combat and input profiles;
 - unit tests and an optional HopeYouRise input adapter;
-- Reaper policy and assertion fixtures.
+- an optional read-only HopeYouRise 3D presentation renderer with a procedural arena, low-poly duelists, phase-aware armour, telegraph rings, PCF contact shadows and a compact HUD;
+- Reaper gameplay-policy fixtures and a versioned 3D render-pipeline contract.
 
-This is the first engineering slice, not a claim that the full 3D production game is finished. A complete DAK desktop host, production character/environment models, animation rigs, cinematic presentation, audio integration, accessibility/UI and release packaging remain separate gates.
+This is an early playable-engineering slice, not a claim that the full 3D production game is finished. The new renderer is a CPU reference presentation path built from procedural geometry; production character/environment assets, skeletal animation rigs, a native DAK desktop host, cinematic finishing, audio integration, accessibility/UI and release packaging remain separate gates.
 
 ## Architecture and ownership
 
@@ -57,7 +58,7 @@ cmake --build build/core --parallel
 ctest --test-dir build/core --output-on-failure
 ~~~
 
-Build with HopeYouRise and its input adapter:
+Build with HopeYouRise, its input adapter and the optional CPU 3D presentation path:
 
 ~~~sh
 cmake -S . -B build/hyr -DCMAKE_BUILD_TYPE=Debug -DRW_FETCH_HOPE_YOU_RISE=ON -DBUILD_TESTING=ON
@@ -68,7 +69,7 @@ ctest --test-dir build/hyr --output-on-failure
 ## Repository layout
 
 - `include/rift_warden/` — public game and HopeYouRise adapter headers.
-- `src/` — deterministic combat implementation and input bridge.
+- `src/` — deterministic combat, input bridge and optional 3D presentation renderer.
 - `tests/` — headless combat and engine-adapter tests.
 - `data/` — versioned combat, attack, arena and input profiles.
 - `integrations/reaper/` — policy source and assertion fixtures.
@@ -82,3 +83,4 @@ ctest --test-dir build/hyr --output-on-failure
 3. Camera, animation, sound and VFX consume confirmed events; they do not mutate combat state.
 4. Perfect defense must create a fair, reachable counter opportunity.
 5. Simulation determinism is independent of rendering frame rate.
+6. Presentation consumes an immutable combat snapshot; rendering never advances combat or changes root locks.

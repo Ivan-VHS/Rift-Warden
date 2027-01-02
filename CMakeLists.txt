@@ -19,7 +19,7 @@ if(RW_FETCH_HOPE_YOU_RISE)
     FetchContent_Declare(
         hope_you_rise
         GIT_REPOSITORY https://github.com/Ivan-VHS/HopeYouRise.git
-        GIT_TAG 3a66ce6fe97b7a393c1bc4d063dd30db9b7eb17caa0ca326ea5c68cd053174c0
+        GIT_TAG f4b1ca45e4d7d1057e63437b3cbe17b227c45b84170961dc0cd9e12ecab11827
         GIT_SHALLOW FALSE
         SOURCE_SUBDIR src/engine/hyr
     )
@@ -39,7 +39,10 @@ set_target_properties(rift_warden_core PROPERTIES
     POSITION_INDEPENDENT_CODE ON
 )
 if(TARGET hyr)
-    target_sources(rift_warden_core PRIVATE src/hyr_input_adapter.c)
+    target_sources(rift_warden_core PRIVATE
+        src/hyr_input_adapter.c
+        src/presentation.c
+    )
     target_link_libraries(rift_warden_core PUBLIC hyr)
     target_compile_definitions(rift_warden_core PUBLIC RW_HAS_HYR=1)
 endif()
@@ -82,6 +85,17 @@ if(BUILD_TESTING)
             )
         endif()
         add_test(NAME rift-warden-hyr-input COMMAND rift_warden_hyr_input_tests)
+
+        add_executable(rift_warden_presentation_tests tests/test_presentation.c)
+        target_link_libraries(rift_warden_presentation_tests PRIVATE rift_warden_core)
+        if(MSVC)
+            target_compile_options(rift_warden_presentation_tests PRIVATE /W4 /UNDEBUG)
+        else()
+            target_compile_options(rift_warden_presentation_tests PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
+            )
+        endif()
+        add_test(NAME rift-warden-presentation COMMAND rift_warden_presentation_tests)
     endif()
 endif()
 

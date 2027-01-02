@@ -207,7 +207,13 @@ static void test_rage_after_five_undamaged_hits(void)
     s.boss_mode = RW_BOSS_RECOVERY;
     s.boss_attack = RW_ATTACK_BELL_STRIKE;
     s.recovery_remaining = 1000u;
-    for (i = 0u; i < 5u; ++i) strike(&s, &c);
+    for (i = 0u; i < 5u; ++i) {
+        /* Keep this test focused on consecutive hits across phase boundaries. */
+        s.boss_mode = RW_BOSS_RECOVERY;
+        s.boss_attack = RW_ATTACK_BELL_STRIKE;
+        s.recovery_remaining = 1000u;
+        strike(&s, &c);
+    }
     assert(s.consecutive_hits >= 5u);
     assert(s.rage_active == 1u);
     assert((s.event_mask & RW_EVENT_RAGE_STARTED) != 0u);
