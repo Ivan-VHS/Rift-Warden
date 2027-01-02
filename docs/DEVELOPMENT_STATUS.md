@@ -25,7 +25,7 @@
 
 ## Verification status
 
-The native host was fully verified on the earlier campaign snapshot at commit `aa1ee7ec1953054c374dabb8f3f86b869fe35ced5290431680c64f9e18d23b8a`:
+The native host was fully verified on the current campaign base at code commit `2134e6439d06f52b3f66064fae8427f43dd67e378b2b127af0ef56e1509a6a79` by Windows GitHub Actions:
 - Windows x64 CMake configure and full build succeeded.
 - 9/9 CTest tests passed, including combat, campaign, HopeYouRise input/world renderer, runtime-art catalog, visual mesh, arena geometry and desktop self-test.
 - App `--self-test` passed.
@@ -34,7 +34,7 @@ The native host was fully verified on the earlier campaign snapshot at commit `a
 - Both the standalone app bundle and screenshot archive were uploaded.
 - Packaged executable imported only USER32, GDI32, SHELL32 and KERNEL32; no Visual C++ Redistributable DLL was required.
 
-This branch carries the host on top of the newer campaign base `77ad9fede0a9ca03c616db29ff49b3ee4693294cc13b58e7e5edde471e20c5a4`. The full Windows matrix must run again on this v2 tip before the rebased branch is considered verified.
+The host branch is based on campaign commit `77ad9fede0a9ca03c616db29ff49b3ee4693294cc13b58e7e5edde471e20c5a4`. The successful Windows run includes all application/source changes through the code commit above; later commits on this branch only update implementation documentation and project status.
 
 Automated captures are deterministic menu/hub/combat/result screen-state fixtures, not a human-driven campaign playthrough. In interactive play, F12 captures the exact current frame.
 
