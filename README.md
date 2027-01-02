@@ -44,8 +44,8 @@ RIFT WARDEN now consumes the HopeYouRise C17 material surface evaluator and Reap
 
 - OBJ triangles receive area-weighted smooth vertex normals; non-uniform model transforms use the inverse-transpose normal matrix.
 - MTL continues to support `Kd` / `Ns` and adds `Pr` (roughness), `Pm` (metallic), `Pao` (ambient occlusion), `Ke` (emissive), `d` / `Tr` (opacity) and `Pc` / `Pcr` (clearcoat).
-- HopeYouRise shades each mesh vertex with up to eight direct GGX lights, ambient/AO response, emissive and a clearcoat lobe, then uses its ACES display transform.
-- The current consumer is smooth-normal Gouraud PBR with perspective-correct color interpolation. Per-pixel normal mapping, PBR texture sampling, shadows, IBL/SSR and transparency blending are not yet implemented.
+- HopeYouRise clips world-space position and smooth normals in homogeneous clip space, reconstructs both per pixel with reciprocal-w perspective correction, then evaluates up to eight direct GGX lights, ambient/AO response, emissive and clearcoat before ACES tone mapping.
+- The imported-mesh path is now per-pixel PBR, not vertex-lit Gouraud shading. The current AO input is the scalar MTL coefficient; tangent-space normal maps, PBR texture sampling, shadow maps, IBL/SSR and a sorted transparency/blend pass remain future work.
 - The arena, champion and Warden materials have per-surface roughness and metallic tuning so gold, iron, stone, leather, wood, ember and ice no longer share one diffuse-only response.
 
 Reaper's `games/hope_you_rise/runtime/semantic_graphics.rpr` defines the companion versioned material, semantic primitive, LOD and alpha-sort policy records. The current Reaper CI validates these files with the native C17 lexer; parser/type-checker and runtime lowering remain a later gate.
