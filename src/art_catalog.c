@@ -2,6 +2,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+static FILE *open_binary_file(const char *path)
+{
+#ifdef _MSC_VER
+ FILE *file=NULL;
+ if(fopen_s(&file,path,"rb")!=0)return NULL;
+ return file;
+#else
+ return fopen(path,"rb");
+#endif
+}
 #define RW_ART_MAX_FILE_BYTES (16u*1024u*1024u)
 #define RW_ART_MAX_IMAGE_DIMENSION 4096u
 static const char *const kFiles[RW_ART_RUNTIME_IMAGE_COUNT]={
@@ -65,7 +75,7 @@ void rw_art_catalog_destroy(RwArtCatalog *catalog)
 }
 static RwArtStatus load_image(RwArtImage *image,const char *path)
 {
- FILE *f=fopen(path,"rb");long length;uint8_t *encoded;uint32_t *pixels;
+ FILE *f=open_binary_file(path);long length;uint8_t *encoded;uint32_t *pixels;
  uint64_t output_bytes;HyrImageInfo info;RwArtStatus status;
  if(f==NULL)return RW_ART_IO_ERROR;
  if(fseek(f,0L,SEEK_END)!=0){(void)fclose(f);return RW_ART_IO_ERROR;}
