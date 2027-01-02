@@ -185,9 +185,9 @@ RwStatus rw_combat_telegraph_resolve(
         ? state->telegraph_remaining : state->active_remaining;
     result.remaining_ticks = remaining;
 
-    if (state->boss_mode == RW_BOSS_ACTIVE || remaining <= config->perfect_shift_ticks) {
+    if (state->boss_mode == RW_BOSS_ACTIVE || remaining <= config->perfect_parry_ticks) {
         result.urgency_permille = 1000u;
-    } else if (remaining <= config->perfect_parry_ticks) {
+    } else if (remaining <= config->perfect_shift_ticks) {
         result.urgency_permille = 920u;
     } else if (remaining <= config->normal_parry_ticks) {
         result.urgency_permille = 760u;
