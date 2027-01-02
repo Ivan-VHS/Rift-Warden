@@ -20,6 +20,13 @@ static void test_overlay_and_effect_adapters(void)
     };
     HyrCameraRig camera;
     HyrParticleSystem particles;
+    uint32_t ring_color[320u * 180u];
+    uint32_t ring_depth[320u * 180u];
+    Hyr3DTarget ring_target = {
+        ring_color, ring_depth, sizeof(ring_color), sizeof(ring_depth),
+        320u, 180u, 320u
+    };
+    const RwHyrRiftRing ring = {160, 90, 22, 30, UINT32_C(0x00800000)};
     RwHyrPresentationContext context;
     uint32_t guard = 0u;
 
@@ -62,6 +69,18 @@ static void test_overlay_and_effect_adapters(void)
     assert(rw_hyr_presentation_apply(&frame, &context) == RW_HYR_PRESENTATION_OK);
     assert(camera.shake_remaining_ticks > 0u);
     assert(particles.active_count > 0u);
+
+    memset(ring_color, 0, sizeof(ring_color));
+    memset(ring_depth, 0, sizeof(ring_depth));
+    assert(rw_hyr_presentation_draw_rift_ring(ring_target, &ring, &frame) ==
+        RW_HYR_PRESENTATION_OK);
+    {
+        size_t written = 0u;
+        for (size_t i = 0u; i < 320u * 180u; ++i) {
+            if (ring_depth[i] != 0u && ring_color[i] != 0u) ++written;
+        }
+        assert(written > 0u);
+    }
 }
 
 int main(void)
