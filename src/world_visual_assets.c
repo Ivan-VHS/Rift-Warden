@@ -4,6 +4,17 @@
 #include <stdlib.h>
 #include <string.h>
 
+static FILE *open_binary_file(const char *path)
+{
+#ifdef _MSC_VER
+    FILE *file = NULL;
+    if (fopen_s(&file, path, "rb") != 0) return NULL;
+    return file;
+#else
+    return fopen(path, "rb");
+#endif
+}
+
 #define RW_WORLD_ASSET_MAX_BYTES (8u * 1024u * 1024u)
 
 static int read_text_file(const char *path, char **out_text, size_t *out_length)
@@ -16,7 +27,7 @@ static int read_text_file(const char *path, char **out_text, size_t *out_length)
     if (path == NULL || out_text == NULL || out_length == NULL) return 0;
     *out_text = NULL;
     *out_length = 0u;
-    file = fopen(path, "rb");
+    file = open_binary_file(path);
     if (file == NULL) return 0;
     if (fseek(file, 0L, SEEK_END) != 0) {
         (void)fclose(file);
