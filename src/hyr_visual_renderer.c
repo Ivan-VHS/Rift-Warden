@@ -267,7 +267,7 @@ RwVisualStatus rw_hyr_render_mesh(
         active_style->light_count > HYR3D_MATERIAL_MAX_LIGHTS ||
         (active_style->light_count == 0u &&
             !vec3_normalize(active_style->light_direction,
-                &lighting.camera_position))) {
+                &fallback_direction))) {
         return RW_VISUAL_INVALID_ARGUMENT;
     }
 
