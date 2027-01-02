@@ -269,14 +269,25 @@ static int render_authored_duel(
     boss_world[14] = boss_z;
 
     rw_visual_render_style_default(&arena_style);
+    arena_style.camera_position = camera.position;
     arena_style.ambient_strength = 0.40f;
+    arena_style.ambient_intensity = 0.40f;
+    arena_style.ambient_color = (Hyr3DVec3){0.40f, 0.34f, 0.27f};
     arena_style.diffuse_strength = 0.76f;
+
     rw_visual_render_style_default(&hero_style);
+    hero_style.camera_position = camera.position;
     hero_style.ambient_strength = 0.48f;
+    hero_style.ambient_intensity = 0.48f;
+    hero_style.ambient_color = (Hyr3DVec3){0.46f, 0.39f, 0.31f};
     hero_style.diffuse_strength = 0.82f;
     hero_style.tint_argb = UINT32_C(0xFFF2E8D8);
+
     rw_visual_render_style_default(&boss_style);
+    boss_style.camera_position = camera.position;
     boss_style.ambient_strength = 0.34f;
+    boss_style.ambient_intensity = 0.34f;
+    boss_style.ambient_color = (Hyr3DVec3){0.27f, 0.34f, 0.43f};
     boss_style.diffuse_strength = 0.90f;
     switch ((RwPhase)duel->phase) {
     case RW_PHASE_EXAMINATION: boss_style.tint_argb = UINT32_C(0xFFE5E8EC); break;
