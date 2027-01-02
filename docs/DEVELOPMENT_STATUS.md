@@ -9,7 +9,7 @@
 - Headless combat and HopeYouRise input adapter test sources.
 - Versioned arena, boss attacks, combat and input JSON profiles.
 - Reaper policy and assertion fixtures.
-- HopeYouRise integration boundary and pinned dependency configuration (feature revision `7b9895a53cb137dc07fdfb035903c4068cdf4d238b908a38d7bbe720cd0bb722`, proposed in [HopeYouRise PR #57](https://github.com/Ivan-VHS/HopeYouRise/pull/57)).
+- HopeYouRise integration boundary and pinned dependency configuration (feature revision `f4b1ca45e4d7d1057e63437b3cbe17b227c45b84170961dc0cd9e12ecab11827`, proposed in [HopeYouRise PR #57](https://github.com/Ivan-VHS/HopeYouRise/pull/57)).
 
 ## 3D presentation workstream
 
@@ -21,7 +21,7 @@
 
 ## Validation state
 
-The change has not yet received CI results. The GitHub workflows were updated to build the new presentation test executable; the HopeYouRise integration job must pass before the renderer is treated as verified. No local CMake/CTest run is claimed. The standalone combat-only configuration remains separately buildable without HopeYouRise.
+GitHub Actions run `53322051822` passed on the current PR head: standalone C17 build, fixed-duel regression suite, game-data JSON validation, HopeYouRise integration build, and all three Rift Warden CTest targets (fixed duel, input adapter and 3D presentation). The earlier dependency pin was refreshed to the HopeYouRise graphics PR head before this passing run. A separate Windows desktop/frame-capture run passed on an earlier renderer revision; it has not yet been repeated on the current PR head. No local CMake/CTest result is claimed. The standalone combat-only configuration remains separately buildable without HopeYouRise.
 
 ## Existing validation notes
 
