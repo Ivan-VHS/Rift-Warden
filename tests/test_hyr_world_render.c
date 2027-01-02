@@ -1,5 +1,6 @@
 #include "rift_warden/hyr_world_render.h"
 #include "rift_warden/campaign.h"
+#include "rift_warden/world_visual_assets.h"
 
 #include <assert.h>
 #include <stdint.h>
@@ -24,6 +25,7 @@ int main(void)
     uint32_t depth[TEST_PIXELS];
     Hyr3DTarget target;
     RwWorldRenderState state;
+    RwWorldVisualAssets visual_assets = {0};
     uint64_t first_hash;
     unsigned room;
     memset(&target,0,sizeof(target));
@@ -36,6 +38,8 @@ int main(void)
     target.height=TEST_HEIGHT;
     target.pitch_pixels=TEST_WIDTH;
 
+    assert(rw_world_visual_assets_load(&visual_assets,"assets")==RW_WORLD_ASSETS_OK);
+    assert(rw_world_visual_assets_ready(&visual_assets)!=0);
     assert(rw_hyr_world_render(target,RW_WORLD_HOME_HUB,NULL,0u,NULL,&state)==RW_WORLD_RENDER_OK);
     assert(rw_hyr_world_render(target,RW_WORLD_MAIN_MENU,NULL,1u,NULL,&state)==RW_WORLD_RENDER_OK);
     assert(rw_hyr_world_render(target,RW_WORLD_ENDING_SCREEN,NULL,2u,NULL,&state)==RW_WORLD_RENDER_OK);
@@ -53,7 +57,7 @@ int main(void)
         memset(depth,0,sizeof(depth));
         RwState duel;
         assert(rw_init(&duel,NULL)==RW_OK);
-        assert(rw_hyr_world_render(target,(uint8_t)room,&duel,(uint64_t)room*120u+1u,NULL,&state)==RW_WORLD_RENDER_OK);
+        assert(rw_hyr_world_render_with_assets(target,(uint8_t)room,&duel,(uint64_t)room*120u+1u,NULL,&visual_assets,&state)==RW_WORLD_RENDER_OK);
         hash=image_hash(color,TEST_PIXELS);
         assert(hash!=first_hash);
     }
@@ -61,6 +65,8 @@ int main(void)
     assert(rw_hyr_world_render(target,0u,NULL,1000u,NULL,&state)==RW_WORLD_RENDER_INVALID_ARGUMENT);
     target.depth_bytes=1u;
     assert(rw_hyr_world_render(target,RW_WORLD_HOME_HUB,NULL,1001u,NULL,&state)==RW_WORLD_RENDER_INVALID_ARGUMENT);
+    rw_world_visual_assets_destroy(&visual_assets);
+    assert(rw_world_visual_assets_ready(&visual_assets)==0);
     puts("Rift Warden HopeYouRise world render tests passed.");
     return 0;
 }

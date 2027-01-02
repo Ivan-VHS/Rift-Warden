@@ -132,6 +132,9 @@ if(BUILD_TESTING)
             )
         endif()
         add_test(NAME rift-warden-hyr-world-render COMMAND rift_warden_hyr_world_tests)
+        set_tests_properties(rift-warden-hyr-world-render PROPERTIES
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        )
 
         add_executable(rift_warden_art_catalog_tests tests/test_art_catalog.c)
         target_link_libraries(rift_warden_art_catalog_tests PRIVATE rift_warden_core)
