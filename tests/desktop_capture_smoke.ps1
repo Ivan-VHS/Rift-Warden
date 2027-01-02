@@ -9,16 +9,19 @@ $resolvedExe = (Resolve-Path -LiteralPath $ExecutablePath -ErrorAction Stop).Pat
 New-Item -ItemType Directory -Force -Path $CaptureDirectory | Out-Null
 $resolvedCapture = (Resolve-Path -LiteralPath $CaptureDirectory).Path
 
+$workingDirectory = Split-Path -Parent $resolvedExe
+
 Write-Host "Running native Rift Warden self-test..."
-& $resolvedExe --self-test
-if ($LASTEXITCODE -ne 0) {
-    throw "Rift Warden --self-test failed with exit code $LASTEXITCODE"
+$selfTest = Start-Process -FilePath $resolvedExe -ArgumentList @("--self-test") -WorkingDirectory $workingDirectory -PassThru -Wait
+if ($selfTest.ExitCode -ne 0) {
+    throw "Rift Warden --self-test failed with process exit code $($selfTest.ExitCode)"
 }
 
 Write-Host "Capturing live renderer screens..."
-& $resolvedExe --capture-all $resolvedCapture
-if ($LASTEXITCODE -ne 0) {
-    throw "Rift Warden --capture-all failed with exit code $LASTEXITCODE"
+$captureArgument = '"{0}"' -f $resolvedCapture
+$captureProcess = Start-Process -FilePath $resolvedExe -ArgumentList @("--capture-all", $captureArgument) -WorkingDirectory $workingDirectory -PassThru -Wait
+if ($captureProcess.ExitCode -ne 0) {
+    throw "Rift Warden --capture-all failed with process exit code $($captureProcess.ExitCode)"
 }
 
 $expected = @(
