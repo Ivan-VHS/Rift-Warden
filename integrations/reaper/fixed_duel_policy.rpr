@@ -114,3 +114,54 @@ export craft rw_profile_valid(schema, tick_rate_hz, buffer_frames,
         timing_profile[0], timing_profile[1], timing_profile[2],
         timing_profile[3], timing_profile[4], timing_profile[5])
 }
+
+# Presentation is a consumer of confirmed combat state, never a combat authority.
+export make RIFT_WARDEN_PRESENTATION_SCHEMA := "rift-warden.presentation/v1"
+export make RIFT_WARDEN_PRESENTATION_TICK_RATE_HZ := 120
+export make RIFT_WARDEN_PRESENTATION_MIN_TELEGRAPH_CONTRAST_PERMILLE := 700
+export make RIFT_WARDEN_PRESENTATION_MAX_PARTICLE_BURST := 24
+export make RIFT_WARDEN_PRESENTATION_MAX_CAMERA_SHAKE_PERMILLE := 700
+export make RIFT_WARDEN_PRESENTATION_MAX_ACTIVE_FPS := 240
+export make RIFT_WARDEN_PRESENTATION_MAX_INACTIVE_FPS := 10
+
+export craft rw_presentation_profile_valid(schema, tick_rate_hz,
+    telegraph_contrast_permille, max_particle_burst,
+    max_camera_shake_permille, active_fps, inactive_fps,
+    reduced_motion_supported, pure_data_fallback) {
+    when schema != RIFT_WARDEN_PRESENTATION_SCHEMA or
+         tick_rate_hz != RIFT_WARDEN_PRESENTATION_TICK_RATE_HZ or
+         kind(reduced_motion_supported) != "boolean" or
+         kind(pure_data_fallback) != "boolean" {
+        yield false
+    }
+    yield rw_integer_between(telegraph_contrast_permille,
+            RIFT_WARDEN_PRESENTATION_MIN_TELEGRAPH_CONTRAST_PERMILLE, 1000) and
+        rw_integer_between(max_particle_burst, 0,
+            RIFT_WARDEN_PRESENTATION_MAX_PARTICLE_BURST) and
+        rw_integer_between(max_camera_shake_permille, 0,
+            RIFT_WARDEN_PRESENTATION_MAX_CAMERA_SHAKE_PERMILLE) and
+        rw_integer_between(active_fps, 30,
+            RIFT_WARDEN_PRESENTATION_MAX_ACTIVE_FPS) and
+        rw_integer_between(inactive_fps, 1,
+            RIFT_WARDEN_PRESENTATION_MAX_INACTIVE_FPS) and
+        reduced_motion_supported == true and
+        pure_data_fallback == true
+}
+
+export craft rw_visual_glyph_matches(attack_shape, glyph) {
+    when attack_shape == "high" { yield glyph == "high_arc" }
+    when attack_shape == "thrust" { yield glyph == "thrust_line" }
+    when attack_shape == "sweep" { yield glyph == "sweep_arc" }
+    when attack_shape == "projectile" { yield glyph == "rift_projectile" }
+    when attack_shape == "unblockable" { yield glyph == "void_mark" }
+    when attack_shape == "bait" { yield glyph == "bait_seal" }
+    yield false
+}
+
+export craft rw_presentation_authority_valid(
+    presentation_writes_combat_state,
+    presentation_confirms_hit) {
+    yield presentation_writes_combat_state == false and
+        presentation_confirms_hit == false
+}
+
