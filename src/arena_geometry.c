@@ -313,14 +313,14 @@ RwGeometryStatus rw_geometry_build_boss(
     RwGeometryMesh *mesh, RwBossVisualStyle style, RwBossGeometry *out)
 {
     const uint32_t armor = style == RW_BOSS_VISUAL_EXAMINATION ? RW_COLOR_CHARCOAL : RW_COLOR_STONE;
-    const uint32_t trim = style == RW_BOSS_VISUAL_ASH_JUDGE ? RW_COLOR_STONE_LIGHT : RW_COLOR_ICE;
-    const uint32_t cloth = style == RW_BOSS_VISUAL_ASH_JUDGE ? RW_COLOR_OBSIDIAN : RW_COLOR_CHARCOAL;
+    const uint32_t trim = style == RW_BOSS_VISUAL_EXAMINATION ? RW_COLOR_STONE_LIGHT : RW_COLOR_ICE;
+    const uint32_t cloth = style == RW_BOSS_VISUAL_EXAMINATION ? RW_COLOR_OBSIDIAN : RW_COLOR_CHARCOAL;
     const uint32_t bright = RW_COLOR_YELLOW;
-    const uint32_t pale = style == RW_BOSS_VISUAL_ASH_JUDGE ? RW_COLOR_WHITE : RW_COLOR_ICE;
+    const uint32_t pale = style == RW_BOSS_VISUAL_EXAMINATION ? RW_COLOR_WHITE : RW_COLOR_ICE;
     size_t start;
     RwGeometryStatus status;
     if (!mesh_valid(mesh) || out == NULL) return RW_GEOMETRY_INVALID_ARGUMENT;
-    if (style != RW_BOSS_VISUAL_ASH_JUDGE && style != RW_BOSS_VISUAL_FRACTURE) {
+    if (style != RW_BOSS_VISUAL_EXAMINATION && style != RW_BOSS_VISUAL_FRACTURE) {
         return RW_GEOMETRY_INVALID_STYLE;
     }
     start = mesh->count;
@@ -368,7 +368,7 @@ RwGeometryStatus rw_geometry_build_boss(
         if (status != RW_GEOMETRY_OK) goto fail;
         status = add_box(mesh, point3(0.0f, 1.56f, 0.16f), point3(0.20f, 0.07f, 0.07f), armor);
         if (status != RW_GEOMETRY_OK) goto fail;
-        if (style == RW_BOSS_VISUAL_FROST_BAILIFF) {
+        if (style == RW_BOSS_VISUAL_FRACTURE) {
             status = add_cone_y(mesh, point3(0.0f, 1.35f, 0.17f), 0.16f, 0.36f, pale, 8u);
             if (status != RW_GEOMETRY_OK) goto fail;
         }
@@ -384,7 +384,7 @@ RwGeometryStatus rw_geometry_build_boss(
     }
     {
         const size_t first = mesh->count;
-        if (style == RW_BOSS_VISUAL_ASH_JUDGE) {
+        if (style == RW_BOSS_VISUAL_EXAMINATION) {
             status = add_box(mesh, point3(0.88f, 1.05f, 0.02f), point3(0.11f, 0.72f, 0.07f), trim);
             if (status != RW_GEOMETRY_OK) goto fail;
             status = add_cone_y(mesh, point3(0.88f, 1.82f, 0.02f), 0.11f, 0.28f, pale, 4u);
@@ -407,7 +407,7 @@ RwGeometryStatus rw_geometry_build_boss(
     }
     {
         const size_t first = mesh->count;
-        if (style == RW_BOSS_VISUAL_FROST_BAILIFF) {
+        if (style == RW_BOSS_VISUAL_FRACTURE) {
             status = add_cylinder_z(mesh, point3(-0.82f, 0.97f, 0.05f), 0.34f, 0.10f, trim, 12u);
             if (status != RW_GEOMETRY_OK) goto fail;
             status = add_cylinder_z(mesh, point3(-0.82f, 0.97f, 0.12f), 0.27f, 0.035f, armor, 12u);
