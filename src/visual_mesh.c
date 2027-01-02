@@ -379,6 +379,13 @@ RwVisualStatus rw_mtl_load_memory(
                 ambient_occlusion < 0.0f || ambient_occlusion > 1.0f)
                 return RW_VISUAL_MALFORMED;
             mesh->materials[current_material].ambient_occlusion = ambient_occlusion;
+        } else if (strcmp(words[0], "Pao") == 0 && current_material >= 0) {
+            float ambient_occlusion;
+            if (word_count != 2u ||
+                !parse_float(words[1], &ambient_occlusion) ||
+                ambient_occlusion < 0.0f || ambient_occlusion > 1.0f)
+                return RW_VISUAL_MALFORMED;
+            mesh->materials[current_material].ambient_occlusion = ambient_occlusion;
         } else if (strcmp(words[0], "Pm") == 0 && current_material >= 0) {
             float metallic;
             if (word_count != 2u || !parse_float(words[1], &metallic) ||
