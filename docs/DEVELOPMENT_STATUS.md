@@ -19,13 +19,14 @@
 - Each room selects a room-specific guardian attack pattern across all three phases.
 - Game-session orchestrator connects room entry, duel stepping, health sync, potions, clear rewards, player-down and return-to-hub.
 - Fifteen cinematic 3D concept records and a concept reference asset manifest.
-- HopeYouRise procedural 3D blockout renderer for the hub and seven arenas; combatants are drawn from fixed roots and body-pose channels.
+- HopeYouRise 3D render path with authored OBJ arena, hero and Warden meshes, perspective camera, MTL materials, room/phase styling, concept backplates, NPC/character portraits and combat HUD.
+- Runtime concept pack prepared as 16 indexed BMP images (15 concepts plus menu key art), with CRC-checked archive and exact CMake install target `assets/runtime_art_v1.zip`; archive is distributed separately from the current Git branch.
 - Reaper project entrypoint, campaign/content validation and project assertions.
 - Cinematic, audio, look-development, build and benchmark handoff manifests for the relevant portfolio tools.
 
 ## Validation boundary
 
-Source and test targets are committed to the feature branch and the pull request is open. The code has not been declared build-verified until GitHub Actions completes successfully. The HopeYouRise renderer is a procedural low-poly blockout, not final production geometry. The 15 concept images are visual references, not final meshes, PBR texture sets, rigs or animation clips. DIND, Noi and VentuSample handoff manifests define production inputs; final video and audio exports have not been generated.
+Source and test targets are committed to the feature branch and the pull request is open. The latest GitHub Actions run for the branch passed the standalone C17 and HopeYouRise integration jobs. The runtime-art ZIP has been generated and validated locally; it must be placed at `assets/runtime_art_v1.zip` in a clone before building with the full 16-image catalog. The authored OBJ meshes are low-poly production geometry, not final skinned rigs or animation clips. DIND, Noi and VentuSample handoff manifests define production inputs; final video and audio exports have not been generated.
 
 ## Remaining production gates
 

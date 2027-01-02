@@ -1,10 +1,19 @@
 # Runtime concept art assets
 
-The game renderer loads 16 indexed BMP images through `RwArtCatalog`: the 15 concept images plus a separate title/menu key art. These are runtime textures used by the menu, seven room backplates, The Last Hearth hub, character/NPC portraits and ending screen.
+The game renderer loads 16 indexed BMP images through `RwArtCatalog`: the 15 concept images plus a separate title/menu key art. These runtime textures are used by the menu, seven room backplates, The Last Hearth hub, character/NPC portraits and ending screen.
 
-The current source distribution stores the compressed pack as text-safe base64 chunks named `runtime_art_v1.zip.b64.partNN`. At CMake configure time, `tools/assemble_runtime_art.py` validates and extracts them into the binary tree's `runtime-art/` directory. This is build-time packaging only; the game loads already-decoded ARGB8888 images and does not need Python while running.
+## Install the runtime pack
 
-Image map:
+Place the companion archive at:
+
+```
+assets/runtime_art_v1.zip
+```
+
+CMake detects this archive automatically and extracts it into the build tree's `runtime-art/` directory. No Python or network download is required when the archive is present. If the archive is absent, CMake emits a warning and the game uses the procedural fallback art path.
+
+## Image map
+
 - 00 — additional title/menu key art.
 - 01 — The Last Hearth hub.
 - 02–05 — rooms 1–4.
@@ -14,4 +23,4 @@ Image map:
 - 14 — Rift Warden portrait.
 - 15 — campaign ending.
 
-The 15 concept source images remain the canonical visual references. The runtime files are 8-bit indexed BMPs generated for the current HopeYouRise texture decoder; the original concept composition is preserved in each backplate/portrait.
+The 15 concept source images are the canonical visual references. Runtime files are 8-bit indexed BMPs adapted to the HopeYouRise texture path; the generated ZIP includes a manifest and is CRC-checked before use.

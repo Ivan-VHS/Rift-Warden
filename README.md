@@ -22,7 +22,7 @@ The short story is about recovering seven seals to close a small Rift beneath a 
 
 - One game-session orchestrator connects the home hub, room entry, fixed-duel ticks, health sync, potion use, victory rewards and return-home flow.
 - Each of the seven guardians has its own three-phase attack-pattern profile; equipment modifiers affect confirmed damage in the shared combat core.
-- HopeYouRise renders procedural 3D blockout scenes for the hub and seven arenas, including player and Warden silhouettes driven by pose channels.
+- HopeYouRise renders the authored arena, hero and Warden OBJ meshes with a perspective camera, room materials, phase tinting, concept-art backplates, portraits and combat HUD.
 
 - Deterministic 120 Hz melee duel: Strike, Parry, Slip, Pivot, Rift Shift and Counter.
 - Linear room unlocks, first-clear seals, coins and replay support without duplicate first-clear payouts.
@@ -39,7 +39,7 @@ The short story is about recovering seven seals to close a small Rift beneath a 
 
 ## Build and test
 
-Requirements: CMake 3.20+, a C17 compiler and Python 3 for build-time assembly of the bundled runtime concept-art archive. Python is not part of the game runtime. For the optional HopeYouRise input adapter, the configured dependency revision is fetched by CMake.
+Requirements: CMake 3.20+ and a C17 compiler. Place the companion runtime-art archive at `assets/runtime_art_v1.zip` to build with all 15 concepts and the menu key art. For the optional HopeYouRise input adapter, the configured dependency revision is fetched by CMake.
 
 Build the standalone core:
 ~~~sh
@@ -57,11 +57,7 @@ ctest --test-dir build/hyr --output-on-failure
 
 Validate Reaper source from the repository root:
 ~~~sh
-python -m reaper --check RiftWarden.rpr
-python -m reaper --check integrations/reaper/campaign_content.rpr
-python -m reaper --check integrations/reaper/campaign_content_tests.rpr
-python -m reaper integrations/reaper/campaign_content_tests.rpr
-python -m reaper integrations/reaper/project_tests.rpr
+python3 tools/validate_reaper_contract.py
 ~~~
 
 ## Repository layout
