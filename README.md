@@ -39,7 +39,7 @@ The short story is about recovering seven seals to close a small Rift beneath a 
 
 ## Build and test
 
-Requirements: CMake 3.20+ and a C17 compiler. For the optional HopeYouRise input adapter, the configured dependency revision is fetched by CMake.
+Requirements: CMake 3.20+, a C17 compiler and Python 3 for build-time assembly of the bundled runtime concept-art archive. Python is not part of the game runtime. For the optional HopeYouRise input adapter, the configured dependency revision is fetched by CMake.
 
 Build the standalone core:
 ~~~sh

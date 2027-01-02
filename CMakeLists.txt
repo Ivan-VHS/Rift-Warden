@@ -7,8 +7,25 @@ include(FetchContent)
 
 set(RW_RUNTIME_ART_ARCHIVE "${CMAKE_CURRENT_SOURCE_DIR}/assets/runtime_art_v1.zip")
 set(RW_RUNTIME_ART_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/runtime-art")
+file(GLOB RW_RUNTIME_ART_CHUNKS "${CMAKE_CURRENT_SOURCE_DIR}/assets/runtime_art_v1.zip.b64.part*")
 if(EXISTS "${RW_RUNTIME_ART_ARCHIVE}")
     file(ARCHIVE_EXTRACT INPUT "${RW_RUNTIME_ART_ARCHIVE}" DESTINATION "${RW_RUNTIME_ART_DIRECTORY}")
+elseif(RW_RUNTIME_ART_CHUNKS)
+    find_package(Python3 COMPONENTS Interpreter REQUIRED)
+    execute_process(
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/assemble_runtime_art.py"
+            --assets-dir "${CMAKE_CURRENT_SOURCE_DIR}/assets"
+            --output-dir "${RW_RUNTIME_ART_DIRECTORY}"
+        RESULT_VARIABLE RW_RUNTIME_ART_RESULT
+        OUTPUT_VARIABLE RW_RUNTIME_ART_OUTPUT
+        ERROR_VARIABLE RW_RUNTIME_ART_ERROR
+    )
+    if(NOT RW_RUNTIME_ART_RESULT EQUAL 0)
+        message(FATAL_ERROR "Runtime concept-art pack validation/extraction failed: ${RW_RUNTIME_ART_ERROR}")
+    endif()
+    message(STATUS "${RW_RUNTIME_ART_OUTPUT}")
+else()
+    message(WARNING "Runtime art pack is not present; the game will use its procedural fallback renderer.")
 endif()
 
 option(RW_FETCH_HOPE_YOU_RISE "Fetch and link the pinned HopeYouRise engine" ON)
