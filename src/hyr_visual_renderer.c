@@ -337,6 +337,8 @@ RwVisualStatus rw_hyr_draw_combat_telegraph(
     const int32_t quarter = radius / 4;
     HyrRenderStatus status = HYR_RENDER_OK;
     int32_t urgency_half_span;
+    const uint32_t draw_color = telegraph != NULL && telegraph->high_contrast != 0u
+        ? UINT32_C(0xffffffff) : (telegraph != NULL ? telegraph->color_argb : 0u);
 
     if (surface.pixels == NULL || surface.width == 0u || surface.height == 0u ||
         surface.width > HYR_RENDER_MAX_DIMENSION ||
@@ -360,7 +362,7 @@ RwVisualStatus rw_hyr_draw_combat_telegraph(
     }
 
 #define RW_TELL_SEG(ax, ay, bx, by) do { \
-    status = draw_telegraph_line(surface, (ax), (ay), (bx), (by), telegraph->color_argb); \
+    status = draw_telegraph_line(surface, (ax), (ay), (bx), (by), draw_color); \
     if (status != HYR_RENDER_OK) return hyr_status_to_visual(status); \
 } while (0)
 
@@ -552,9 +554,11 @@ RwVisualStatus rw_hyr_render_mesh(
                 &clip_position);
             if (clip_status != HYR_RENDER_OK) return hyr_status_to_visual(clip_status);
             input[vertex_index].clip = clip_position;
-            if (!isfinite(clip_position.w) || clip_position.w <= 1.0e-8f)
-                return RW_VISUAL_INCONSISTENT;
-            average_depth += clamp_float(clip_position.z / clip_position.w, 0.0f, 1.0f) / 3.0f;
+            if (!isfinite(clip_position.w)) return RW_VISUAL_INCONSISTENT;
+            if (clip_position.w > 1.0e-8f) {
+                average_depth += clamp_float(
+                    clip_position.z / clip_position.w, 0.0f, 1.0f) / 3.0f;
+            }
             input[vertex_index].attributes[0] = 0.0f;
             input[vertex_index].attributes[1] = 0.0f;
             input[vertex_index].attributes[2] = 0.0f;
