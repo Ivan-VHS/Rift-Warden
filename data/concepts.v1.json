@@ -2,22 +2,262 @@
   "schema": "rift-warden.concepts.v1",
   "style": "PARAMOUNT IMAX x FABLE x DARK FANTASY x PRATCHETT",
   "render_intent": "cinematic 3D concept references; not final rigged or game-ready meshes",
-  "palette": ["weathered limestone", "soot black", "old brass", "deep crimson", "cold violet", "hearth amber"],
+  "palette": [
+    "weathered limestone",
+    "soot black",
+    "old brass",
+    "deep crimson",
+    "cold violet",
+    "hearth amber"
+  ],
   "concepts": [
-    {"id": "rw-concept-01", "name": "The Last Hearth", "category": "home_hub", "room": "hub", "visual": "Abbey manor hall with hearth, map table, stairs, guild board and lived-in clutter.", "camera": "24mm establishing view", "materials": ["oak", "aged brass", "worn limestone", "wool"], "asset": "assets/concepts/01_the_last_hearth.jpg"},
-    {"id": "rw-concept-02", "name": "Bellfoundry Steps", "category": "environment", "room": "bellfoundry", "visual": "Colossal bronze bell above a circular duelling floor, soot-stained beams and furnace spill.", "camera": "low wide establishing view", "materials": ["hammered bronze", "slate", "charred timber"], "asset": "assets/concepts/02_bellfoundry_steps.jpg"},
-    {"id": "rw-concept-03", "name": "Ash Orchard", "category": "environment", "room": "ash_orchard", "visual": "Twisted fruit trees, cinder drifts, red leaves and a broken garden wall.", "camera": "wide low-angle view", "materials": ["black bark", "ash", "wet leaves", "stone"], "asset": "assets/concepts/03_ash_orchard.jpg"},
-    {"id": "rw-concept-04", "name": "Drowned Gallery", "category": "environment", "room": "drowned_gallery", "visual": "Flooded marble gallery, submerged plinths and cold moonlight through broken glass.", "camera": "symmetrical wide view", "materials": ["wet marble", "green patina", "stained glass"], "asset": "assets/concepts/04_drowned_gallery.jpg"},
-    {"id": "rw-concept-05", "name": "Tollkeeper's Causeway", "category": "environment", "room": "tollkeepers_causeway", "visual": "Narrow medieval bridge, toll booth, hanging lanterns and a river lost in fog.", "camera": "long-lens depth view", "materials": ["mossed stone", "iron", "weathered oak"], "asset": "assets/concepts/05_tollkeepers_causeway.jpg"},
-    {"id": "rw-concept-06", "name": "Oath-Bound Duelist", "category": "hero", "room": "shared", "visual": "Practical layered armour, weathered red cloak and readable sword-ready silhouette.", "camera": "three-quarter character key art", "materials": ["brushed steel", "worn leather", "wool", "crimson cloth"], "asset": "assets/concepts/06_oathbound_duelist.jpg"},
-    {"id": "rw-concept-07", "name": "The Forge Companion", "category": "npc", "room": "hub", "visual": "Broad-shouldered smith with tools, scorched apron and kindly, sceptical expression.", "camera": "character portrait", "materials": ["iron", "leather", "soot", "linen"], "asset": "assets/concepts/07_forge_companion.jpg"},
-    {"id": "rw-concept-08", "name": "The Witch Chronicler", "category": "npc", "room": "hub", "visual": "Sharp-eyed keeper of the archive, layered travel robes and practical charms.", "camera": "character portrait", "materials": ["dark wool", "aged silver", "parchment"], "asset": "assets/concepts/08_witch_chronicler.jpg"},
-    {"id": "rw-concept-09", "name": "The Hooded Cartographer", "category": "npc", "room": "hub", "visual": "Quiet map-maker carrying a lantern and an overstuffed satchel of unreliable maps.", "camera": "character portrait", "materials": ["waxed canvas", "bronze", "wool"], "asset": "assets/concepts/09_hooded_cartographer.jpg"},
-    {"id": "rw-concept-10", "name": "Hearth-Crest Messenger", "category": "mascot_prop", "room": "hub", "visual": "Small heraldic bird motif used on pennants, seal wax and the hub signboard.", "camera": "emblem study", "materials": ["painted wood", "brass", "red enamel"], "asset": "assets/concepts/10_hearth_crest_messenger.jpg"},
-    {"id": "rw-concept-11", "name": "Chapel of Knotted Vows", "category": "environment", "room": "knotted_vows_chapel", "visual": "Candlelit chapel with tangled oath-ribbons and fractured stained-glass windows.", "camera": "central aisle wide view", "materials": ["limestone", "wax", "leaded glass"], "asset": "assets/concepts/11_chapel_of_knotted_vows.jpg"},
-    {"id": "rw-concept-12", "name": "Crownless Court", "category": "environment", "room": "crownless_court", "visual": "Broken throne, torn banners and storm light entering a roofless royal hall.", "camera": "low throne-room view", "materials": ["cracked marble", "dark oak", "iron", "crimson cloth"], "asset": "assets/concepts/12_crownless_court.jpg"},
-    {"id": "rw-concept-13", "name": "The Last Gate", "category": "environment", "room": "last_gate", "visual": "Unfinished cathedral gate surrounded by violet Rift light and floating stone fragments.", "camera": "monumental frontal view", "materials": ["black stone", "cold glass", "violet emissive"], "asset": "assets/concepts/13_the_last_gate.jpg"},
-    {"id": "rw-concept-14", "name": "Rift Warden", "category": "final_boss", "room": "last_gate", "visual": "Armoured keeper with a broken crown, heavy sword and clear three-phase silhouette changes.", "camera": "heroic low-angle boss key art", "materials": ["blackened steel", "old gold", "crimson", "violet emissive"], "asset": "assets/concepts/14_rift_warden.jpg"},
-    {"id": "rw-concept-15", "name": "Dawn After the Rift", "category": "ending", "room": "last_gate", "visual": "The breach sealed, ruined walls warmed by sunrise and the road back to the hub.", "camera": "wide closing shot", "materials": ["pale stone", "golden light", "weathered cloth"], "asset": "assets/concepts/15_dawn_after_the_rift.jpg"}
-  ]
+    {
+      "id": "rw-concept-01",
+      "name": "The Last Hearth",
+      "category": "home_hub",
+      "room": "hub",
+      "visual": "Abbey manor hall with hearth, map table, stairs, guild board and lived-in clutter.",
+      "camera": "24mm establishing view",
+      "materials": [
+        "oak",
+        "aged brass",
+        "worn limestone",
+        "wool"
+      ],
+      "asset": "runtime-art/01_the_last_hearth.bmp",
+      "source_asset": "assets/concepts/01_the_last_hearth.jpg",
+      "runtime_format": "indexed-bmp-8"
+    },
+    {
+      "id": "rw-concept-02",
+      "name": "Bellfoundry Steps",
+      "category": "environment",
+      "room": "bellfoundry",
+      "visual": "Colossal bronze bell above a circular duelling floor, soot-stained beams and furnace spill.",
+      "camera": "low wide establishing view",
+      "materials": [
+        "hammered bronze",
+        "slate",
+        "charred timber"
+      ],
+      "asset": "runtime-art/02_bellfoundry_steps.bmp",
+      "source_asset": "assets/concepts/02_bellfoundry_steps.jpg",
+      "runtime_format": "indexed-bmp-8"
+    },
+    {
+      "id": "rw-concept-03",
+      "name": "Ash Orchard",
+      "category": "environment",
+      "room": "ash_orchard",
+      "visual": "Twisted fruit trees, cinder drifts, red leaves and a broken garden wall.",
+      "camera": "wide low-angle view",
+      "materials": [
+        "black bark",
+        "ash",
+        "wet leaves",
+        "stone"
+      ],
+      "asset": "runtime-art/03_ash_orchard.bmp",
+      "source_asset": "assets/concepts/03_ash_orchard.jpg",
+      "runtime_format": "indexed-bmp-8"
+    },
+    {
+      "id": "rw-concept-04",
+      "name": "Drowned Gallery",
+      "category": "environment",
+      "room": "drowned_gallery",
+      "visual": "Flooded marble gallery, submerged plinths and cold moonlight through broken glass.",
+      "camera": "symmetrical wide view",
+      "materials": [
+        "wet marble",
+        "green patina",
+        "stained glass"
+      ],
+      "asset": "runtime-art/04_drowned_gallery.bmp",
+      "source_asset": "assets/concepts/04_drowned_gallery.jpg",
+      "runtime_format": "indexed-bmp-8"
+    },
+    {
+      "id": "rw-concept-05",
+      "name": "Tollkeeper's Causeway",
+      "category": "environment",
+      "room": "tollkeepers_causeway",
+      "visual": "Narrow medieval bridge, toll booth, hanging lanterns and a river lost in fog.",
+      "camera": "long-lens depth view",
+      "materials": [
+        "mossed stone",
+        "iron",
+        "weathered oak"
+      ],
+      "asset": "runtime-art/05_tollkeepers_causeway.bmp",
+      "source_asset": "assets/concepts/05_tollkeepers_causeway.jpg",
+      "runtime_format": "indexed-bmp-8"
+    },
+    {
+      "id": "rw-concept-06",
+      "name": "Oath-Bound Duelist",
+      "category": "hero",
+      "room": "shared",
+      "visual": "Practical layered armour, weathered red cloak and readable sword-ready silhouette.",
+      "camera": "three-quarter character key art",
+      "materials": [
+        "brushed steel",
+        "worn leather",
+        "wool",
+        "crimson cloth"
+      ],
+      "asset": "runtime-art/06_oathbound_duelist.bmp",
+      "source_asset": "assets/concepts/06_oathbound_duelist.jpg",
+      "runtime_format": "indexed-bmp-8"
+    },
+    {
+      "id": "rw-concept-07",
+      "name": "The Forge Companion",
+      "category": "npc",
+      "room": "hub",
+      "visual": "Broad-shouldered smith with tools, scorched apron and kindly, sceptical expression.",
+      "camera": "character portrait",
+      "materials": [
+        "iron",
+        "leather",
+        "soot",
+        "linen"
+      ],
+      "asset": "runtime-art/07_forge_companion.bmp",
+      "source_asset": "assets/concepts/07_forge_companion.jpg",
+      "runtime_format": "indexed-bmp-8"
+    },
+    {
+      "id": "rw-concept-08",
+      "name": "The Witch Chronicler",
+      "category": "npc",
+      "room": "hub",
+      "visual": "Sharp-eyed keeper of the archive, layered travel robes and practical charms.",
+      "camera": "character portrait",
+      "materials": [
+        "dark wool",
+        "aged silver",
+        "parchment"
+      ],
+      "asset": "runtime-art/08_witch_chronicler.bmp",
+      "source_asset": "assets/concepts/08_witch_chronicler.jpg",
+      "runtime_format": "indexed-bmp-8"
+    },
+    {
+      "id": "rw-concept-09",
+      "name": "The Hooded Cartographer",
+      "category": "npc",
+      "room": "hub",
+      "visual": "Quiet map-maker carrying a lantern and an overstuffed satchel of unreliable maps.",
+      "camera": "character portrait",
+      "materials": [
+        "waxed canvas",
+        "bronze",
+        "wool"
+      ],
+      "asset": "runtime-art/09_hooded_cartographer.bmp",
+      "source_asset": "assets/concepts/09_hooded_cartographer.jpg",
+      "runtime_format": "indexed-bmp-8"
+    },
+    {
+      "id": "rw-concept-10",
+      "name": "Hearth-Crest Messenger",
+      "category": "mascot_prop",
+      "room": "hub",
+      "visual": "Small heraldic bird motif used on pennants, seal wax and the hub signboard.",
+      "camera": "emblem study",
+      "materials": [
+        "painted wood",
+        "brass",
+        "red enamel"
+      ],
+      "asset": "runtime-art/10_hearth_crest_messenger.bmp",
+      "source_asset": "assets/concepts/10_hearth_crest_messenger.jpg",
+      "runtime_format": "indexed-bmp-8"
+    },
+    {
+      "id": "rw-concept-11",
+      "name": "Chapel of Knotted Vows",
+      "category": "environment",
+      "room": "knotted_vows_chapel",
+      "visual": "Candlelit chapel with tangled oath-ribbons and fractured stained-glass windows.",
+      "camera": "central aisle wide view",
+      "materials": [
+        "limestone",
+        "wax",
+        "leaded glass"
+      ],
+      "asset": "runtime-art/11_chapel_of_knotted_vows.bmp",
+      "source_asset": "assets/concepts/11_chapel_of_knotted_vows.jpg",
+      "runtime_format": "indexed-bmp-8"
+    },
+    {
+      "id": "rw-concept-12",
+      "name": "Crownless Court",
+      "category": "environment",
+      "room": "crownless_court",
+      "visual": "Broken throne, torn banners and storm light entering a roofless royal hall.",
+      "camera": "low throne-room view",
+      "materials": [
+        "cracked marble",
+        "dark oak",
+        "iron",
+        "crimson cloth"
+      ],
+      "asset": "runtime-art/12_crownless_court.bmp",
+      "source_asset": "assets/concepts/12_crownless_court.jpg",
+      "runtime_format": "indexed-bmp-8"
+    },
+    {
+      "id": "rw-concept-13",
+      "name": "The Last Gate",
+      "category": "environment",
+      "room": "last_gate",
+      "visual": "Unfinished cathedral gate surrounded by violet Rift light and floating stone fragments.",
+      "camera": "monumental frontal view",
+      "materials": [
+        "black stone",
+        "cold glass",
+        "violet emissive"
+      ],
+      "asset": "runtime-art/13_the_last_gate.bmp",
+      "source_asset": "assets/concepts/13_the_last_gate.jpg",
+      "runtime_format": "indexed-bmp-8"
+    },
+    {
+      "id": "rw-concept-14",
+      "name": "Rift Warden",
+      "category": "final_boss",
+      "room": "last_gate",
+      "visual": "Armoured keeper with a broken crown, heavy sword and clear three-phase silhouette changes.",
+      "camera": "heroic low-angle boss key art",
+      "materials": [
+        "blackened steel",
+        "old gold",
+        "crimson",
+        "violet emissive"
+      ],
+      "asset": "runtime-art/14_rift_warden.bmp",
+      "source_asset": "assets/concepts/14_rift_warden.jpg",
+      "runtime_format": "indexed-bmp-8"
+    },
+    {
+      "id": "rw-concept-15",
+      "name": "Dawn After the Rift",
+      "category": "ending",
+      "room": "last_gate",
+      "visual": "The breach sealed, ruined walls warmed by sunrise and the road back to the hub.",
+      "camera": "wide closing shot",
+      "materials": [
+        "pale stone",
+        "golden light",
+        "weathered cloth"
+      ],
+      "asset": "runtime-art/15_dawn_after_the_rift.bmp",
+      "source_asset": "assets/concepts/15_dawn_after_the_rift.jpg",
+      "runtime_format": "indexed-bmp-8"
+    }
+  ],
+  "runtime_pack": "assets/runtime_art_v1.zip",
+  "main_menu_key_art": "runtime-art/00_main_menu_keyart.bmp"
 }

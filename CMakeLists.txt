@@ -5,6 +5,12 @@ project(RiftWarden VERSION 0.1.0 LANGUAGES C)
 include(CTest)
 include(FetchContent)
 
+set(RW_RUNTIME_ART_ARCHIVE "${CMAKE_CURRENT_SOURCE_DIR}/assets/runtime_art_v1.zip")
+set(RW_RUNTIME_ART_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/runtime-art")
+if(EXISTS "${RW_RUNTIME_ART_ARCHIVE}")
+    file(ARCHIVE_EXTRACT INPUT "${RW_RUNTIME_ART_ARCHIVE}" DESTINATION "${RW_RUNTIME_ART_DIRECTORY}")
+endif()
+
 option(RW_FETCH_HOPE_YOU_RISE "Fetch and link the pinned HopeYouRise engine" ON)
 option(RW_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
@@ -44,10 +50,15 @@ if(TARGET hyr)
     target_sources(rift_warden_core PRIVATE
         src/hyr_input_adapter.c
         src/hyr_world_render.c
+        src/art_catalog.c
         include/rift_warden/hyr_world_render.h
+        include/rift_warden/art_catalog.h
     )
     target_link_libraries(rift_warden_core PUBLIC hyr)
-    target_compile_definitions(rift_warden_core PUBLIC RW_HAS_HYR=1)
+    target_compile_definitions(rift_warden_core PUBLIC
+        RW_HAS_HYR=1
+        RW_RUNTIME_ART_DIRECTORY="${RW_RUNTIME_ART_DIRECTORY}"
+    )
 endif()
 
 if(MSVC)
@@ -110,6 +121,17 @@ if(BUILD_TESTING)
             )
         endif()
         add_test(NAME rift-warden-hyr-world-render COMMAND rift_warden_hyr_world_tests)
+
+        add_executable(rift_warden_art_catalog_tests tests/test_art_catalog.c)
+        target_link_libraries(rift_warden_art_catalog_tests PRIVATE rift_warden_core)
+        if(MSVC)
+            target_compile_options(rift_warden_art_catalog_tests PRIVATE /W4 /UNDEBUG)
+        else()
+            target_compile_options(rift_warden_art_catalog_tests PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
+            )
+        endif()
+        add_test(NAME rift-warden-runtime-art-catalog COMMAND rift_warden_art_catalog_tests)
     endif()
 endif()
 
