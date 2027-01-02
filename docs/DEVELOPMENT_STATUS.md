@@ -38,6 +38,34 @@ The host branch is based on campaign commit `77ad9fede0a9ca03c616db29ff49b3ee469
 
 Automated captures are deterministic menu/hub/combat/result screen-state fixtures, not a human-driven campaign playthrough. In interactive play, F12 captures the exact current frame.
 
+## PBR graphics expansion — 2027-01-02
+
+- Pinned HopeYouRise to the C17 PBR material surface branch after its dedicated Linux + Windows conformance workflow passed.
+- Added bounded multi-light GGX surface evaluation, ambient/AO, emissive, clearcoat and ACES output to HopeYouRise.
+- OBJ import now generates area-weighted smooth vertex normals; mesh rendering transforms normals with the inverse-transpose world matrix.
+- MTL preserves `Kd` / `Ns` and adds `Pr`, `Pm`, `Pao`, `Ke`, `d` / `Tr`, `Pc` / `Pcr` and double-sided metadata.
+- Arena, challenger and Warden materials now have independently tuned stone, iron, gold, leather, wood, ember and ice response.
+- Rift Warden render style supplies per-object camera and ambient profiles plus a multi-light environment. The renderer uses smooth-normal Gouraud PBR and perspective-correct colour interpolation.
+- Added regression coverage for MTL properties, imported normals and pixel-different polished gold vs rough dielectric response.
+- Reaper adds a versioned semantic material/primitive/LOD descriptor policy; its current CI verifies these source files with the native C17 lexer, not yet the full Reaper parser/type checker or runtime lowering.
+
+## Graphics verification
+
+- HopeYouRise PBR evaluator workflow passed on Linux and Windows: https://github.com/Ivan-VHS/HopeYouRise/actions/runs/53317734710
+- Reaper semantic graphics native lexer workflow passed: https://github.com/Ivan-VHS/Reaper/actions/runs/53317964781
+- Rift Warden Windows x64 build, 9/9 CTest, app self-test, 8-frame capture validation and standalone packaging passed: https://github.com/Ivan-VHS/Rift-Warden/actions/runs/53318320529
+- Verified build SHA: `28f79e94b40ae8bee694b1de7a0556b08fd56f95027482549fcd1f73f918baa9`.
+
+## PBR roadmap not yet implemented
+
+- Per-pixel interpolation of world position, normals, tangents, UV and material IDs; per-pixel normal mapping.
+- KTX2/Basis import, sRGB/linear texture resources, ORM/normal/emissive maps and mip streaming.
+- Shadow maps, contact shadows, IBL, SSR, volumetric lighting and transparent blend queue.
+- True adaptive tessellation, silhouette displacement, physically based cloth/skin/SSS.
+- Vulkan/D3D12 dispatch, GPU frame graph, neural reconstruction/denoising or ray tracing.
+
+The EIP-Ω document supplies the broader target architecture; these future stages remain plans until each has an implemented API, tested backend and real in-game capture. The current output is a materially richer low-poly vertical slice, not final AAA artwork.
+
 ## Cross-repository boundaries
 
 - HopeYouRise provides reusable runtime and software 3D rasterization. Rift Warden owns all game-domain combat/campaign state.
