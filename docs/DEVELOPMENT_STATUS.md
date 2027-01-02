@@ -1,4 +1,4 @@
-# Development status — 2027-01-01
+# Development status — 2027-01-02
 
 ## Imported implementation
 
@@ -11,7 +11,19 @@
 - Reaper policy and assertion fixtures.
 - HopeYouRise integration boundary and pinned dependency configuration.
 
+## 3D presentation workstream
+
+- Added an optional `src/presentation.c` renderer, compiled only when the pinned HopeYouRise target exists.
+- Scene: tiled stone arena, brass floor inlays, iron pillars, procedural low-poly player/Warden silhouettes, weapon geometry, phase-specific PBR materials, attack telegraph rings, hit sparks and health HUD.
+- Rendering: HopeYouRise 3D clip/raster/depth path, GGX direct lighting, ACES tone mapping and the new 3×3 reversed-Z PCF filtering primitive. Character contact shadows are currently a bounded procedural approximation, not production cascaded shadows.
+- The render entry point accepts `const RwState *` and is read-only. A regression fixture checks deterministic framebuffer output and verifies that the canonical combat-state hash does not change.
+- Reaper now validates offline render profiles, materials, indexed-mesh descriptors, pass order and backend capabilities; an unverified Vulkan/DX12 description cannot be selected for execution.
+
 ## Validation state
+
+The change has not yet received CI results. The GitHub workflows were updated to build the new presentation test executable; the HopeYouRise integration job must pass before the renderer is treated as verified. No local CMake/CTest run is claimed. The standalone combat-only configuration remains separately buildable without HopeYouRise.
+
+## Existing validation notes
 
 The repository contains CMake and CI gates. The original DAK and Reaper GitHub Actions runs were observed queued at the time of transfer. A queued workflow is not a passing build. No local CMake compilation or CTest execution is claimed by this transfer.
 
