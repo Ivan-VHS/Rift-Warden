@@ -43,9 +43,9 @@ The authored materials are tuned per surface class:
 
 ### HopeYouRise shading
 
-The consumer builds a `Hyr3DMaterial` from the MTL record and evaluates it in linear HDR for each triangle vertex. Lighting includes up to eight direct GGX lights, an ambient/AO term, emissive and a second dielectric clearcoat lobe. HopeYouRise ACES tone mapping converts the result for the ARGB framebuffer.
+The consumer builds a `Hyr3DMaterial` from the MTL record and passes world-space position and inverse-transpose transformed smooth normals through HopeYouRise homogeneous clipping. At every covered pixel the engine reconstructs those varyings with reciprocal-w perspective correction, then evaluates linear-HDR GGX lighting with up to eight direct lights, ambient/AO, emissive and a second dielectric clearcoat lobe. HopeYouRise ACES tone mapping converts the response for the ARGB framebuffer, while reversed-Z depth testing protects the visible surface.
 
-The current consumer is **smooth-normal Gouraud PBR with perspective-correct interpolation of the shaded vertex color**. It is not yet per-pixel normal mapping or a full deferred renderer. The opacity value is preserved in material/ARGB data, but there is not yet a full blend queue or transparency sorting in the rasterizer.
+The current consumer is **per-pixel metallic/roughness PBR using interpolated geometric normals**; it is no longer Gouraud vertex lighting. Opacity is preserved in framebuffer alpha, but there is not yet a full sorted blend queue or transparency sorting. The surface still uses scalar MTL values: tangent-space normal maps and PBR texture sampling are not yet part of the path.
 
 ### Lighting and phase identity
 
@@ -53,16 +53,16 @@ The combat scene passes a camera-specific world-space lighting environment to ar
 
 ## Tests and visual verification
 
-- `tests/test_visual_mesh.c`: OBJ smooth normals, legacy MTL compatibility, PBR directives and malformed geometry.
-- `tests/test_hyr_visual_renderer.c`: renderer output, clipping/depth behaviour and a real framebuffer comparison proving that polished metallic gold and rough dielectric stone produce different pixels from the same triangle.
-- HopeYouRise `test_material`: physical range validation, multi-light, AO, emissive, clearcoat and opacity.
+- `tests/test_visual_mesh.c`: OBJ smooth normals, legacy MTL compatibility, PBR directives including `Pao`, and malformed geometry.
+- `tests/test_hyr_visual_renderer.c`: renderer output, clip/depth behaviour and framebuffer differences between polished gold and rough dielectric surfaces.
+- HopeYouRise `test_material` / `test_material_raster`: physical range validation, multi-light, AO, emissive, clearcoat, opacity, clipping, per-pixel interpolated-normal response and reversed-Z depth ordering.
 - Windows CMake/CTest plus native `--capture-all` pipeline: verifies the game still launches and captures real frames after material changes.
 
 The native screenshot batch remains deterministic screen-state fixtures. Interactive F12 continues to capture the exact current game frame.
 
 ## Not yet implemented
 
-- Per-pixel normal/tangent/UV interpolation and normal-map sampling.
+- Tangent-frame/UV/material-ID interpolation and tangent-space normal-map sampling.
 - KTX2/Basis texture import, mip generation and GPU texture streaming.
 - Shadow maps, contact shadows, IBL, SSR and volumetric light.
 - Alpha mask and transparent blend queue.
