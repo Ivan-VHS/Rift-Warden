@@ -14,13 +14,13 @@ The visual target is large-format theatrical composition through perspective, si
 | Challenger | `assets/models/champion_lowpoly.obj` + `.mtl` | 189 OBJ vertices, 139 faces |
 | Court of Unfinished Stories | `assets/arenas/court_of_unfinished_stories_lowpoly.obj` + `arena_lowpoly.mtl` | 851 OBJ vertices, 591 faces |
 
-These are low-poly source assets, not production-sculpted, rigged or animated characters. The source assets contain named groups and material references. The OBJ parser intentionally supports the project's bounded subset: vertices, groups/objects, material selection and polygon faces (fan triangulation), with bounded counts and line/face sizes. The MTL parser applies diffuse color and shininess values to predeclared materials. Texture coordinates, authored normals, texture maps, skinning and a full material system are not included in this initial slice.
+These are low-poly source assets, not production-sculpted, rigged or animated characters. The source assets contain named groups and material references. The OBJ parser intentionally supports the project's bounded subset: vertices, groups/objects, material selection and polygon faces (fan triangulation), with bounded counts and line/face sizes. The MTL parser keeps legacy diffuse color/shininess compatibility and imports bounded PBR values: roughness (`Pr`), metallic (`Pm`), ambient occlusion (`Pao`), emissive (`Ke`), opacity (`d`/`Tr`) and clearcoat (`Pc`/`Pcr`). OBJ geometry currently receives area-weighted smooth vertex normals from its triangulated faces; authored corner normals and texture coordinates are still ignored. Texture sampling, skinning and per-pixel normal mapping are not part of this renderer slice.
 
 ## Runtime presentation components
 
 - `rw_obj_load_memory` and `rw_mtl_load_memory` parse source text into bounded in-memory meshes/materials.
 - `rw_visual_camera_build_view_projection` creates a perspective camera matrix with Vulkan clip depth and reversed-Z.
-- `rw_hyr_render_mesh` transforms, clips, shades and rasterizes flat material triangles into a HopeYouRise color/depth target.
+- `rw_hyr_render_mesh` transforms mesh positions and inverse-transpose normals, clips the triangles, evaluates HopeYouRise GGX metallic/roughness lighting with up to eight direct lights, ambient/AO response, emissive and clearcoat, then rasterizes perspective-correct interpolated vertex colors into a HopeYouRise color/depth target.
 - `rw_geometry_build_arena` creates a separate procedural triangle-soup greybox arena.
 - `rw_geometry_build_boss` creates procedural Warden greybox presentation variants for Examination and Fracture. These are phase looks of the same boss; Phase III is a material/emission escalation, not a second character.
 - `rw_presentation_resolve` maps authoritative phase, boss mode, rage and confirmed event bits to presentation values and semantic cues.
@@ -39,6 +39,10 @@ All geometry, lighting, camera, animation, HUD, VFX and semantic audio are consu
 
 The Warden/player world roots remain the values in the combat profile. Root motion is disabled. Pose animation may use torso twist, shoulder dip, head lean and weight shift. The gameplay camera remains behind the player facing the Warden; framing, zoom and small yaw corrections are presentation-only.
 
+## Current PBR renderer boundary
+
+The current imported-mesh renderer is **smooth-normal Gouraud PBR**: lighting is evaluated at mesh vertices, then color is interpolated with the rasterizer's reciprocal-w perspective correction. It is not yet a per-pixel PBR shader. Ambient occlusion currently comes from the scalar MTL material coefficient; there is no AO texture sampling or screen-space AO. Opacity is carried to the raster color alpha, but a complete sorted transparency/blend pass is not claimed. There are no shadow maps, image-based lighting, reflection probes, SSR, ray tracing, GPU device backend or neural inference in this path.
+
 ## Remaining integration work
 
-The DAK host must still create the real window/surface, load assets off the render callback, call the HYR raster adapter, provide transforms for rigid model groups, supply a true 3D camera director, draw the live gameplay HUD and handle device/window lifecycle. Skeletons, production animation clips, final VFX, audio assets and packaged game builds are not claimed as complete.
+The next image-quality steps are: authored tangent-space normals and normal-map sampling, a per-pixel fragment path, material texture channels and a real blend queue. Later device work may add shadow maps and image-based lighting behind the same material contract. The DAK host must still provide transforms for rigid model groups, a true 3D camera director, live gameplay HUD and full device/window lifecycle. Skeletons, production animation clips, final VFX, audio assets and packaged game releases are not claimed as complete.
