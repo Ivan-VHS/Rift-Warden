@@ -1410,7 +1410,11 @@ static int run_capture_all(RwDesktopApp *app, const wchar_t *directory)
 
     (void)_snwprintf_s(manifest_path, MAX_PATH, _TRUNCATE,
         L"%ls\\capture_manifest.json", directory);
+#ifdef _MSC_VER
+    if (_wfopen_s(&manifest, manifest_path, L"wb") != 0) manifest = NULL;
+#else
     manifest = _wfopen(manifest_path, L"wb");
+#endif
     if (manifest == NULL) return 0;
     (void)fprintf(manifest,
         "{\n"
