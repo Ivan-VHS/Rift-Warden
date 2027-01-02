@@ -2,7 +2,7 @@ name: Rift Warden — Windows desktop and real frame capture
 
 on:
   push:
-    branches: [feat/native-win32-host-capture-v2]
+    branches: [feat/rift-warden-pbr-surfaces-v1]
     paths:
       - "CMakeLists.txt"
       - "src/**"
