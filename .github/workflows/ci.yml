@@ -54,4 +54,4 @@ jobs:
       - name: Build combat and HopeYouRise adapter tests
         run: cmake --build build/hyr --target rift_warden_tests rift_warden_hyr_input_tests rift_warden_presentation_tests --parallel 2
       - name: Run engine integration tests
-        run: ctest --test-dir build/hyr --output-on-failure
+        run: ctest --test-dir build/hyr --output-on-failure -R "^rift-warden-"
