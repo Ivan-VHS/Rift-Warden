@@ -1438,11 +1438,16 @@ static int run_capture_all(RwDesktopApp *app, const wchar_t *directory)
         "  \"build_sha\": \"%s\",\n"
         "  \"renderer\": \"HopeYouRise software 3D + native GDI compositor\",\n"
         "  \"capture_mode\": \"deterministic runtime screen-state fixtures\",\n"
+        "  \"world_assets_ready\": %s,\n"
+        "  \"runtime_art_ready\": %s,\n"
         "  \"width\": %u,\n"
         "  \"height\": %u,\n"
         "  \"bits_per_pixel\": 32,\n"
         "  \"captures\": [\n",
-        RW_BUILD_GIT_SHA, RW_FRAME_WIDTH, RW_FRAME_HEIGHT);
+        RW_BUILD_GIT_SHA,
+        app->world_assets_ready != 0 ? "true" : "false",
+        app->art_ready != 0 ? "true" : "false",
+        RW_FRAME_WIDTH, RW_FRAME_HEIGHT);
     for (index = 0u; index < sizeof(captures) / sizeof(captures[0]); ++index) {
         (void)fprintf(manifest,
             "    { \"screen\": \"%s\", \"file\": \"%ls\", \"width\": %u, \"height\": %u }%s\n",
