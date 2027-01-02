@@ -25,7 +25,7 @@
 
 ## Verification status
 
-The native host was fully verified on the current campaign base at code commit `2134e6439d06f52b3f66064fae8427f43dd67e378b2b127af0ef56e1509a6a79` by Windows GitHub Actions:
+The native host was fully verified on the current campaign base at code commit `4b857e102388137f7a3f53c4bd074f9a17b2d42a4548da8cb25d08ed5e7714ca` by Windows GitHub Actions:
 - Windows x64 CMake configure and full build succeeded.
 - 9/9 CTest tests passed, including combat, campaign, HopeYouRise input/world renderer, runtime-art catalog, visual mesh, arena geometry and desktop self-test.
 - App `--self-test` passed.
