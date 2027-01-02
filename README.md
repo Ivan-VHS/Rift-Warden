@@ -38,6 +38,20 @@ The short story is about recovering seven seals to close a small Rift beneath a 
 - Native Win32 host: standalone `rift_warden.exe`, window lifecycle, keyboard/mouse input, 120 Hz simulation pump, GDI presentation and frame capture.
 - DAK: future user-space launch/package integration only; the game remains an independently owned application in this repository.
 
+## PBR graphics and material pipeline
+
+RIFT WARDEN now consumes the HopeYouRise C17 material surface evaluator and Reaper semantic graphics policy:
+
+- OBJ triangles receive area-weighted smooth vertex normals; non-uniform model transforms use the inverse-transpose normal matrix.
+- MTL continues to support `Kd` / `Ns` and adds `Pr` (roughness), `Pm` (metallic), `Pao` (ambient occlusion), `Ke` (emissive), `d` / `Tr` (opacity) and `Pc` / `Pcr` (clearcoat).
+- HopeYouRise shades each mesh vertex with up to eight direct GGX lights, ambient/AO response, emissive and a clearcoat lobe, then uses its ACES display transform.
+- The current consumer is smooth-normal Gouraud PBR with perspective-correct color interpolation. Per-pixel normal mapping, PBR texture sampling, shadows, IBL/SSR and transparency blending are not yet implemented.
+- The arena, champion and Warden materials have per-surface roughness and metallic tuning so gold, iron, stone, leather, wood, ember and ice no longer share one diffuse-only response.
+
+Reaper's `games/hope_you_rise/runtime/semantic_graphics.rpr` defines the companion versioned material, semantic primitive, LOD and alpha-sort policy records. The current Reaper CI validates these files with the native C17 lexer; parser/type-checker and runtime lowering remain a later gate.
+
+See [PBR Material Pipeline](docs/PBR_MATERIAL_PIPELINE.md) for the exact ownership and implementation boundary.
+
 ## Native Windows desktop application
 
 The repository contains a standalone native Win32 desktop host. The executable opens its own resizable window and uses the same HopeYouRise render target for visible presentation and frame capture.
@@ -99,4 +113,4 @@ python3 tools/validate_reaper_contract.py
 
 ## Production boundary
 
-The native desktop application and first playable flow are implemented and Windows-CI verified. The current game is an early low-poly 3D vertical slice: authored OBJ/MTL arena and character meshes render through HopeYouRise, but the separate 16-image concept-art archive is not bundled in the executable package. Finished high-resolution character/environment art, skinned rigs and authored animations, room collision, full NPC dialogue, persistent save/load, remappable/gamepad controls, accessibility, final audio, performance certification and DAK user-space packaging remain explicit production gates. No Suno-generated material is included.
+The native desktop application and first playable flow are implemented and Windows-CI verified. The C17 HopeYouRise PBR material evaluator and MTL-driven smooth-normal mesh shading are now integrated into a separate graphics feature branch. The current game is an early low-poly 3D vertical slice: authored OBJ/MTL arena and character meshes render through HopeYouRise, but the separate 16-image concept-art archive is not bundled in the executable package. Finished high-resolution character/environment art, skinned rigs and authored animations, room collision, full NPC dialogue, persistent save/load, remappable/gamepad controls, accessibility, final audio, performance certification and DAK user-space packaging remain explicit production gates. No Suno-generated material is included.
