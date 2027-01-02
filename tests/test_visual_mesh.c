@@ -1,6 +1,7 @@
 #include "rift_warden/visual_mesh.h"
 
 #include <assert.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -47,12 +48,21 @@ static void test_quad_and_materials(void)
         "newmtl gold\n"
         "Ka 0.05 0.05 0.05\n"
         "Kd 0.75 0.50 0.25\n"
-        "Ns 88\n";
+        "Ns 88\n"
+        "Pr 0.32\n"
+        "Pm 0.85\n"
+        "Pao 0.74\n"
+        "Ke 0.04 0.01 0.002\n"
+        "d 0.92\n"
+        "Pc 0.25\n"
+        "Pcr 0.18\n"
+        "two_sided 1\n";
     RwVisualMesh mesh;
 
     assert(rw_obj_load_memory(&mesh, obj, sizeof(obj) - 1u) == RW_VISUAL_OK);
     assert(mesh.vertex_count == 4u);
     assert(mesh.triangle_count == 2u);
+    assert(mesh.normals_valid == 1u);
     assert(rw_visual_group_index(&mesh, "shield") >= 0);
     assert(rw_visual_material_index(&mesh, "gold") >= 0);
     assert(rw_mtl_load_memory(&mesh, mtl, sizeof(mtl) - 1u) == RW_VISUAL_OK);
@@ -61,6 +71,14 @@ static void test_quad_and_materials(void)
         assert(index >= 0);
         assert(mesh.materials[index].color_argb == UINT32_C(0xffbf8040));
         assert(mesh.materials[index].shininess == 88u);
+        assert(fabsf(mesh.materials[index].roughness - 0.32f) < 0.0001f);
+        assert(fabsf(mesh.materials[index].metallic - 0.85f) < 0.0001f);
+        assert(fabsf(mesh.materials[index].ambient_occlusion - 0.74f) < 0.0001f);
+        assert(fabsf(mesh.materials[index].emissive.x - 0.04f) < 0.0001f);
+        assert(fabsf(mesh.materials[index].opacity - 0.92f) < 0.0001f);
+        assert(fabsf(mesh.materials[index].clearcoat - 0.25f) < 0.0001f);
+        assert(fabsf(mesh.materials[index].clearcoat_roughness - 0.18f) < 0.0001f);
+        assert(mesh.materials[index].double_sided == 1u);
     }
     assert(rw_visual_mesh_validate(&mesh) == RW_VISUAL_OK);
     assert(rw_visual_material_set_color(&mesh, "gold",
@@ -85,6 +103,8 @@ static void test_negative_indices(void)
     assert(mesh.triangles[0].vertex[0] == 0u);
     assert(mesh.triangles[0].vertex[1] == 1u);
     assert(mesh.triangles[0].vertex[2] == 2u);
+    assert(mesh.normals_valid == 1u);
+    assert(fabsf(mesh.normals[0].z - 1.0f) < 0.0001f);
 }
 
 static void test_invalid_geometry_is_rejected(void)
@@ -130,6 +150,8 @@ static void test_real_assets(void)
         assert(rw_visual_mesh_validate(&mesh) == RW_VISUAL_OK);
         assert(mesh.vertex_count >= cases[index].minimum_vertices);
         assert(mesh.triangle_count >= cases[index].minimum_triangles);
+        assert(mesh.normals_valid == 1u);
+        assert(rw_visual_mesh_validate(&mesh) == RW_VISUAL_OK);
 
         free((void *)obj);
         free((void *)mtl);

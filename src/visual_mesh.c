@@ -69,6 +69,13 @@ static RwVisualStatus intern_material(
     memset(material, 0, sizeof(*material));
     if (!copy_name(material->name, name)) return RW_VISUAL_MALFORMED;
     material->color_argb = RW_VISUAL_DEFAULT_COLOR;
+    material->roughness = 0.72f;
+    material->metallic = 0.0f;
+    material->ambient_occlusion = 1.0f;
+    material->opacity = 1.0f;
+    material->emissive = (RwVisualVec3){0.0f, 0.0f, 0.0f};
+    material->clearcoat = 0.0f;
+    material->clearcoat_roughness = 0.22f;
     *out_index = mesh->material_count++;
     return RW_VISUAL_OK;
 }
@@ -280,7 +287,8 @@ RwVisualStatus rw_obj_load_memory(
         /* mtllib, vt, vn, smoothing and unknown comment directives are ignored. */
     }
 
-    if (rw_visual_mesh_validate(&staged) != RW_VISUAL_OK)
+    if (rw_visual_mesh_generate_normals(&staged) != RW_VISUAL_OK ||
+        rw_visual_mesh_validate(&staged) != RW_VISUAL_OK)
         return RW_VISUAL_INCONSISTENT;
     *mesh = staged;
     return RW_VISUAL_OK;
@@ -323,25 +331,86 @@ RwVisualStatus rw_mtl_load_memory(
             status = intern_material(mesh, words[1], &material_index);
             if (status != RW_VISUAL_OK) return status;
             current_material = (int)material_index;
-        } else if (strcmp(words[0], "Kd") == 0 && current_material >= 0) {
+        } else if (current_material >= 0 &&
+            (strcmp(words[0], "Kd") == 0 || strcmp(words[0], "Ke") == 0)) {
             float red, green, blue;
-            RwVisualMaterial *material;
             if (word_count != 4u ||
                 !parse_float(words[1], &red) ||
                 !parse_float(words[2], &green) ||
                 !parse_float(words[3], &blue)) return RW_VISUAL_MALFORMED;
-            material = &mesh->materials[current_material];
-            material->color_argb = UINT32_C(0xff000000) |
-                ((uint32_t)color_channel(red) << 16u) |
-                ((uint32_t)color_channel(green) << 8u) |
-                (uint32_t)color_channel(blue);
+            if (strcmp(words[0], "Kd") == 0) {
+                RwVisualMaterial *material = &mesh->materials[current_material];
+                material->color_argb = UINT32_C(0xff000000) |
+                    ((uint32_t)color_channel(red) << 16u) |
+                    ((uint32_t)color_channel(green) << 8u) |
+                    (uint32_t)color_channel(blue);
+            } else {
+                RwVisualMaterial *material = &mesh->materials[current_material];
+                if (red < 0.0f || green < 0.0f || blue < 0.0f ||
+                    red > 64.0f || green > 64.0f || blue > 64.0f)
+                    return RW_VISUAL_MALFORMED;
+                material->emissive = (RwVisualVec3){red, green, blue};
+            }
         } else if (strcmp(words[0], "Ns") == 0 && current_material >= 0) {
             float shine;
+            RwVisualMaterial *material = &mesh->materials[current_material];
             if (word_count != 2u || !parse_float(words[1], &shine))
                 return RW_VISUAL_MALFORMED;
             if (shine < 0.0f) shine = 0.0f;
             if (shine > 65535.0f) shine = 65535.0f;
-            mesh->materials[current_material].shininess = (uint16_t)shine;
+            material->shininess = (uint16_t)shine;
+            if (material->roughness_explicit == 0u) {
+                float roughness = sqrtf(2.0f / (shine + 2.0f));
+                if (roughness < 0.045f) roughness = 0.045f;
+                if (roughness > 1.0f) roughness = 1.0f;
+                material->roughness = roughness;
+            }
+        } else if (strcmp(words[0], "Pr") == 0 && current_material >= 0) {
+            float roughness;
+            if (word_count != 2u || !parse_float(words[1], &roughness) ||
+                roughness < 0.0f || roughness > 1.0f)
+                return RW_VISUAL_MALFORMED;
+            if (roughness < 0.045f) roughness = 0.045f;
+            mesh->materials[current_material].roughness = roughness;
+            mesh->materials[current_material].roughness_explicit = 1u;
+        } else if (strcmp(words[0], "Pao") == 0 && current_material >= 0) {
+            float ambient_occlusion;
+            if (word_count != 2u || !parse_float(words[1], &ambient_occlusion) ||
+                ambient_occlusion < 0.0f || ambient_occlusion > 1.0f)
+                return RW_VISUAL_MALFORMED;
+            mesh->materials[current_material].ambient_occlusion = ambient_occlusion;
+        } else if (strcmp(words[0], "Pm") == 0 && current_material >= 0) {
+            float metallic;
+            if (word_count != 2u || !parse_float(words[1], &metallic) ||
+                metallic < 0.0f || metallic > 1.0f)
+                return RW_VISUAL_MALFORMED;
+            mesh->materials[current_material].metallic = metallic;
+        } else if ((strcmp(words[0], "d") == 0 ||
+                    strcmp(words[0], "Tr") == 0) && current_material >= 0) {
+            float opacity;
+            if (word_count != 2u || !parse_float(words[1], &opacity) ||
+                opacity < 0.0f || opacity > 1.0f)
+                return RW_VISUAL_MALFORMED;
+            if (strcmp(words[0], "Tr") == 0) opacity = 1.0f - opacity;
+            mesh->materials[current_material].opacity = opacity;
+        } else if (strcmp(words[0], "Pc") == 0 && current_material >= 0) {
+            float clearcoat;
+            if (word_count != 2u || !parse_float(words[1], &clearcoat) ||
+                clearcoat < 0.0f || clearcoat > 1.0f)
+                return RW_VISUAL_MALFORMED;
+            mesh->materials[current_material].clearcoat = clearcoat;
+        } else if (strcmp(words[0], "Pcr") == 0 && current_material >= 0) {
+            float roughness;
+            if (word_count != 2u || !parse_float(words[1], &roughness) ||
+                roughness < 0.0f || roughness > 1.0f)
+                return RW_VISUAL_MALFORMED;
+            if (roughness < 0.045f) roughness = 0.045f;
+            mesh->materials[current_material].clearcoat_roughness = roughness;
+        } else if (strcmp(words[0], "two_sided") == 0 && current_material >= 0) {
+            if (word_count != 2u || (strcmp(words[1], "0") != 0 &&
+                strcmp(words[1], "1") != 0)) return RW_VISUAL_MALFORMED;
+            mesh->materials[current_material].double_sided =
+                (uint8_t)(strcmp(words[1], "1") == 0);
         }
     }
     return rw_visual_mesh_validate(mesh);
@@ -360,6 +429,76 @@ RwVisualStatus rw_visual_material_set_color(
     return RW_VISUAL_OK;
 }
 
+static RwVisualVec3 visual_vec3_sub(RwVisualVec3 a, RwVisualVec3 b)
+{
+    return (RwVisualVec3){a.x - b.x, a.y - b.y, a.z - b.z};
+}
+
+static RwVisualVec3 visual_vec3_cross(RwVisualVec3 a, RwVisualVec3 b)
+{
+    return (RwVisualVec3){
+        a.y * b.z - a.z * b.y,
+        a.z * b.x - a.x * b.z,
+        a.x * b.y - a.y * b.x
+    };
+}
+
+RwVisualStatus rw_visual_mesh_generate_normals(RwVisualMesh *mesh)
+{
+    uint32_t index;
+    if (mesh == NULL || mesh->vertex_count == 0u ||
+        mesh->vertex_count > RW_VISUAL_MAX_VERTICES ||
+        mesh->triangle_count == 0u ||
+        mesh->triangle_count > RW_VISUAL_MAX_TRIANGLES) {
+        return RW_VISUAL_INVALID_ARGUMENT;
+    }
+
+    memset(mesh->normals, 0, sizeof(mesh->normals));
+    for (index = 0u; index < mesh->triangle_count; ++index) {
+        const RwVisualTriangle *triangle = &mesh->triangles[index];
+        RwVisualVec3 a, b, area_normal;
+        float length_squared;
+        unsigned corner;
+        if (triangle->vertex[0] >= mesh->vertex_count ||
+            triangle->vertex[1] >= mesh->vertex_count ||
+            triangle->vertex[2] >= mesh->vertex_count) {
+            return RW_VISUAL_INCONSISTENT;
+        }
+        a = visual_vec3_sub(mesh->vertices[triangle->vertex[1]],
+            mesh->vertices[triangle->vertex[0]]);
+        b = visual_vec3_sub(mesh->vertices[triangle->vertex[2]],
+            mesh->vertices[triangle->vertex[0]]);
+        area_normal = visual_vec3_cross(a, b);
+        length_squared = area_normal.x * area_normal.x +
+            area_normal.y * area_normal.y + area_normal.z * area_normal.z;
+        if (!isfinite(length_squared)) return RW_VISUAL_INCONSISTENT;
+        if (length_squared < 1.0e-20f) continue;
+        for (corner = 0u; corner < 3u; ++corner) {
+            RwVisualVec3 *normal = &mesh->normals[triangle->vertex[corner]];
+            normal->x += area_normal.x;
+            normal->y += area_normal.y;
+            normal->z += area_normal.z;
+        }
+    }
+
+    for (index = 0u; index < mesh->vertex_count; ++index) {
+        RwVisualVec3 *normal = &mesh->normals[index];
+        float length_squared = normal->x * normal->x +
+            normal->y * normal->y + normal->z * normal->z;
+        if (!isfinite(length_squared)) return RW_VISUAL_INCONSISTENT;
+        if (length_squared < 1.0e-20f) {
+            *normal = (RwVisualVec3){0.0f, 1.0f, 0.0f};
+        } else {
+            float inverse_length = 1.0f / sqrtf(length_squared);
+            normal->x *= inverse_length;
+            normal->y *= inverse_length;
+            normal->z *= inverse_length;
+        }
+    }
+    mesh->normals_valid = 1u;
+    return RW_VISUAL_OK;
+}
+
 RwVisualStatus rw_visual_mesh_validate(const RwVisualMesh *mesh)
 {
     uint32_t index;
@@ -371,10 +510,18 @@ RwVisualStatus rw_visual_mesh_validate(const RwVisualMesh *mesh)
     if (mesh->vertex_count == 0u || mesh->triangle_count == 0u)
         return RW_VISUAL_INCONSISTENT;
 
+    if (mesh->normals_valid > 1u) return RW_VISUAL_INCONSISTENT;
     for (index = 0u; index < mesh->vertex_count; ++index) {
         const RwVisualVec3 *vertex = &mesh->vertices[index];
         if (!isfinite(vertex->x) || !isfinite(vertex->y) || !isfinite(vertex->z))
             return RW_VISUAL_INCONSISTENT;
+        if (mesh->normals_valid != 0u) {
+            const RwVisualVec3 *normal = &mesh->normals[index];
+            float length_squared = normal->x * normal->x +
+                normal->y * normal->y + normal->z * normal->z;
+            if (!isfinite(length_squared) || length_squared < 0.98f ||
+                length_squared > 1.02f) return RW_VISUAL_INCONSISTENT;
+        }
     }
     for (index = 0u; index < mesh->triangle_count; ++index) {
         const RwVisualTriangle *triangle = &mesh->triangles[index];
@@ -386,8 +533,30 @@ RwVisualStatus rw_visual_mesh_validate(const RwVisualMesh *mesh)
             return RW_VISUAL_INCONSISTENT;
     }
     for (index = 0u; index < mesh->material_count; ++index) {
-        if (!name_length_valid(mesh->materials[index].name))
-            return RW_VISUAL_INCONSISTENT;
+        const RwVisualMaterial *material = &mesh->materials[index];
+        if (!name_length_valid(material->name) ||
+            !isfinite(material->roughness) || material->roughness < 0.045f ||
+            material->roughness > 1.0f ||
+            !isfinite(material->metallic) || material->metallic < 0.0f ||
+            material->metallic > 1.0f ||
+            !isfinite(material->ambient_occlusion) ||
+            material->ambient_occlusion < 0.0f ||
+            material->ambient_occlusion > 1.0f ||
+            !isfinite(material->opacity) || material->opacity < 0.0f ||
+            material->opacity > 1.0f ||
+            !isfinite(material->emissive.x) || material->emissive.x < 0.0f ||
+            material->emissive.x > 64.0f ||
+            !isfinite(material->emissive.y) || material->emissive.y < 0.0f ||
+            material->emissive.y > 64.0f ||
+            !isfinite(material->emissive.z) || material->emissive.z < 0.0f ||
+            material->emissive.z > 64.0f ||
+            !isfinite(material->clearcoat) || material->clearcoat < 0.0f ||
+            material->clearcoat > 1.0f ||
+            !isfinite(material->clearcoat_roughness) ||
+            material->clearcoat_roughness < 0.045f ||
+            material->clearcoat_roughness > 1.0f ||
+            material->roughness_explicit > 1u ||
+            material->double_sided > 1u) return RW_VISUAL_INCONSISTENT;
     }
     for (index = 0u; index < mesh->group_count; ++index) {
         if (!name_length_valid(mesh->groups[index]))

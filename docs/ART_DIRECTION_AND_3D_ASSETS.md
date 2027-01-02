@@ -14,13 +14,14 @@ The visual target is large-format theatrical composition through perspective, si
 | Challenger | `assets/models/champion_lowpoly.obj` + `.mtl` | 189 OBJ vertices, 139 faces |
 | Court of Unfinished Stories | `assets/arenas/court_of_unfinished_stories_lowpoly.obj` + `arena_lowpoly.mtl` | 851 OBJ vertices, 591 faces |
 
-These are low-poly source assets, not production-sculpted, rigged or animated characters. The source assets contain named groups and material references. The OBJ parser intentionally supports the project's bounded subset: vertices, groups/objects, material selection and polygon faces (fan triangulation), with bounded counts and line/face sizes. The MTL parser applies diffuse color and shininess values to predeclared materials. Texture coordinates, authored normals, texture maps, skinning and a full material system are not included in this initial slice.
+These are low-poly source assets, not production-sculpted, rigged or animated characters. The source assets contain named groups and material references. The OBJ parser intentionally supports the project's bounded subset: vertices, groups/objects, material selection and polygon faces (fan triangulation), with bounded counts and line/face sizes. The MTL parser keeps legacy diffuse color/shininess compatibility and imports bounded PBR values: roughness (`Pr`), metallic (`Pm`), ambient occlusion (`Pao`), emissive (`Ke`), opacity (`d`/`Tr`) and clearcoat (`Pc`/`Pcr`). OBJ geometry currently receives area-weighted smooth vertex normals from its triangulated faces; authored corner normals and texture coordinates are still ignored. This renderer evaluates the interpolated smooth normal per pixel; it does not yet sample tangent-space normal maps or material textures.
 
 ## Runtime presentation components
 
 - `rw_obj_load_memory` and `rw_mtl_load_memory` parse source text into bounded in-memory meshes/materials.
 - `rw_visual_camera_build_view_projection` creates a perspective camera matrix with Vulkan clip depth and reversed-Z.
-- `rw_hyr_render_mesh` transforms, clips, shades and rasterizes flat material triangles into a HopeYouRise color/depth target.
+- `rw_hyr_render_mesh` transforms mesh positions and inverse-transpose normals, clips world-space position/normal varyings, perspective-correctly reconstructs them for each covered pixel, evaluates HopeYouRise GGX metallic/roughness lighting with up to eight direct lights plus ambient/AO, emissive and clearcoat, then writes ACES-mapped color and reversed-Z depth to the HopeYouRise target.
+- `render_authored_tableau` uses the same immutable arena/challenger/warden OBJ meshes for the main menu, Last Hearth and campaign ending whenever authored 2D backplates are unavailable. It selects scene/phase tints for presentation only; no combat or campaign state is advanced or modified.
 - `rw_geometry_build_arena` creates a separate procedural triangle-soup greybox arena.
 - `rw_geometry_build_boss` creates procedural Warden greybox presentation variants for Examination and Fracture. These are phase looks of the same boss; Phase III is a material/emission escalation, not a second character.
 - `rw_presentation_resolve` maps authoritative phase, boss mode, rage and confirmed event bits to presentation values and semantic cues.
@@ -39,6 +40,10 @@ All geometry, lighting, camera, animation, HUD, VFX and semantic audio are consu
 
 The Warden/player world roots remain the values in the combat profile. Root motion is disabled. Pose animation may use torso twist, shoulder dip, head lean and weight shift. The gameplay camera remains behind the player facing the Warden; framing, zoom and small yaw corrections are presentation-only.
 
+## Current PBR renderer boundary
+
+The current imported-mesh renderer is **per-pixel metallic/roughness PBR**. World-space position and smooth normal are clipped as varyings and reconstructed per covered pixel with reciprocal-w perspective correction; the fragment evaluator then runs GGX lighting, scalar ambient occlusion, emissive and clearcoat, followed by ACES tone mapping and reversed-Z depth testing. Ambient occlusion comes from the scalar MTL coefficient only; there is no AO texture sampling or screen-space AO. Opacity is carried to framebuffer alpha, but a complete sorted transparency/blend pass is not claimed. There are no tangent-space normal maps, material texture sampling, shadow maps, image-based lighting, reflection probes, SSR, ray tracing, GPU device backend or neural inference in this path.
+
 ## Remaining integration work
 
-The DAK host must still create the real window/surface, load assets off the render callback, call the HYR raster adapter, provide transforms for rigid model groups, supply a true 3D camera director, draw the live gameplay HUD and handle device/window lifecycle. Skeletons, production animation clips, final VFX, audio assets and packaged game builds are not claimed as complete.
+The next image-quality steps are: authored tangent-space normals and normal-map sampling, material texture channels, screen-space/texture AO, and a sorted transparency blend queue. Later device work may add shadow maps and image-based lighting behind the same material contract. The DAK host must still provide transforms for rigid model groups, a true 3D camera director, live gameplay HUD and full device/window lifecycle. Skeletons, production animation clips, final VFX, audio assets and packaged game releases are not claimed as complete.

@@ -40,12 +40,27 @@ int main(void)
 
     assert(rw_world_visual_assets_load(&visual_assets,"assets")==RW_WORLD_ASSETS_OK);
     assert(rw_world_visual_assets_ready(&visual_assets)!=0);
-    assert(rw_hyr_world_render(target,RW_WORLD_HOME_HUB,NULL,0u,NULL,&state)==RW_WORLD_RENDER_OK);
-    assert(rw_hyr_world_render(target,RW_WORLD_MAIN_MENU,NULL,1u,NULL,&state)==RW_WORLD_RENDER_OK);
-    assert(rw_hyr_world_render(target,RW_WORLD_ENDING_SCREEN,NULL,2u,NULL,&state)==RW_WORLD_RENDER_OK);
+    assert(rw_hyr_world_render_with_assets(target,RW_WORLD_HOME_HUB,NULL,0u,
+        NULL,&visual_assets,&state)==RW_WORLD_RENDER_OK);
     first_hash=image_hash(color,TEST_PIXELS);
     assert(first_hash!=0u);
+
+    memset(color,0,sizeof(color));
+    memset(depth,0,sizeof(depth));
+    assert(rw_hyr_world_render_with_assets(target,RW_WORLD_MAIN_MENU,NULL,1u,
+        NULL,&visual_assets,&state)==RW_WORLD_RENDER_OK);
     {
+        const uint64_t menu_hash=image_hash(color,TEST_PIXELS);
+        assert(menu_hash!=0u && menu_hash!=first_hash);
+    }
+
+    memset(color,0,sizeof(color));
+    memset(depth,0,sizeof(depth));
+    assert(rw_hyr_world_render_with_assets(target,RW_WORLD_ENDING_SCREEN,NULL,2u,
+        NULL,&visual_assets,&state)==RW_WORLD_RENDER_OK);
+    {
+        const uint64_t ending_hash=image_hash(color,TEST_PIXELS);
+        assert(ending_hash!=0u && ending_hash!=first_hash);
         size_t nonzero_depth=0u;
         size_t i;
         for(i=0u;i<TEST_PIXELS;++i) if(depth[i]!=0u) ++nonzero_depth;

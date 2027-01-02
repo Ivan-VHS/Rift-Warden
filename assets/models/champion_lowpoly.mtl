@@ -3,6 +3,9 @@ Ka 0.05 0.05 0.05
 Kd 0.55 0.43 0.31
 Ks 0.12 0.10 0.08
 Ns 18
+Pr 0.76
+Pm 0.02
+Pao 0.94
 illum 2
 
 newmtl iron
@@ -10,6 +13,11 @@ Ka 0.05 0.05 0.05
 Kd 0.24 0.28 0.32
 Ks 0.42 0.42 0.42
 Ns 48
+Pr 0.34
+Pm 0.78
+Pao 0.96
+Pc 0.16
+Pcr 0.22
 illum 2
 
 newmtl gold
@@ -17,6 +25,11 @@ Ka 0.05 0.05 0.05
 Kd 0.78 0.56 0.18
 Ks 0.60 0.42 0.12
 Ns 80
+Pr 0.23
+Pm 0.94
+Pao 0.98
+Pc 0.28
+Pcr 0.14
 illum 2
 
 newmtl crimson
@@ -24,6 +37,9 @@ Ka 0.05 0.05 0.05
 Kd 0.54 0.035 0.07
 Ks 0.10 0.03 0.03
 Ns 10
+Pr 0.62
+Pm 0.01
+Pao 0.90
 illum 2
 
 newmtl leather
@@ -31,6 +47,9 @@ Ka 0.05 0.05 0.05
 Kd 0.22 0.12 0.07
 Ks 0.06 0.04 0.02
 Ns 6
+Pr 0.88
+Pm 0.0
+Pao 0.98
 illum 2
 
 newmtl wood
@@ -38,4 +57,7 @@ Ka 0.05 0.05 0.05
 Kd 0.28 0.15 0.07
 Ks 0.05 0.04 0.02
 Ns 5
+Pr 0.82
+Pm 0.0
+Pao 0.91
 illum 2

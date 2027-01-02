@@ -1,6 +1,7 @@
 #ifndef RIFT_WARDEN_HYR_VISUAL_RENDERER_H
 #define RIFT_WARDEN_HYR_VISUAL_RENDERER_H
 
+#include "hyr/hyr_material.h"
 #include "hyr/hyr_render_plus.h"
 #include "rift_warden/visual_mesh.h"
 
@@ -24,6 +25,12 @@ typedef struct RwVisualRenderStyle {
     uint32_t tint_argb;
     const uint8_t *group_visibility;
     uint16_t group_visibility_count;
+    Hyr3DVec3 camera_position;
+    Hyr3DVec3 ambient_color;
+    float ambient_intensity;
+    Hyr3DLight lights[HYR3D_MATERIAL_MAX_LIGHTS];
+    uint32_t light_count;
+    float exposure;
 } RwVisualRenderStyle;
 
 typedef struct RwVisualRenderStats {

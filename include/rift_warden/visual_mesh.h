@@ -35,6 +35,16 @@ typedef struct RwVisualMaterial {
     uint32_t color_argb;
     uint16_t shininess;
     uint16_t reserved;
+    float roughness;
+    float metallic;
+    float ambient_occlusion;
+    float opacity;
+    RwVisualVec3 emissive;
+    float clearcoat;
+    float clearcoat_roughness;
+    uint8_t roughness_explicit;
+    uint8_t double_sided;
+    uint8_t material_reserved[2];
 } RwVisualMaterial;
 
 typedef struct RwVisualTriangle {
@@ -45,6 +55,7 @@ typedef struct RwVisualTriangle {
 
 typedef struct RwVisualMesh {
     RwVisualVec3 vertices[RW_VISUAL_MAX_VERTICES];
+    RwVisualVec3 normals[RW_VISUAL_MAX_VERTICES];
     RwVisualTriangle triangles[RW_VISUAL_MAX_TRIANGLES];
     RwVisualMaterial materials[RW_VISUAL_MAX_MATERIALS];
     char groups[RW_VISUAL_MAX_GROUPS][RW_VISUAL_NAME_CAPACITY];
@@ -52,6 +63,8 @@ typedef struct RwVisualMesh {
     uint32_t triangle_count;
     uint16_t material_count;
     uint16_t group_count;
+    uint8_t normals_valid;
+    uint8_t mesh_reserved[7];
 } RwVisualMesh;
 
 /* Loads the geometry subset used by Rift Warden: v, o, g, usemtl and f.
@@ -62,13 +75,15 @@ RwVisualStatus rw_obj_load_memory(
     const char *text,
     size_t text_length);
 
-/* Applies Kd and Ns values to material names already referenced by OBJ.
- * Unknown MTL directives are ignored so the source files remain portable. */
+/* Applies bounded PBR values from MTL: Kd, Ns, Pr, Pm, Ke, d/Tr,
+ * Pc/Pcr and double-sided hints. Legacy Kd/Ns remain supported. */
 RwVisualStatus rw_mtl_load_memory(
     RwVisualMesh *mesh,
     const char *text,
     size_t text_length);
 
+/* Builds area-weighted smooth vertex normals from the imported triangles. */
+RwVisualStatus rw_visual_mesh_generate_normals(RwVisualMesh *mesh);
 RwVisualStatus rw_visual_mesh_validate(const RwVisualMesh *mesh);
 RwVisualStatus rw_visual_material_set_color(
     RwVisualMesh *mesh,

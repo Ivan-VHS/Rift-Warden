@@ -5,7 +5,6 @@
 #include <string.h>
 
 #define RW_PI_F 3.14159265358979323846f
-#define RW_DEPTH24_MAX UINT32_C(0x00ffffff)
 
 static int finite_vec3(Hyr3DVec3 value)
 {
@@ -47,26 +46,6 @@ static int vec3_normalize(Hyr3DVec3 value, Hyr3DVec3 *out)
         };
     }
     return finite_vec3(*out);
-}
-
-static float clamp_float(float value, float minimum, float maximum)
-{
-    if (value < minimum) return minimum;
-    if (value > maximum) return maximum;
-    return value;
-}
-
-static uint32_t shade_color(uint32_t color, float shade, uint32_t tint)
-{
-    uint32_t output = UINT32_C(0xff000000);
-    unsigned shift;
-    for (shift = 0u; shift <= 16u; shift += 8u) {
-        float source = (float)((color >> shift) & 255u);
-        float tint_channel = (float)((tint >> shift) & 255u) / 255.0f;
-        float value = clamp_float(source * tint_channel * shade, 0.0f, 255.0f);
-        output |= (uint32_t)floorf(value + 0.5f) << shift;
-    }
-    return output;
 }
 
 static RwVisualStatus hyr_status_to_visual(HyrRenderStatus status)
@@ -154,12 +133,30 @@ RwVisualStatus rw_visual_camera_build_view_projection(
 void rw_visual_render_style_default(RwVisualRenderStyle *style)
 {
     if (style == NULL) return;
+    memset(style, 0, sizeof(*style));
     style->light_direction = (Hyr3DVec3){0.35f, 0.80f, 0.48f};
     style->ambient_strength = 0.34f;
     style->diffuse_strength = 0.78f;
     style->tint_argb = UINT32_C(0xffffffff);
     style->group_visibility = NULL;
     style->group_visibility_count = 0u;
+    style->camera_position = (Hyr3DVec3){5.2f, 5.5f, 10.8f};
+    style->ambient_color = (Hyr3DVec3){0.34f, 0.39f, 0.50f};
+    style->ambient_intensity = 0.38f;
+    style->exposure = 1.18f;
+    style->light_count = 4u;
+    style->lights[0] = (Hyr3DLight){
+        {-0.35f, 0.82f, 0.44f}, {1.0f, 0.78f, 0.56f}, 3.6f
+    };
+    style->lights[1] = (Hyr3DLight){
+        {0.72f, 0.34f, 0.58f}, {0.38f, 0.54f, 1.0f}, 1.35f
+    };
+    style->lights[2] = (Hyr3DLight){
+        {0.12f, 0.48f, -0.90f}, {0.60f, 0.74f, 1.0f}, 2.3f
+    };
+    style->lights[3] = (Hyr3DLight){
+        {-0.88f, 0.22f, 0.12f}, {1.0f, 0.28f, 0.10f}, 0.82f
+    };
 }
 
 static int transform_position(
@@ -178,47 +175,31 @@ static int transform_position(
     return finite_vec3(*out_position);
 }
 
-static int clip_to_raster_vertex(
-    Hyr3DClipVertex clipped,
-    Hyr3DTarget target,
-    uint32_t color,
-    Hyr3DVertex *out_vertex)
+static int transform_normal(
+    const float matrix[16],
+    RwVisualVec3 source,
+    Hyr3DVec3 *out_normal)
 {
-    float inverse_w;
-    float ndc_x;
-    float ndc_y;
-    float ndc_z;
-    float screen_x;
-    float screen_y;
-    float screen_x_q8;
-    float screen_y_q8;
-    float depth;
-
-    if (out_vertex == NULL || !isfinite(clipped.clip.w) ||
-        clipped.clip.w <= 1.0e-8f) return 0;
-    inverse_w = 1.0f / clipped.clip.w;
-    ndc_x = clipped.clip.x * inverse_w;
-    ndc_y = clipped.clip.y * inverse_w;
-    ndc_z = clipped.clip.z * inverse_w;
-    if (!isfinite(ndc_x) || !isfinite(ndc_y) || !isfinite(ndc_z))
-        return 0;
-
-    screen_x = (ndc_x * 0.5f + 0.5f) * (float)target.width;
-    screen_y = (0.5f - ndc_y * 0.5f) * (float)target.height;
-    screen_x_q8 = screen_x * 256.0f;
-    screen_y_q8 = screen_y * 256.0f;
-    if (screen_x_q8 < (float)INT32_MIN || screen_x_q8 > (float)INT32_MAX ||
-        screen_y_q8 < (float)INT32_MIN || screen_y_q8 > (float)INT32_MAX) {
-        return 0;
-    }
-    depth = clamp_float(ndc_z, 0.0f, 1.0f) * (float)RW_DEPTH24_MAX;
-
-    out_vertex->x_q8 = (int32_t)lroundf(screen_x_q8);
-    out_vertex->y_q8 = (int32_t)lroundf(screen_y_q8);
-    out_vertex->depth24 = (uint32_t)lroundf(depth);
-    out_vertex->reciprocal_w = inverse_w;
-    out_vertex->color_argb = color;
-    return 1;
+    const float a00 = matrix[0], a01 = matrix[4], a02 = matrix[8];
+    const float a10 = matrix[1], a11 = matrix[5], a12 = matrix[9];
+    const float a20 = matrix[2], a21 = matrix[6], a22 = matrix[10];
+    const float c00 = a11 * a22 - a12 * a21;
+    const float c01 = a12 * a20 - a10 * a22;
+    const float c02 = a10 * a21 - a11 * a20;
+    const float c10 = a02 * a21 - a01 * a22;
+    const float c11 = a00 * a22 - a02 * a20;
+    const float c12 = a01 * a20 - a00 * a21;
+    const float c20 = a01 * a12 - a02 * a11;
+    const float c21 = a02 * a10 - a00 * a12;
+    const float c22 = a00 * a11 - a01 * a10;
+    const float determinant = a00 * c00 + a01 * c01 + a02 * c02;
+    Hyr3DVec3 normal;
+    if (out_normal == NULL || !isfinite(determinant) ||
+        fabsf(determinant) < 1.0e-10f) return 0;
+    normal.x = (c00 * source.x + c01 * source.y + c02 * source.z) / determinant;
+    normal.y = (c10 * source.x + c11 * source.y + c12 * source.z) / determinant;
+    normal.z = (c20 * source.x + c21 * source.y + c22 * source.z) / determinant;
+    return vec3_normalize(normal, out_normal);
 }
 
 RwVisualStatus rw_hyr_render_mesh(
@@ -238,9 +219,11 @@ RwVisualStatus rw_hyr_render_mesh(
     RwVisualRenderStyle default_style;
     const RwVisualRenderStyle *active_style = style;
     const float *model = world_matrix != NULL ? world_matrix : identity;
-    Hyr3DVec3 light_direction;
+    Hyr3DLightingEnvironment lighting;
+    Hyr3DLight frame_lights[HYR3D_MATERIAL_MAX_LIGHTS];
     RwVisualRenderStats stats = {0u,0u,0u,0u,0u};
     uint32_t triangle_index;
+    Hyr3DVec3 fallback_direction;
 
     if (mesh == NULL || view_projection == NULL || target.color_argb == NULL ||
         target.depth24 == NULL || target.width == 0u || target.height == 0u ||
@@ -274,24 +257,56 @@ RwVisualStatus rw_hyr_render_mesh(
         active_style->group_visibility_count > RW_VISUAL_MAX_GROUPS ||
         (active_style->group_visibility != NULL &&
             active_style->group_visibility_count < mesh->group_count) ||
-        !vec3_normalize(active_style->light_direction, &light_direction)) {
+        !finite_vec3(active_style->camera_position) ||
+        !finite_vec3(active_style->ambient_color) ||
+        !isfinite(active_style->ambient_intensity) ||
+        active_style->ambient_intensity < 0.0f ||
+        active_style->ambient_intensity > HYR3D_MATERIAL_MAX_HDR_VALUE ||
+        !isfinite(active_style->exposure) || active_style->exposure <= 0.0f ||
+        active_style->exposure > 16.0f ||
+        active_style->light_count > HYR3D_MATERIAL_MAX_LIGHTS ||
+        (active_style->light_count == 0u &&
+            !vec3_normalize(active_style->light_direction,
+                &fallback_direction))) {
         return RW_VISUAL_INVALID_ARGUMENT;
     }
+
+    lighting.camera_position = active_style->camera_position;
+    lighting.ambient_color = active_style->ambient_color;
+    lighting.ambient_intensity = active_style->ambient_intensity;
+    lighting.exposure = active_style->exposure;
+    lighting.lights = frame_lights;
+    if (active_style->light_count == 0u) {
+        frame_lights[0] = (Hyr3DLight){
+            active_style->light_direction, {1.0f, 1.0f, 1.0f},
+            active_style->diffuse_strength
+        };
+        lighting.light_count = 1u;
+    } else {
+        uint32_t light_index;
+        for (light_index = 0u; light_index < active_style->light_count; ++light_index) {
+            frame_lights[light_index] = active_style->lights[light_index];
+            frame_lights[light_index].intensity *=
+                active_style->diffuse_strength / 0.78f;
+        }
+        lighting.light_count = active_style->light_count;
+    }
+    if (hyr3d_lighting_environment_validate(&lighting) != HYR_RENDER_OK)
+        return RW_VISUAL_INVALID_ARGUMENT;
 
     stats.triangles_submitted = mesh->triangle_count;
     for (triangle_index = 0u; triangle_index < mesh->triangle_count; ++triangle_index) {
         const RwVisualTriangle *triangle = &mesh->triangles[triangle_index];
         Hyr3DVec3 world[3];
-        Hyr3DClipVertex input[3];
-        Hyr3DClipVertex clipped[HYR3D_CLIP_VERTEX_CAPACITY];
+        Hyr3DMaterialClipVertex input[3];
+        Hyr3DMaterialClipVertex clipped[HYR3D_MATERIAL_CLIP_VERTEX_CAPACITY];
         size_t clipped_count = 0u;
         Hyr3DVec3 edge_a;
         Hyr3DVec3 edge_b;
-        Hyr3DVec3 normal;
-        float lambert;
-        float shade;
-        uint32_t base_color;
-        uint32_t color;
+        Hyr3DVec3 face_normal;
+        const RwVisualMaterial *source_material =
+            &mesh->materials[triangle->material_index];
+        Hyr3DMaterial material;
         unsigned vertex_index;
         HyrRenderStatus clip_status;
 
@@ -313,28 +328,59 @@ RwVisualStatus rw_hyr_render_mesh(
                 &clip_position);
             if (clip_status != HYR_RENDER_OK) return hyr_status_to_visual(clip_status);
             input[vertex_index].clip = clip_position;
-            input[vertex_index].attributes[0] = 0.0f;
-            input[vertex_index].attributes[1] = 0.0f;
-            input[vertex_index].attributes[2] = 0.0f;
-            input[vertex_index].attributes[3] = 1.0f;
         }
 
         edge_a = vec3_sub(world[1], world[0]);
         edge_b = vec3_sub(world[2], world[0]);
-        normal = vec3_cross(edge_a, edge_b);
-        if (!vec3_normalize(normal, &normal)) {
+        face_normal = vec3_cross(edge_a, edge_b);
+        if (!vec3_normalize(face_normal, &face_normal)) {
             ++stats.triangles_rejected;
             continue;
         }
 
-        lambert = fmaxf(vec3_dot(normal, light_direction), 0.0f);
-        shade = clamp_float(active_style->ambient_strength +
-            active_style->diffuse_strength * lambert, 0.0f, 1.0f);
-        base_color = mesh->materials[triangle->material_index].color_argb;
-        color = shade_color(base_color, shade, active_style->tint_argb);
+        material.base_color = (Hyr3DVec3){
+            (float)((source_material->color_argb >> 16u) & 255u) / 255.0f *
+                (float)((active_style->tint_argb >> 16u) & 255u) / 255.0f,
+            (float)((source_material->color_argb >> 8u) & 255u) / 255.0f *
+                (float)((active_style->tint_argb >> 8u) & 255u) / 255.0f,
+            (float)(source_material->color_argb & 255u) / 255.0f *
+                (float)(active_style->tint_argb & 255u) / 255.0f
+        };
+        material.opacity = source_material->opacity *
+            (float)((active_style->tint_argb >> 24u) & 255u) / 255.0f;
+        material.metallic = source_material->metallic;
+        material.roughness = source_material->roughness;
+        material.ambient_occlusion = source_material->ambient_occlusion;
+        material.emissive = (Hyr3DVec3){
+            source_material->emissive.x,
+            source_material->emissive.y,
+            source_material->emissive.z
+        };
+        material.clearcoat = source_material->clearcoat;
+        material.clearcoat_roughness = source_material->clearcoat_roughness;
+        if (hyr3d_material_validate(&material) != HYR_RENDER_OK)
+            return RW_VISUAL_INCONSISTENT;
 
-        clip_status = hyr3d_clip_triangle(input, clipped,
-            HYR3D_CLIP_VERTEX_CAPACITY, &clipped_count);
+        for (vertex_index = 0u; vertex_index < 3u; ++vertex_index) {
+            const uint32_t vertex_id = triangle->vertex[vertex_index];
+            Hyr3DVec3 world_normal = face_normal;
+            if (mesh->normals_valid != 0u &&
+                !transform_normal(model, mesh->normals[vertex_id],
+                    &world_normal)) return RW_VISUAL_INCONSISTENT;
+            if (!transform_normal(identity, (RwVisualVec3){
+                    world_normal.x, world_normal.y, world_normal.z},
+                    &world_normal)) return RW_VISUAL_INCONSISTENT;
+
+            input[vertex_index].attributes[0] = world[vertex_index].x;
+            input[vertex_index].attributes[1] = world[vertex_index].y;
+            input[vertex_index].attributes[2] = world[vertex_index].z;
+            input[vertex_index].attributes[3] = world_normal.x;
+            input[vertex_index].attributes[4] = world_normal.y;
+            input[vertex_index].attributes[5] = world_normal.z;
+        }
+
+        clip_status = hyr3d_clip_material_triangle(input, clipped,
+            HYR3D_MATERIAL_CLIP_VERTEX_CAPACITY, &clipped_count);
         if (clip_status != HYR_RENDER_OK) return hyr_status_to_visual(clip_status);
         if (clipped_count < 3u) {
             ++stats.triangles_rejected;
@@ -343,15 +389,19 @@ RwVisualStatus rw_hyr_render_mesh(
         stats.triangles_after_clip += (uint32_t)(clipped_count - 2u);
 
         for (size_t fan_index = 1u; fan_index + 1u < clipped_count; ++fan_index) {
-            Hyr3DVertex a, b, c;
+            Hyr3DMaterialRasterVertex a, b, c;
             HyrRenderStatus raster_status;
-            if (!clip_to_raster_vertex(clipped[0], target, color, &a) ||
-                !clip_to_raster_vertex(clipped[fan_index], target, color, &b) ||
-                !clip_to_raster_vertex(clipped[fan_index + 1u], target, color, &c)) {
+            if (hyr3d_material_clip_to_raster_vertex(clipped[0],
+                    target.width, target.height, &a) != HYR_RENDER_OK ||
+                hyr3d_material_clip_to_raster_vertex(clipped[fan_index],
+                    target.width, target.height, &b) != HYR_RENDER_OK ||
+                hyr3d_material_clip_to_raster_vertex(clipped[fan_index + 1u],
+                    target.width, target.height, &c) != HYR_RENDER_OK) {
                 ++stats.triangles_rejected;
                 continue;
             }
-            raster_status = hyr3d_raster_triangle(target, a, b, c);
+            raster_status = hyr3d_raster_triangle_material(
+                target, a, b, c, &material, &lighting);
             if (raster_status != HYR_RENDER_OK) return hyr_status_to_visual(raster_status);
             ++stats.triangles_drawn;
         }

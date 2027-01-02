@@ -269,14 +269,25 @@ static int render_authored_duel(
     boss_world[14] = boss_z;
 
     rw_visual_render_style_default(&arena_style);
+    arena_style.camera_position = camera.position;
     arena_style.ambient_strength = 0.40f;
+    arena_style.ambient_intensity = 0.40f;
+    arena_style.ambient_color = (Hyr3DVec3){0.40f, 0.34f, 0.27f};
     arena_style.diffuse_strength = 0.76f;
+
     rw_visual_render_style_default(&hero_style);
+    hero_style.camera_position = camera.position;
     hero_style.ambient_strength = 0.48f;
+    hero_style.ambient_intensity = 0.48f;
+    hero_style.ambient_color = (Hyr3DVec3){0.46f, 0.39f, 0.31f};
     hero_style.diffuse_strength = 0.82f;
     hero_style.tint_argb = UINT32_C(0xFFF2E8D8);
+
     rw_visual_render_style_default(&boss_style);
+    boss_style.camera_position = camera.position;
     boss_style.ambient_strength = 0.34f;
+    boss_style.ambient_intensity = 0.34f;
+    boss_style.ambient_color = (Hyr3DVec3){0.27f, 0.34f, 0.43f};
     boss_style.diffuse_strength = 0.90f;
     switch ((RwPhase)duel->phase) {
     case RW_PHASE_EXAMINATION: boss_style.tint_argb = UINT32_C(0xFFE5E8EC); break;
@@ -298,6 +309,33 @@ static int render_authored_duel(
     if (rw_hyr_render_mesh(assets->warden, boss_world, view_projection, target,
             &boss_style, &stats) != RW_VISUAL_OK) return 0;
     return 1;
+}
+
+/* Static title/hub/ending tableau: reuse the authored PBR meshes without
+ * creating or mutating campaign/combat state. */
+static int render_authored_tableau(
+    Hyr3DTarget target,
+    uint8_t room,
+    const RwWorldVisualAssets *assets)
+{
+    RwState tableau;
+    uint8_t visual_room = RW_ROOM_BELLFOUNDRY;
+
+    if (!rw_world_visual_assets_ready(assets)) return 0;
+    if (room == RW_WORLD_ENDING_SCREEN) {
+        visual_room = RW_ROOM_LAST_GATE;
+    } else if (room == RW_WORLD_HOME_HUB) {
+        visual_room = RW_ROOM_ASH_ORCHARD;
+    }
+    if (rw_init(&tableau, NULL) != RW_OK) return 0;
+
+    tableau.phase = room == RW_WORLD_ENDING_SCREEN
+        ? RW_PHASE_LAST_WARDEN
+        : (room == RW_WORLD_HOME_HUB
+            ? RW_PHASE_FRACTURE
+            : RW_PHASE_EXAMINATION);
+
+    return render_authored_duel(target, visual_room, &tableau, assets);
 }
 
 RwWorldRenderStatus rw_hyr_world_render_with_assets(Hyr3DTarget target,uint8_t room,const RwState *duel,uint64_t tick,const RwArtCatalog *art,const RwWorldVisualAssets *visual_assets,RwWorldRenderState *state)
@@ -324,9 +362,15 @@ RwWorldRenderStatus rw_hyr_world_render_with_assets(Hyr3DTarget target,uint8_t r
   else if(ending){int32_t sz=(int32_t)surface.height/4,y=(int32_t)surface.height-sz-8;if(!portrait(surface,art,RW_ART_OATHBOUND_DUELIST,8,y,sz)||!portrait(surface,art,RW_ART_HEARTH_CREST_MESSENGER,(int32_t)surface.width-sz-8,y,sz))return RW_WORLD_RENDER_ENGINE_ERROR;}
   return RW_WORLD_RENDER_OK;
  }
- if(rw_world_visual_assets_ready(visual_assets)!=0 && combat){
-  if(!render_authored_duel(target,room,duel,visual_assets))return RW_WORLD_RENDER_ENGINE_ERROR;
-  return RW_WORLD_RENDER_OK;
+ if(rw_world_visual_assets_ready(visual_assets)!=0){
+  if(combat){
+   if(!render_authored_duel(target,room,duel,visual_assets))return RW_WORLD_RENDER_ENGINE_ERROR;
+   return RW_WORLD_RENDER_OK;
+  }
+  if(menu||hub||ending){
+   if(!render_authored_tableau(target,room,visual_assets))return RW_WORLD_RENDER_ENGINE_ERROR;
+   return RW_WORLD_RENDER_OK;
+  }
  }
  if(!draw_box(target,0,-0.25f,0,7,0.25f,5.2f,palette->floor,0.92f,0)||!draw_box(target,0,3.1f,-5,7,3.1f,0.25f,palette->wall,0.9f,0)||
     !draw_box(target,-7,2.6f,0,0.25f,2.6f,5,palette->wall,0.9f,0)||!draw_box(target,7,2.6f,0,0.25f,2.6f,5,palette->wall,0.9f,0)||
