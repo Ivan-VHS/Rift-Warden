@@ -591,6 +591,7 @@ RwVisualStatus rw_hyr_render_mesh(
             material_roughness, active_style->metallic, &lit);
         if (clip_status != HYR_RENDER_OK) return hyr_status_to_visual(clip_status);
 
+        lit = vec3_scale_local(lit, active_style->diffuse_strength);
         lit = vec3_add_local(lit, vec3_scale_local(albedo, active_style->ambient_strength));
         lit = vec3_add_local(lit, emission);
         fog_factor = ((float)active_style->fog_density_permille / 1000.0f) *
