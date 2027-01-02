@@ -1,0 +1,65 @@
+#include "rift_warden/hyr_presentation_adapter.h"
+
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+static void test_overlay_and_effect_adapters(void)
+{
+    RwConfig config = rw_default_config();
+    RwState state;
+    RwPresentationFrame frame;
+    RwHyrOverlayLayout layout = {
+        60, 10, 200, 8,
+        12, 154, 72, 8,
+        160, 94, 20
+    };
+    uint32_t pixels[320u * 180u];
+    HyrRenderSurface surface = {
+        pixels, sizeof(pixels), 320u, 180u, 320u
+    };
+    HyrCameraRig camera;
+    HyrParticleSystem particles;
+    RwHyrPresentationContext context;
+    uint32_t guard = 0u;
+
+    assert(rw_init(&state, &config) == RW_OK);
+    assert(rw_step(&state, &config) == RW_OK);
+    assert(rw_presentation_build(&state, &config, NULL, &frame) == RW_PRESENTATION_OK);
+    assert(frame.telegraph_glyph == RW_VISUAL_GLYPH_HIGH_ARC);
+
+    memset(pixels, 0, sizeof(pixels));
+    assert(rw_hyr_presentation_draw_overlay(surface, &layout, &frame) ==
+        RW_HYR_PRESENTATION_OK);
+    assert(pixels[10u * 320u + 60u] != 0u);
+    assert(pixels[94u * 320u + 140u] != 0u);
+
+    assert(hyr_camera_rig_init(
+        &camera, 320 * RW_Q16_ONE, 180 * RW_Q16_ONE, RW_Q16_ONE) == HYR_CAMERA_OK);
+    assert(hyr_particles_init(&particles, RW_TICK_RATE_HZ, UINT64_C(0x57415244454e)) ==
+        HYR_PARTICLE_OK);
+
+    while (state.player_health == state.player_max_health && guard < 300u) {
+        assert(rw_step(&state, &config) == RW_OK);
+        ++guard;
+    }
+    assert(guard < 300u);
+    assert(rw_presentation_build(&state, &config, NULL, &frame) == RW_PRESENTATION_OK);
+
+    memset(&context, 0, sizeof(context));
+    context.camera = &camera;
+    context.particles = &particles;
+    context.impact_screen_x_q16 = 160 * RW_Q16_ONE;
+    context.impact_screen_y_q16 = 90 * RW_Q16_ONE;
+    context.effect_seed = UINT64_C(0x5249465457415244);
+    assert(rw_hyr_presentation_apply(&frame, &context) == RW_HYR_PRESENTATION_OK);
+    assert(camera.shake_remaining_ticks > 0u);
+    assert(particles.active_count > 0u);
+}
+
+int main(void)
+{
+    test_overlay_and_effect_adapters();
+    puts("RIFT WARDEN HopeYouRise presentation tests: OK");
+    return 0;
+}
