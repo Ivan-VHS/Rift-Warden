@@ -15,16 +15,18 @@ The initial committed slice contains:
 - Strike startup, combo, Perfect Parry, Perfect Shift and Counter timing;
 - three boss phases and multi-hit attack sequences;
 - arena, boss attack, combat and input profiles;
-- unit tests and an optional HopeYouRise input adapter;
-- Reaper policy and assertion fixtures.
+- unit tests and optional HopeYouRise input and presentation adapters;
+- deterministic presentation snapshots, phase palettes, shape-coded attack telegraphs and reduced-motion/high-contrast options;
+- HopeYouRise health-bar/glyph overlay plus bounded camera-shake and particle cues;
+- Reaper policy and assertion fixtures for presentation budgets and combat-authority separation.
 
-This is the first engineering slice, not a claim that the full 3D production game is finished. A complete DAK desktop host, production character/environment models, animation rigs, cinematic presentation, audio integration, accessibility/UI and release packaging remain separate gates.
+This is an early engineering slice, not a claim that the full 3D production game is finished. The presentation slice now maps confirmed duel state into a read-only render frame and uses HopeYouRise for a combat HUD/telegraph overlay, camera response and bounded particles. A complete DAK desktop host, production character/environment models, animation rigs, cinematic presentation, full accessibility/UI and release packaging remain separate gates.
 
 ## Architecture and ownership
 
 - **Rift Warden** owns game rules: combat state, damage, boss attacks/phases, hit confirmation, balance, arena and presentation content.
-- **HopeYouRise** supplies reusable deterministic runtime, input, animation/event, 3D geometry and rasterization primitives. It does not own Rift Warden-specific gameplay.
-- **Reaper** owns policy validation and command-admission contracts. It does not apply damage or authoritatively resolve combat.
+- **HopeYouRise** supplies reusable deterministic runtime, input, animation/event, camera, particle, CPU reference rendering and 3D geometry/rasterization primitives. It does not own Rift Warden-specific gameplay.
+- **Reaper** owns policy validation, command-admission contracts and presentation-profile conformance. It does not apply damage or authoritatively resolve combat.
 - **DAK** is the intended native desktop host: application lifecycle, device input, render-surface presentation and packaging.
 - **VentuSample** is the audio-production and game-audio runtime owner. Audio remains a separately versioned integration; no Suno-generated assets are included.
 
@@ -67,8 +69,10 @@ ctest --test-dir build/hyr --output-on-failure
 
 ## Repository layout
 
-- `include/rift_warden/` — public game and HopeYouRise adapter headers.
-- `src/` — deterministic combat implementation and input bridge.
+- `include/rift_warden/` — public combat, presentation and HopeYouRise adapter headers.
+- `src/` — deterministic combat, input bridge and read-only presentation mapping.
+- `src/hyr_presentation_adapter.c` — HopeYouRise overlay, camera and particle integration.
+- `docs/PRESENTATION_PIPELINE_V1.md` — graphics architecture, visual language and verification boundaries.
 - `tests/` — headless combat and engine-adapter tests.
 - `data/` — versioned combat, attack, arena and input profiles.
 - `integrations/reaper/` — policy source and assertion fixtures.
@@ -79,6 +83,8 @@ ctest --test-dir build/hyr --output-on-failure
 
 1. Readable telegraphs always precede attack resolution.
 2. Only the game combat authority can change health, phase or damage state.
-3. Camera, animation, sound and VFX consume confirmed events; they do not mutate combat state.
-4. Perfect defense must create a fair, reachable counter opportunity.
-5. Simulation determinism is independent of rendering frame rate.
+3. Camera, animation and VFX consume confirmed events; they do not mutate combat state or confirm hit contact.
+4. Attack-shape telegraphs must be geometrically distinct and readable before resolution.
+5. Perfect defense must create a fair, reachable counter opportunity.
+6. Reduced-motion and high-contrast presentation paths remain available.
+7. Simulation determinism is independent of rendering frame rate.
