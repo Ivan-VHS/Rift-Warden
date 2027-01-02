@@ -51,6 +51,7 @@ static void test_quad_and_materials(void)
         "Ns 88\n"
         "Pr 0.32\n"
         "Pm 0.85\n"
+        "Pao 0.74\n"
         "Ke 0.04 0.01 0.002\n"
         "d 0.92\n"
         "Pc 0.25\n"
@@ -72,6 +73,7 @@ static void test_quad_and_materials(void)
         assert(mesh.materials[index].shininess == 88u);
         assert(fabsf(mesh.materials[index].roughness - 0.32f) < 0.0001f);
         assert(fabsf(mesh.materials[index].metallic - 0.85f) < 0.0001f);
+        assert(fabsf(mesh.materials[index].ambient_occlusion - 0.74f) < 0.0001f);
         assert(fabsf(mesh.materials[index].emissive.x - 0.04f) < 0.0001f);
         assert(fabsf(mesh.materials[index].opacity - 0.92f) < 0.0001f);
         assert(fabsf(mesh.materials[index].clearcoat - 0.25f) < 0.0001f);
