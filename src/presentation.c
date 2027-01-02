@@ -696,7 +696,7 @@ RwPresentationStatus rw_presentation_render(
     HyrRenderStatus status;
 
     if (state == NULL || target.color_argb == NULL || target.depth24 == NULL ||
-        target.width == 0u || target.height == 0u ||
+        target.width < 160u || target.height < 120u ||
         target.width > HYR_RENDER_MAX_DIMENSION ||
         target.height > HYR_RENDER_MAX_DIMENSION ||
         (uint64_t)target.width * (uint64_t)target.height > UINT64_C(16777216) ||
