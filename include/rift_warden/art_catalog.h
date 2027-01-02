@@ -2,6 +2,7 @@
 #define RIFT_WARDEN_ART_CATALOG_H
 #include <stddef.h>
 #include <stdint.h>
+#include "hyr/hyr.h"
 #include "hyr/hyr_render_plus.h"
 #ifdef __cplusplus
 extern "C" {
