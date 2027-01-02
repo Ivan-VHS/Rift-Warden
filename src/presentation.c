@@ -133,3 +133,84 @@ const char *rw_presentation_cue_name(RwPresentationCue cue)
     default: return "Unknown Cue";
     }
 }
+
+
+static uint8_t telegraph_glyph_for_shape(uint8_t shape)
+{
+    switch ((RwAttackShape)shape) {
+    case RW_ATTACK_SHAPE_HIGH: return RW_TELEGRAPH_GLYPH_HIGH_ARC;
+    case RW_ATTACK_SHAPE_THRUST: return RW_TELEGRAPH_GLYPH_THRUST_LINE;
+    case RW_ATTACK_SHAPE_SWEEP: return RW_TELEGRAPH_GLYPH_SWEEP_ARC;
+    case RW_ATTACK_SHAPE_PROJECTILE: return RW_TELEGRAPH_GLYPH_RIFT_DIAMOND;
+    case RW_ATTACK_SHAPE_UNBLOCKABLE: return RW_TELEGRAPH_GLYPH_VOID_CROSS;
+    case RW_ATTACK_SHAPE_BAIT: return RW_TELEGRAPH_GLYPH_WAX_SEAL;
+    default: return RW_TELEGRAPH_GLYPH_NONE;
+    }
+}
+
+RwStatus rw_combat_telegraph_resolve(
+    const RwState *state,
+    const RwConfig *config,
+    uint8_t high_contrast,
+    RwCombatTelegraph *telegraph)
+{
+    RwCombatTelegraph result;
+    uint16_t remaining;
+    uint32_t color;
+
+    if (state == NULL || config == NULL || telegraph == NULL ||
+        high_contrast > 1u) {
+        return RW_INVALID_ARGUMENT;
+    }
+    if (rw_validate_state(state) != RW_OK ||
+        rw_config_validate(config) != RW_OK) {
+        return RW_ILLEGAL_STATE;
+    }
+
+    memset(&result, 0, sizeof(result));
+    result.high_contrast = high_contrast;
+    if (state->boss_mode != RW_BOSS_TELEGRAPH &&
+        state->boss_mode != RW_BOSS_ACTIVE) {
+        *telegraph = result;
+        return RW_OK;
+    }
+
+    result.glyph = telegraph_glyph_for_shape(state->boss_attack_shape);
+    if (result.glyph == RW_TELEGRAPH_GLYPH_NONE)
+        return RW_ILLEGAL_STATE;
+
+    result.active = 1u;
+    result.attack_shape = state->boss_attack_shape;
+    remaining = state->boss_mode == RW_BOSS_TELEGRAPH
+        ? state->telegraph_remaining : state->active_remaining;
+    result.remaining_ticks = remaining;
+
+    if (state->boss_mode == RW_BOSS_ACTIVE || remaining <= config->perfect_shift_ticks) {
+        result.urgency_permille = 1000u;
+    } else if (remaining <= config->perfect_parry_ticks) {
+        result.urgency_permille = 920u;
+    } else if (remaining <= config->normal_parry_ticks) {
+        result.urgency_permille = 760u;
+    } else {
+        result.urgency_permille = 420u;
+    }
+
+    if (high_contrast != 0u) {
+        color = UINT32_C(0xffffffff);
+    } else if (state->boss_attack_shape == RW_ATTACK_SHAPE_UNBLOCKABLE) {
+        color = UINT32_C(0xffff514e);
+    } else if (state->boss_attack_shape == RW_ATTACK_SHAPE_BAIT ||
+               state->empty_guard_active != 0u) {
+        color = UINT32_C(0xffffd08a);
+    } else if (state->phase == RW_PHASE_LAST_WARDEN) {
+        color = UINT32_C(0xffff6b58);
+    } else if (state->phase == RW_PHASE_FRACTURE) {
+        color = UINT32_C(0xff41d8e8);
+    } else {
+        color = UINT32_C(0xffb7d5e8);
+    }
+
+    result.color_argb = color;
+    *telegraph = result;
+    return RW_OK;
+}
