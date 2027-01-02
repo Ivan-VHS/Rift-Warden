@@ -189,14 +189,17 @@ static void update_phase(RwState *state)
         state->phase = next_phase;
         state->event_mask |= RW_EVENT_PHASE_CHANGED;
         state->attack_cursor = 0u;
-        state->boss_mode = RW_BOSS_IDLE;
-        state->telegraph_remaining = 0u;
-        state->active_remaining = 0u;
-        state->recovery_remaining = 0u;
+
+        /* The phase transition changes the next attack table, not the current
+         * punish window. A hit that crosses a health threshold must not erase
+         * the recovery/stagger window that made that hit legal. */
+        state->sequence_step = 0u;
+        state->sequence_length = 1u;
         state->sequence_gap_remaining = 0u;
         state->parry_armed = 0u;
         state->shift_armed = 0u;
         state->echo_afterimage = 0u;
+        state->empty_guard_active = 0u;
     }
 }
 
