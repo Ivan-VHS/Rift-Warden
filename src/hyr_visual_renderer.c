@@ -291,6 +291,7 @@ RwVisualStatus rw_hyr_render_mesh(
     Hyr3DLight frame_lights[HYR3D_MATERIAL_MAX_LIGHTS];
     RwVisualRenderStats stats = {0u,0u,0u,0u,0u};
     uint32_t triangle_index;
+    Hyr3DVec3 fallback_direction;
 
     if (mesh == NULL || view_projection == NULL || target.color_argb == NULL ||
         target.depth24 == NULL || target.width == 0u || target.height == 0u ||
