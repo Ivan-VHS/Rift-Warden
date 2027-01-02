@@ -1,11 +1,9 @@
 #include "rift_warden/hyr_presentation_adapter.h"
 
-#include <limits.h>
 #include <stdint.h>
 #include <string.h>
 
 #define RW_HYR_PARTICLE_BURST_MAX 24u
-#define RW_HYR_Q16(value) ((int32_t)(value))
 
 static uint32_t darken_argb(uint32_t color)
 {
@@ -29,6 +27,127 @@ static int surface_valid(HyrRenderSurface surface)
         return 0;
     pixels = (size_t)surface.pitch_pixels * (size_t)surface.height;
     return pixels <= surface.buffer_bytes / sizeof(uint32_t);
+}
+
+static int target_valid(Hyr3DTarget target)
+{
+    size_t pixels;
+    if (target.color_argb == NULL || target.depth24 == NULL ||
+        target.width == 0u || target.height == 0u ||
+        target.width > HYR_RENDER_MAX_DIMENSION ||
+        target.height > HYR_RENDER_MAX_DIMENSION ||
+        target.pitch_pixels < target.width) {
+        return 0;
+    }
+    if ((size_t)target.pitch_pixels > SIZE_MAX / (size_t)target.height)
+        return 0;
+    pixels = (size_t)target.pitch_pixels * (size_t)target.height;
+    return pixels <= target.color_bytes / sizeof(uint32_t) &&
+        pixels <= target.depth_bytes / sizeof(uint32_t);
+}
+
+static int32_t ring_offset(int32_t radius, int16_t unit_q15)
+{
+    return (int32_t)(((int64_t)radius * unit_q15) / 32767);
+}
+
+static Hyr3DVertex ring_vertex(
+    int32_t x,
+    int32_t y,
+    uint32_t depth24,
+    uint32_t color_argb)
+{
+    Hyr3DVertex vertex;
+    vertex.x_q8 = x * 256;
+    vertex.y_q8 = y * 256;
+    vertex.depth24 = depth24;
+    vertex.reciprocal_w = 1.0f;
+    vertex.color_argb = color_argb;
+    return vertex;
+}
+
+RwHyrPresentationStatus rw_hyr_presentation_draw_rift_ring(
+    Hyr3DTarget target,
+    const RwHyrRiftRing *ring,
+    const RwPresentationFrame *frame)
+{
+    static const int16_t cosine_q15[16] = {
+        32767, 30273, 23170, 12539, 0, -12539, -23170, -30273,
+        -32767, -30273, -23170, -12539, 0, 12539, 23170, 30273
+    };
+    static const int16_t sine_q15[16] = {
+        0, 12539, 23170, 30273, 32767, 30273, 23170, 12539,
+        0, -12539, -23170, -30273, -32767, -30273, -23170, -12539
+    };
+    Hyr3DVertex inner[16];
+    Hyr3DVertex outer[16];
+    const uint32_t base = frame != NULL ? frame->arena_rim_argb : 0u;
+    Hyr3DVec3 albedo;
+    Hyr3DVec3 lit;
+    uint32_t shaded_color = 0u;
+    const float intensity = frame != NULL
+        ? (float)frame->arena_rift_intensity_permille / 1000.0f : 0.0f;
+    const int64_t left = ring != NULL
+        ? (int64_t)ring->center_x_px - ring->outer_radius_px : -1;
+    const int64_t top = ring != NULL
+        ? (int64_t)ring->center_y_px - ring->outer_radius_px : -1;
+    const int64_t right = ring != NULL
+        ? (int64_t)ring->center_x_px + ring->outer_radius_px : INT64_MAX;
+    const int64_t bottom = ring != NULL
+        ? (int64_t)ring->center_y_px + ring->outer_radius_px : INT64_MAX;
+    size_t i;
+
+    if (!target_valid(target) || ring == NULL || frame == NULL ||
+        rw_presentation_validate(frame) != RW_PRESENTATION_OK ||
+        ring->inner_radius_px < 2 ||
+        ring->outer_radius_px <= ring->inner_radius_px ||
+        ring->depth24 == 0u || ring->depth24 > UINT32_C(0x00ffffff) ||
+        left < 0 || top < 0 ||
+        right >= (int64_t)target.width ||
+        bottom >= (int64_t)target.height) {
+        return RW_HYR_PRESENTATION_INVALID_ARGUMENT;
+    }
+    if (frame->arena_rift_intensity_permille == 0u)
+        return RW_HYR_PRESENTATION_OK;
+
+    albedo.x = (float)((base >> 16u) & 255u) / 255.0f;
+    albedo.y = (float)((base >> 8u) & 255u) / 255.0f;
+    albedo.z = (float)(base & 255u) / 255.0f;
+    albedo.x *= 0.68f + intensity * 0.32f;
+    albedo.y *= 0.68f + intensity * 0.32f;
+    albedo.z *= 0.68f + intensity * 0.32f;
+    if (hyr3d_ggx_lighting(
+            (Hyr3DVec3){0.0f, 0.0f, 1.0f},
+            (Hyr3DVec3){0.0f, 0.0f, 1.0f},
+            (Hyr3DVec3){0.25f, 0.45f, 1.0f},
+            albedo, 0.32f, 0.68f, &lit) != HYR_RENDER_OK ||
+        hyr3d_tonemap_aces(lit, 1.0f, &shaded_color) != HYR_RENDER_OK) {
+        return RW_HYR_PRESENTATION_ENGINE_ERROR;
+    }
+
+    for (i = 0u; i < 16u; ++i) {
+        const int32_t inner_x = ring->center_x_px +
+            ring_offset(ring->inner_radius_px, cosine_q15[i]);
+        const int32_t inner_y = ring->center_y_px +
+            ring_offset(ring->inner_radius_px, sine_q15[i]);
+        const int32_t outer_x = ring->center_x_px +
+            ring_offset(ring->outer_radius_px, cosine_q15[i]);
+        const int32_t outer_y = ring->center_y_px +
+            ring_offset(ring->outer_radius_px, sine_q15[i]);
+        inner[i] = ring_vertex(inner_x, inner_y, ring->depth24, shaded_color);
+        outer[i] = ring_vertex(outer_x, outer_y, ring->depth24, shaded_color);
+    }
+
+    for (i = 0u; i < 16u; ++i) {
+        const size_t next = (i + 1u) % 16u;
+        if (hyr3d_raster_triangle(target, outer[i], outer[next], inner[next]) !=
+                HYR_RENDER_OK ||
+            hyr3d_raster_triangle(target, outer[i], inner[next], inner[i]) !=
+                HYR_RENDER_OK) {
+            return RW_HYR_PRESENTATION_ENGINE_ERROR;
+        }
+    }
+    return RW_HYR_PRESENTATION_OK;
 }
 
 static int rect_inside(
@@ -223,10 +342,10 @@ RwHyrPresentationStatus rw_hyr_presentation_draw_overlay(
         !rect_inside(surface, layout->player_bar_x, layout->player_bar_y,
             layout->player_bar_width, layout->player_bar_height) ||
         layout->tell_radius < 4 ||
-        layout->tell_center_x - layout->tell_radius < 0 ||
-        layout->tell_center_y - layout->tell_radius < 0 ||
-        layout->tell_center_x + layout->tell_radius >= (int32_t)surface.width ||
-        layout->tell_center_y + layout->tell_radius + 6 >= (int32_t)surface.height) {
+        (int64_t)layout->tell_center_x - layout->tell_radius < 0 ||
+        (int64_t)layout->tell_center_y - layout->tell_radius < 0 ||
+        (int64_t)layout->tell_center_x + layout->tell_radius >= (int64_t)surface.width ||
+        (int64_t)layout->tell_center_y + layout->tell_radius + 6 >= (int64_t)surface.height) {
         return RW_HYR_PRESENTATION_INVALID_ARGUMENT;
     }
 
