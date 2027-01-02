@@ -1,0 +1,39 @@
+{
+  "schema": "rift-warden.cinematics.v1",
+  "production_owner": "DIND",
+  "delivery": {"aspect_ratio": "16:9", "resolution": "1920x1080", "frame_rate": 24, "shutter_degrees": 180},
+  "style": "monumental cinematic dark fantasy with fairytale readability and humane dry humour",
+  "sequences": [
+    {"id": "cinematic.opening", "title": "The Bell Falls Silent", "duration_seconds": 42, "concepts": ["rw-concept-01", "rw-concept-02", "rw-concept-03"], "shots": [
+      {"id": "opening-01", "camera": "wide aerial", "action": "ruined abbey and village under a bruised dawn"},
+      {"id": "opening-02", "camera": "slow push-in", "action": "the great bell hangs still; dust falls but it does not ring"},
+      {"id": "opening-03", "camera": "medium", "action": "a baker loses the word for his own shop sign"},
+      {"id": "opening-04", "camera": "close-up", "action": "a seven-mark map is placed beside a warm hearth"}
+    ]},
+    {"id": "cinematic.hub_briefing", "title": "A Small Matter of Seven Seals", "duration_seconds": 24, "concepts": ["rw-concept-01", "rw-concept-09"], "shots": [
+      {"id": "brief-01", "camera": "over-shoulder", "action": "the Cartographer opens the seven-room map"},
+      {"id": "brief-02", "camera": "medium two-shot", "action": "the Guide gives the oath-bearer the first seal task"},
+      {"id": "brief-03", "camera": "detail insert", "action": "the hearth crest is pressed into red wax"}
+    ]},
+    {"id": "cinematic.guardian_intros", "title": "Seven Guardians", "duration_seconds": 56, "concepts": ["rw-concept-02", "rw-concept-03", "rw-concept-04", "rw-concept-05", "rw-concept-11", "rw-concept-12"], "shots": [
+      {"id": "guardian-01", "camera": "low wide", "action": "the Bell-Ringer steps beneath the bronze bell"},
+      {"id": "guardian-02", "camera": "tracking wide", "action": "the Ash Matron emerges between scorched trees"},
+      {"id": "guardian-03", "camera": "symmetrical wide", "action": "the Drowned Knight rises beyond the submerged plinths"},
+      {"id": "guardian-04", "camera": "long lens", "action": "the Tollkeeper closes the bridge gate"},
+      {"id": "guardian-05", "camera": "central aisle", "action": "the Vow-Eater pulls the oath-ribbons tight"},
+      {"id": "guardian-06", "camera": "low throne shot", "action": "the Crownless Regent descends from the broken dais"}
+    ]},
+    {"id": "cinematic.final_gate", "title": "The Keeper of the Unfinished Gate", "duration_seconds": 32, "concepts": ["rw-concept-13", "rw-concept-14"], "shots": [
+      {"id": "final-01", "camera": "monumental frontal", "action": "the seven seals ignite across the cathedral gate"},
+      {"id": "final-02", "camera": "slow low-angle reveal", "action": "the Rift Warden lowers the heavy sword"},
+      {"id": "final-03", "camera": "close-up", "action": "the cracked crown reveals the old oath-mark"},
+      {"id": "final-04", "camera": "wide duel frame", "action": "the combat camera settles into the fixed arena view"}
+    ]},
+    {"id": "cinematic.ending", "title": "Dawn After the Rift", "duration_seconds": 38, "concepts": ["rw-concept-15", "rw-concept-01"], "shots": [
+      {"id": "ending-01", "camera": "wide", "action": "the breach closes and stone fragments settle"},
+      {"id": "ending-02", "camera": "medium", "action": "the former Keeper leaves the broken crown on the altar"},
+      {"id": "ending-03", "camera": "warm interior", "action": "the village returns to the Last Hearth"},
+      {"id": "ending-04", "camera": "gentle pullback", "action": "the bell rings once; the baker still cannot find his sign"}
+    ]}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schema": "rift-warden.builder-upt-handoff.v1",
+  "project": "RIFT WARDEN",
+  "source_language": "C17 and Reaper",
+  "engine_dependency": {"repository": "Ivan-VHS/HopeYouRise", "commit": "3a66ce6fe97b7a393c1bc4d063dd30db9b7eb17caa0ca326ea5c68cd053174c0"},
+  "builds": [
+    {"id": "core-headless", "configure": "cmake -S . -B build/core -DCMAKE_BUILD_TYPE=Release -DRW_FETCH_HOPE_YOU_RISE=OFF -DBUILD_TESTING=ON", "build": "cmake --build build/core --parallel", "test": "ctest --test-dir build/core --output-on-failure"},
+    {"id": "hyr-world-render", "configure": "cmake -S . -B build/hyr -DCMAKE_BUILD_TYPE=Release -DRW_FETCH_HOPE_YOU_RISE=ON -DBUILD_TESTING=ON", "build": "cmake --build build/hyr --parallel", "test": "ctest --test-dir build/hyr --output-on-failure"}
+  ],
+  "source_checks": ["python -m reaper --check RiftWarden.rpr", "python -m reaper integrations/reaper/campaign_content_tests.rpr", "python -m reaper integrations/reaper/project_tests.rpr"],
+  "reproducibility": {"compiler_standard": "C17", "cmake_minimum": "3.20", "dependency_pins_required": true, "archive_hashes_required": true},
+  "handoff_status": "release build plan only; no reproducible package is claimed"
+}

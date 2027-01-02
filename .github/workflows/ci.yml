@@ -9,6 +9,7 @@ on:
       - "src/**"
       - "tests/**"
       - "data/**"
+      - "assets/**"
       - ".github/workflows/ci.yml"
   pull_request:
     paths:
@@ -17,6 +18,7 @@ on:
       - "src/**"
       - "tests/**"
       - "data/**"
+      - "assets/**"
       - ".github/workflows/ci.yml"
   workflow_dispatch:
 
@@ -27,7 +29,18 @@ jobs:
   fixed-duel:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Download Rift Warden source snapshot
+        shell: bash
+        run: |
+          branch="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://codeload.github.com/Ivan-VHS/Rift-Warden/zip/refs/heads/${branch}" \
+            -o "$RUNNER_TEMP/rift-warden.zip"
+          mkdir -p "$RUNNER_TEMP/rift-warden-src"
+          unzip -q "$RUNNER_TEMP/rift-warden.zip" -d "$RUNNER_TEMP/rift-warden-src"
+          root="$(find "$RUNNER_TEMP/rift-warden-src" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$root"
+          cp -a "$root/." "$GITHUB_WORKSPACE/"
       - name: Configure standalone C17 core
         run: cmake -S . -B build/core -DCMAKE_BUILD_TYPE=Debug -DRW_FETCH_HOPE_YOU_RISE=OFF -DBUILD_TESTING=ON
       - name: Build standalone core
@@ -44,10 +57,21 @@ jobs:
   hope-you-rise-integration:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Download Rift Warden source snapshot
+        shell: bash
+        run: |
+          branch="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://codeload.github.com/Ivan-VHS/Rift-Warden/zip/refs/heads/${branch}" \
+            -o "$RUNNER_TEMP/rift-warden.zip"
+          mkdir -p "$RUNNER_TEMP/rift-warden-src"
+          unzip -q "$RUNNER_TEMP/rift-warden.zip" -d "$RUNNER_TEMP/rift-warden-src"
+          root="$(find "$RUNNER_TEMP/rift-warden-src" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$root"
+          cp -a "$root/." "$GITHUB_WORKSPACE/"
       - name: Configure pinned HopeYouRise integration
         run: cmake -S . -B build/hyr -DCMAKE_BUILD_TYPE=Debug -DRW_FETCH_HOPE_YOU_RISE=ON -DBUILD_TESTING=ON
-      - name: Build combat and HopeYouRise adapter tests
-        run: cmake --build build/hyr --target rift_warden_tests rift_warden_hyr_input_tests --parallel 2
+      - name: Build all combat, world-render and runtime-art tests
+        run: cmake --build build/hyr --parallel 2
       - name: Run engine integration tests
         run: ctest --test-dir build/hyr --output-on-failure

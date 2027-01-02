@@ -1,25 +1,41 @@
 # Development status — 2027-01-01
 
-## Imported implementation
+## Existing fixed-duel slice
 
-- Deterministic 120 Hz fixed-duel C17 core and bounded input queue.
-- Three boss phases, telegraph/active/recovery state, sequenced attacks, adaptive timing and rage.
+- Deterministic 120 Hz C17 combat core and bounded input queue.
+- Three Warden phases, telegraph/active/recovery states, sequenced attacks, adaptive timing and rage.
 - Strike startup and combo chain; perfect/normal parry distinction; Slip/Pivot/Rift Shift; Counter window.
 - Root-lock validation and body-pose motion channels.
-- Headless combat and HopeYouRise input adapter test sources.
-- Versioned arena, boss attacks, combat and input JSON profiles.
-- Reaper policy and assertion fixtures.
-- HopeYouRise integration boundary and pinned dependency configuration.
+- Headless combat and HopeYouRise input-adapter test sources.
+- Versioned arena, boss-attack, combat and input profiles.
+- Reaper policy and assertion fixtures; pinned HopeYouRise dependency configuration.
 
-## Validation state
+## Added playable-systems increment
 
-The repository contains CMake and CI gates. The original DAK and Reaper GitHub Actions runs were observed queued at the time of transfer. A queued workflow is not a passing build. No local CMake compilation or CTest execution is claimed by this transfer.
+- Seven-room linear campaign plus a separate The Last Hearth home hub.
+- Campaign state machine with room unlocks, first-clear seals/rewards, replay-without-duplicate-payout and completion state.
+- Hub service visits, paid rest, weapon/armour upgrades and purchasable potions.
+- Weapon and armour levels feed bounded damage and damage-reduction modifiers into the fixed-duel config.
+- Each room selects a room-specific guardian attack pattern across all three phases.
+- Game-session orchestrator connects room entry, duel stepping, health sync, potions, clear rewards, player-down and return-to-hub.
+- Fifteen cinematic 3D concept records and a concept reference asset manifest.
+- HopeYouRise 3D render path with authored OBJ arena, hero and Warden meshes, perspective camera, MTL materials, room/phase styling, concept backplates, NPC/character portraits and combat HUD.
+- Runtime concept pack prepared as 16 indexed BMP images (15 concepts plus menu key art), with CRC-checked archive and exact CMake install target `assets/runtime_art_v1.zip`; archive is distributed separately from the current Git branch.
+- Reaper project entrypoint, campaign/content validation and project assertions.
+- Cinematic, audio, look-development, build and benchmark handoff manifests for the relevant portfolio tools.
 
-## Upstream trace
+## Validation boundary
 
-- DAK source workstream: `Ivan-VHS/DAK`, branch `feat/rift-warden-workstream`.
-- DAK draft PR at transfer time: `https://github.com/Ivan-VHS/DAK/pull/1308`.
-- Reaper policy workstream: `Ivan-VHS/Reaper`, branch `feat/rift-warden-workstream`.
-- HopeYouRise consumer boundary: `Ivan-VHS/HopeYouRise`, branch `feat/rift-warden-workstream`.
+Source and test targets are committed to the feature branch and the pull request is open. The latest GitHub Actions run for the branch passed the standalone C17 and HopeYouRise integration jobs. The runtime-art ZIP has been generated and validated locally; it must be placed at `assets/runtime_art_v1.zip` in a clone before building with the full 16-image catalog. The authored OBJ meshes are low-poly production geometry, not final skinned rigs or animation clips. DIND, Noi and VentuSample handoff manifests define production inputs; final video and audio exports have not been generated.
 
-This repository is the dedicated home for Rift Warden. The DAK PR remains an upstream integration record until the DAK host consumes this standalone project.
+## Remaining production gates
+
+- Run and fix all CMake/CTest and Reaper workflow checks.
+- Replace blockout geometry with reviewed room meshes, collision proxies, PBR materials and final lighting.
+- Add skinned player/guardian rigs, authored combat animation, hit reactions, facial/voice work and boss-specific VFX.
+- Implement fully navigable hub/room UI, key rebinding, gamepad UX, pause/options/accessibility and feedback states.
+- Add robust persistent save/load and recovery handling.
+- Author/export actual music and SFX through VentuSample; no Suno-generated material is included.
+- Render the cinematic sequences through DIND and review the result through Noi.
+- Measure performance on target hosts with Pytyliki and package a reproducible release through Builder-UPT.
+- Integrate the accepted standalone game into DAK user space only after the full game passes its release gates.

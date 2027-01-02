@@ -1,0 +1,12 @@
+{
+  "schema": "rift-warden.noi-lookdev-handoff.v1",
+  "project": "RIFT WARDEN",
+  "concept_source": "data/concepts.v1.json",
+  "review_sets": [
+    {"id": "rw-lookdev-environments", "concept_ids": ["rw-concept-01","rw-concept-02","rw-concept-03","rw-concept-04","rw-concept-05","rw-concept-11","rw-concept-12","rw-concept-13"], "checks": ["material separation", "scale consistency", "camera readability", "combat negative space"]},
+    {"id": "rw-lookdev-characters", "concept_ids": ["rw-concept-06","rw-concept-07","rw-concept-08","rw-concept-09","rw-concept-14"], "checks": ["silhouette at gameplay distance", "weapon readability", "cloth and metal response", "phase silhouette differences"]},
+    {"id": "rw-lookdev-brand", "concept_ids": ["rw-concept-10","rw-concept-15"], "checks": ["hearth crest legibility", "warm/cold palette balance", "ending light continuity"]}
+  ],
+  "palette": ["weathered limestone","soot black","old brass","deep crimson","cold violet","hearth amber"],
+  "review_status": "review handoff only; no Noi approval is claimed"
+}

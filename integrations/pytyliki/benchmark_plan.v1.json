@@ -1,0 +1,13 @@
+{
+  "schema": "rift-warden.pytyliki-benchmark-handoff.v1",
+  "project": "RIFT WARDEN",
+  "build_profile": "build/hyr",
+  "scenarios": [
+    {"id": "render.home", "scene": "The Last Hearth", "target": "960x540 and 1920x1080", "metrics": ["frame_time_ms", "triangle_count", "depth_pixels", "memory_bytes"]},
+    {"id": "render.all_rooms", "scene": "all seven arenas", "target": "960x540 and 1920x1080", "metrics": ["frame_time_ms", "triangle_count", "depth_pixels", "memory_bytes"]},
+    {"id": "simulation.duel", "scene": "120 Hz fixed duel", "target": "one million deterministic ticks", "metrics": ["tick_time_ns", "state_hash_stability", "input_queue_peak"]},
+    {"id": "campaign.session", "scene": "hub-to-room-to-reward loop", "target": "seven-room completion", "metrics": ["transition_count", "allocation_count", "state_hash_stability"]}
+  ],
+  "acceptance": "record actual measurements, compiler/build configuration and machine details; do not infer or pre-fill performance results",
+  "handoff_status": "benchmark plan only; no performance numbers are claimed"
+}

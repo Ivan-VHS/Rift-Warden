@@ -1,0 +1,7 @@
+import "../../RiftWarden.rpr" as project
+
+assert(project["rw_project_contract_valid"](), "Rift Warden project composition is valid")
+assert(project["RW_PROJECT_ROOM_COUNT"] == 7, "seven gameplay rooms are declared")
+assert(project["RW_PROJECT_CONCEPT_COUNT"] == 15, "fifteen visual concepts are declared")
+assert(project["RW_PROJECT_ENGINE"] == "HopeYouRise", "HopeYouRise remains the shared engine")
+assert(project["RW_PROJECT_SOURCE"] == "Reaper", "Reaper remains the canonical .rpr source language")

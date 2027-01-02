@@ -1,28 +1,35 @@
-# Cross-repository integration map
+# Cross-repository integrations
 
-Rift Warden is the canonical game project. Supporting repositories keep only reusable engine capabilities, language policy, host services and specialist production work.
+Rift Warden is the sole owner of game-domain rules. The portfolio is used through bounded interfaces so no second engine, simulation, mixer or progression authority is introduced.
 
-| Repository | Ownership in this game | Current evidence |
+| Repository | Contribution and status | Boundary |
 | --- | --- | --- |
-| DAK | Native desktop host, device input, window/surface, packaging | Initial game source was developed under `src/projects/rift-warden` on `feat/rift-warden-workstream`; this repository now holds the game core. |
-| HopeYouRise | Reusable simulation/runtime, input API, 3D math and raster primitives | `docs/HOPEYOUSERISE_CONSUMER_INTEGRATION.md` and pinned FetchContent revision in `CMakeLists.txt`. |
-| Reaper | Attack/profile validation and command-admission policy | `integrations/reaper/`; companion source and tests remain in Reaper under `applications/rift_warden/`. |
-| VentuSample | Original music/audio production, DSP, offline print and bounded game-audio PCM runtime | No audio implementation or exported audio assets are included in this initial import. Audio work remains within VentuSample and will be integrated through versioned cue/PCM contracts. |
-| DIND | Cinematic shot, camera/motion editorial and final picture pipeline | Production handoff is a later stage; no duplicate audio engine is introduced. |
-| Pytyliki | Performance and hardware measurement evidence | Performance gate workstream; no hardware results claimed. |
-| OPlague | Input-device compatibility and HID evidence | Compatibility workstream; no device certification claimed. |
-| Kaskad | Deterministic timing/numeric analysis | Mathematical review workstream; no additional simulation authority. |
-| Potreby | Bounded combat-pattern comparison only | Remains a separate game; no content or game ownership merge. |
-| Kungen | Martial movement and training-reference material | Reference only; Rift Warden has no free locomotion. |
-| Noi | Look-development review | Presentation reference only. |
-| Builder-UPT | Reproducible build and release orchestration | Release gate workstream; no packaged release claimed. |
-| SAM | Cross-repository evidence, review and delivery traceability | Portfolio delivery workstream. |
+| Rift-Warden | Active owner: combat, campaign, session loop, seven rooms, hub, content manifests, renderer adapter and tests | Sole game-domain authority |
+| HopeYouRise | Active: pinned CMake dependency, input adapter and procedural 3D raster renderer | Generic engine/render/input only; no game-specific boss rules |
+| Reaper | Active: root project file, content contract, guardian-pattern validation and assertion workflow | Validates policy/content; never applies damage |
+| DIND | Handoff prepared: cinematic sequence and camera/shot manifests | Video/animation production only; no second game renderer |
+| Noi | Handoff prepared: look-development review list for all 15 concept IDs | Visual review and playback only; no game state |
+| VentuSample | Handoff prepared: authored music/SFX cue manifest and PCM export requirements | Sole audio-authoring/mix owner; no Suno assets or duplicate mixer |
+| DAK | Deferred by design: standalone desktop host/package/session integration after game acceptance | User-space app only; no game code in the kernel |
+| Builder-UPT | Handoff prepared: pinned engine revision, CMake options, tests and release build steps | Reproducible build/package evidence |
+| SAM | Delivery path: pull request, checks and merge evidence | Review/merge control only |
+| Pytyliki | Handoff prepared: scene-render, simulation and memory benchmark plan | Measurement only; no performance claims before runs |
+| OPlague | Future host review: Windows device/driver compatibility for keyboard and gamepad targets | No game runtime dependency or certification claim |
+| Kaskad | Consulted, not imported: its research corpus is not required for the bounded integer permille combat arithmetic | No redundant numeric engine |
+| Potreby | Consulted, not imported: its turn-planned tactical combat model is a different game loop | No copied combat state or rules |
+| Kungen | Movement reference for grounded stance, guard and weapon silhouettes | Reference only; no copied assets or animation clips |
 
-## Authority rules
+## Authority and non-duplication
 
-1. Only Rift Warden's C17 game core changes health, damage, boss phase, hit confirmation and authoritative combat timers.
-2. HopeYouRise APIs provide reusable primitives and never receive Rift Warden-specific boss rules.
-3. Reaper validates data and action admission but does not resolve combat or apply damage.
-4. DAK owns the physical desktop host and device integration.
-5. Audio generation, mixing, playback engine and output-device ownership remain within VentuSample.
-6. Presentation, audio and cinematic cues consume semantic combat events; they never mutate authoritative game state.
+1. Only Rift Warden C17 code changes health, damage, boss phase, hit confirmation, campaign unlocks and rewards.
+2. HopeYouRise provides generic runtime/rendering/input primitives. The world renderer consumes fixed roots and body-pose channels but cannot move combat roots.
+3. Reaper validates .rpr project/content contracts; it never resolves hits or applies damage.
+4. DIND owns cinematic sequence production; HopeYouRise remains the in-game renderer.
+5. VentuSample owns music/SFX authoring and final mix. Suno remains disabled for this project.
+6. Noi reviews look development and reference playback; it does not become a second content database.
+7. DAK receives the game as a standalone user-space application only after the full game has passed its acceptance gates.
+8. Build, review and benchmark tools report evidence; they do not change gameplay authority.
+
+## Evidence boundary
+
+HopeYouRise and Reaper are active source integrations. DIND, Noi, VentuSample, Builder-UPT and Pytyliki currently have handoff manifests and documented acceptance inputs, not completed final exports or measured performance evidence. OPlague, Kaskad, Potreby and Kungen are bounded future/reference roles rather than copied code dependencies.
