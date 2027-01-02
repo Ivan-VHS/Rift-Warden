@@ -65,6 +65,10 @@ cmake --build build/hyr --parallel
 ctest --test-dir build/hyr --output-on-failure
 ~~~
 
+## Graphics presentation
+
+The initial visual foundation is documented in [GRAPHICS_PIPELINE_V1.md](docs/GRAPHICS_PIPELINE_V1.md). It adds a presentation-only cinematic camera and HopeYouRise integration tests without changing the 120 Hz combat authority or fixed world roots. The versioned default profile is `data/graphics_profile.v1.json`. The qualified renderer remains the HopeYouRise CPU reference path; no production GPU backend, production character assets or skeletal rig is claimed.
+
 ## Repository layout
 
 - `include/rift_warden/` — public game and HopeYouRise adapter headers.
