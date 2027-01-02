@@ -55,7 +55,7 @@ static HyrRenderStatus draw_line(
 {
     const Hyr2DPointQ8 a = {x0 * 256, y0 * 256};
     const Hyr2DPointQ8 b = {x1 * 256, y1 * 256};
-    return hyr2d_line_aa(&surface, a, b, color);
+    return hyr2d_line_aa(surface, a, b, color);
 }
 
 static HyrRenderStatus draw_glyph(
