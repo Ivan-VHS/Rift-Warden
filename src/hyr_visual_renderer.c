@@ -5,7 +5,6 @@
 #include <string.h>
 
 #define RW_PI_F 3.14159265358979323846f
-#define RW_DEPTH24_MAX UINT32_C(0x00ffffff)
 
 static int finite_vec3(Hyr3DVec3 value)
 {
@@ -47,13 +46,6 @@ static int vec3_normalize(Hyr3DVec3 value, Hyr3DVec3 *out)
         };
     }
     return finite_vec3(*out);
-}
-
-static float clamp_float(float value, float minimum, float maximum)
-{
-    if (value < minimum) return minimum;
-    if (value > maximum) return maximum;
-    return value;
 }
 
 static RwVisualStatus hyr_status_to_visual(HyrRenderStatus status)
