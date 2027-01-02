@@ -21,14 +21,29 @@ jobs:
   reaper-policy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref_name }}
-      - uses: actions/checkout@v4
-        with:
-          repository: Ivan-VHS/Reaper
-          ref: feat/rift-warden-workstream
-          path: toolchain/reaper
+      - name: Download Rift Warden source snapshot
+        shell: bash
+        run: |
+          branch="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://codeload.github.com/Ivan-VHS/Rift-Warden/zip/refs/heads/${branch}" \
+            -o "$RUNNER_TEMP/rift-warden.zip"
+          mkdir -p "$RUNNER_TEMP/rift-warden-src"
+          unzip -q "$RUNNER_TEMP/rift-warden.zip" -d "$RUNNER_TEMP/rift-warden-src"
+          root="$(find "$RUNNER_TEMP/rift-warden-src" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$root"
+          cp -a "$root/." "$GITHUB_WORKSPACE/"
+      - name: Download Reaper toolchain snapshot
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/reaper-src" "$GITHUB_WORKSPACE/toolchain/reaper"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://codeload.github.com/Ivan-VHS/Reaper/zip/refs/heads/feat/rift-warden-workstream" \
+            -o "$RUNNER_TEMP/reaper.zip"
+          unzip -q "$RUNNER_TEMP/reaper.zip" -d "$RUNNER_TEMP/reaper-src"
+          root="$(find "$RUNNER_TEMP/reaper-src" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$root"
+          cp -a "$root/." "$GITHUB_WORKSPACE/toolchain/reaper/"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
