@@ -21,6 +21,7 @@ These are low-poly source assets, not production-sculpted, rigged or animated ch
 - `rw_obj_load_memory` and `rw_mtl_load_memory` parse source text into bounded in-memory meshes/materials.
 - `rw_visual_camera_build_view_projection` creates a perspective camera matrix with Vulkan clip depth and reversed-Z.
 - `rw_hyr_render_mesh` transforms mesh positions and inverse-transpose normals, clips world-space position/normal varyings, perspective-correctly reconstructs them for each covered pixel, evaluates HopeYouRise GGX metallic/roughness lighting with up to eight direct lights plus ambient/AO, emissive and clearcoat, then writes ACES-mapped color and reversed-Z depth to the HopeYouRise target.
+- `render_authored_tableau` uses the same immutable arena/challenger/warden OBJ meshes for the main menu, Last Hearth and campaign ending whenever authored 2D backplates are unavailable. It selects scene/phase tints for presentation only; no combat or campaign state is advanced or modified.
 - `rw_geometry_build_arena` creates a separate procedural triangle-soup greybox arena.
 - `rw_geometry_build_boss` creates procedural Warden greybox presentation variants for Examination and Fracture. These are phase looks of the same boss; Phase III is a material/emission escalation, not a second character.
 - `rw_presentation_resolve` maps authoritative phase, boss mode, rage and confirmed event bits to presentation values and semantic cues.
