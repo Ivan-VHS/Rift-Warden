@@ -1299,7 +1299,11 @@ static int write_bmp_file(const RwDesktopApp *app, const wchar_t *path)
     write_u32le(&header[30], BI_RGB);
     write_u32le(&header[34], image_bytes);
 
+#ifdef _MSC_VER
+    if (_wfopen_s(&file, path, L"wb") != 0) file = NULL;
+#else
     file = _wfopen(path, L"wb");
+#endif
     if (file == NULL) return 0;
     ok = fwrite(header, 1u, sizeof(header), file) == sizeof(header) &&
         fwrite(app->pixels, 1u, (size_t)image_bytes, file) == (size_t)image_bytes;
