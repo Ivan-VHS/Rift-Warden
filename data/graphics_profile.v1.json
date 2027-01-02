@@ -1,0 +1,57 @@
+{
+  "schema": "rift-warden.graphics/v1",
+  "profile_id": "rift-warden.default-duel-cinematic",
+  "presentation_only": true,
+  "simulation": {
+    "tick_rate_hz": 120,
+    "world_roots_mutable": false,
+    "camera_affects_combat": false
+  },
+  "renderer": {
+    "engine": "HopeYouRise",
+    "backend": "hyr_cpu_reference",
+    "depth": "reversed-z24",
+    "tone_mapping": "aces",
+    "material_lighting": "ggx-metallic-roughness",
+    "qualified_gpu_backend": false
+  },
+  "viewport": {
+    "default_width": 1920,
+    "default_height": 1080,
+    "render_scale_permille": 1000,
+    "max_surface_pixels": 16777216
+  },
+  "camera": {
+    "projection": "perspective-reversed-z",
+    "vertical_fov_degrees": 55,
+    "eye_world": [1.5, 2.1, 4.8],
+    "target_world": [0.0, 1.35, -2.25],
+    "up_world": [0.0, 1.0, 0.0],
+    "near_m": 0.05,
+    "far_m": 100.0
+  },
+  "shadows": {
+    "depth_bits": 24,
+    "comparison": "reversed-z",
+    "filter": "pcf-3x3",
+    "recommended_map_resolution": 2048,
+    "depth_map_producer": "host-render-pass-required"
+  },
+  "lighting": {
+    "material_model": "ggx",
+    "tone_mapping": "aces",
+    "exposure_milli": 1000
+  },
+  "visual_event_consumers": [
+    "camera",
+    "animation",
+    "particles",
+    "hud"
+  ],
+  "non_goals": [
+    "camera changes to combat roots",
+    "GPU backend qualification",
+    "claim of production character models or skeletal rigs",
+    "game-specific rendering rules inside HopeYouRise"
+  ]
+}
