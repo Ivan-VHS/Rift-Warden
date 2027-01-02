@@ -95,6 +95,33 @@ static void test_purity_and_invalid_arguments(void)
     assert(rw_presentation_resolve(&state, &frame) == RW_ILLEGAL_STATE);
 }
 
+static void test_shape_coded_telegraph(void)
+{
+    RwState state;
+    RwConfig config = rw_default_config();
+    RwCombatTelegraph telegraph;
+    uint32_t ticks = 0u;
+
+    assert(rw_init(&state, &config) == RW_OK);
+    while (state.boss_mode != RW_BOSS_TELEGRAPH && ticks < 8u) {
+        assert(rw_step(&state, &config) == RW_OK);
+        ++ticks;
+    }
+    assert(state.boss_mode == RW_BOSS_TELEGRAPH);
+    assert(rw_combat_telegraph_resolve(&state, &config, 0u, &telegraph) == RW_OK);
+    assert(telegraph.active == 1u);
+    assert(telegraph.attack_shape == RW_ATTACK_SHAPE_HIGH);
+    assert(telegraph.glyph == RW_TELEGRAPH_GLYPH_HIGH_ARC);
+    assert(telegraph.urgency_permille <= 1000u);
+    assert(telegraph.color_argb != UINT32_C(0xffffffff));
+
+    assert(rw_combat_telegraph_resolve(&state, &config, 1u, &telegraph) == RW_OK);
+    assert(telegraph.high_contrast == 1u);
+    assert(telegraph.color_argb == UINT32_C(0xffffffff));
+    assert(rw_combat_telegraph_resolve(NULL, &config, 0u, &telegraph) ==
+        RW_INVALID_ARGUMENT);
+}
+
 int main(void)
 {
     test_default_frost_court();
@@ -102,6 +129,7 @@ int main(void)
     test_confirmed_event_cues();
     test_terminal_priority_and_rage();
     test_purity_and_invalid_arguments();
+    test_shape_coded_telegraph();
     puts("RIFT WARDEN presentation tests: OK");
     return 0;
 }
