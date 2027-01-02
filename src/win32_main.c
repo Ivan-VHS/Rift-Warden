@@ -435,12 +435,7 @@ static void draw_room_map(RwDesktopApp *app)
     draw_text(app->frame_dc, app->title_font, RGB(239, 228, 208),
         L"КАРТА ЧЕРТОГОВ", 72, 65, 590, 125,
         DT_LEFT | DT_VCENTER | DT_SINGLELINE);
-    draw_room_list(app, 72, 146, 68, 0);
-    draw_panel(app->frame_dc, 680, 40, 1235, 655, 0);
-    draw_text(app->frame_dc, app->subtitle_font, RGB(239, 228, 208),
-        L"ПУТЬ СЕМИ ПЕЧАТЕЙ", 720, 82, 1190, 128,
-        DT_LEFT | DT_SINGLELINE);
-    draw_room_list(app, 720, 152, 62, 1);
+    draw_room_list(app, 72, 146, 68, 1);
     draw_footer(app, L"ENTER — войти в открытый чертог     ESC / TAB — назад");
 }
 
@@ -568,6 +563,16 @@ static void draw_inventory(RwDesktopApp *app)
         : L"↑/↓ — выбор     ENTER — купить     ESC — вернуться в очаг");
 }
 
+static unsigned count_bits_u8(uint8_t value)
+{
+    unsigned count = 0u;
+    while (value != 0u) {
+        count += (unsigned)(value & 1u);
+        value = (uint8_t)(value >> 1u);
+    }
+    return count;
+}
+
 static void draw_room_clear(RwDesktopApp *app)
 {
     unsigned room = app->campaign.current_room < RW_CAMPAIGN_ROOM_COUNT
@@ -585,7 +590,7 @@ static void draw_room_clear(RwDesktopApp *app)
         (void)swprintf(reward, sizeof(reward) / sizeof(reward[0]),
             L"Награда: %lu монет   •   Печати: %u / %u",
             (unsigned long)definition->coin_reward,
-            (unsigned)__popcnt((unsigned)app->campaign.sigils_mask),
+            (unsigned)count_bits_u8(app->campaign.sigils_mask),
             RW_CAMPAIGN_ROOM_COUNT);
     } else {
         lstrcpynW(reward, L"Печать получена", (int)(sizeof(reward) / sizeof(reward[0])));
