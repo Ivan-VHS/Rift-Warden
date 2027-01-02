@@ -11,7 +11,11 @@ static const char *read_text_file(const char *path, size_t *out_length)
     char *text;
     size_t read_length;
 
+#ifdef _MSC_VER
+    if (fopen_s(&file, path, "rb") != 0) file = NULL;
+#else
     file = fopen(path, "rb");
+#endif
     assert(file != NULL);
     assert(fseek(file, 0, SEEK_END) == 0);
     length = ftell(file);
