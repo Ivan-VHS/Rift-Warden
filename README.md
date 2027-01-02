@@ -17,10 +17,10 @@ The initial committed slice contains:
 - arena, boss attack, combat and input profiles;
 - unit tests and optional HopeYouRise input and presentation adapters;
 - deterministic presentation snapshots, phase palettes, shape-coded attack telegraphs and reduced-motion/high-contrast options;
-- HopeYouRise health-bar/glyph overlay plus bounded camera-shake and particle cues;
+- HopeYouRise health-bar/glyph overlay, a shaded 3D rift rim, plus bounded camera-shake and particle cues;
 - Reaper policy and assertion fixtures for presentation budgets and combat-authority separation.
 
-This is an early engineering slice, not a claim that the full 3D production game is finished. The presentation slice now maps confirmed duel state into a read-only render frame and uses HopeYouRise for a combat HUD/telegraph overlay, camera response and bounded particles. A complete DAK desktop host, production character/environment models, animation rigs, cinematic presentation, full accessibility/UI and release packaging remain separate gates.
+This is an early engineering slice, not a claim that the full 3D production game is finished. The presentation slice now maps confirmed duel state into a read-only render frame and uses HopeYouRise for a combat HUD/telegraph overlay, a shaded projected rift rim, camera response and bounded particles. A complete DAK desktop host, production character/environment models, animation rigs, cinematic presentation, full accessibility/UI and release packaging remain separate gates.
 
 ## Architecture and ownership
 
