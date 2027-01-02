@@ -29,10 +29,17 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
-      - name: Check out game source
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref }}
+      - name: Download exact source snapshot
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP "rift-warden.zip"
+          $destination = Join-Path $env:RUNNER_TEMP "rift-warden-src"
+          Invoke-WebRequest -Uri "https://codeload.github.com/Ivan-VHS/Rift-Warden/zip/${{ github.sha }}" -OutFile $archive
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+          Expand-Archive -LiteralPath $archive -DestinationPath $destination -Force
+          $root = Get-ChildItem -LiteralPath $destination -Directory | Select-Object -First 1
+          if (-not $root) { throw "Source archive did not contain a repository root" }
+          Copy-Item -Path (Join-Path $root.FullName "*") -Destination $env:GITHUB_WORKSPACE -Recurse -Force
 
       - name: Configure native Windows build
         run: cmake -S . -B build/win -DCMAKE_BUILD_TYPE=Release -DRW_FETCH_HOPE_YOU_RISE=ON -DBUILD_TESTING=ON
