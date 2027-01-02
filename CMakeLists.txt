@@ -1,5 +1,12 @@
 cmake_minimum_required(VERSION 3.20)
 
+# Use the static MSVC CRT so the standalone Windows package does not rely on a
+# separately installed Visual C++ Redistributable.
+if(POLICY CMP0091)
+    cmake_policy(SET CMP0091 NEW)
+endif()
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
 project(RiftWarden VERSION 0.1.0 LANGUAGES C)
 
 include(CTest)
