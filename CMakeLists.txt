@@ -36,9 +36,14 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
 if(RW_FETCH_HOPE_YOU_RISE)
-    set(HYR_ENABLE_JOLT_PHYSICS OFF CACHE BOOL "Disable optional Jolt backend for the first deterministic slice" FORCE)
+    set(HYR_ENABLE_JOLT_PHYSICS OFF CACHE BOOL "Disable optional Jolt backend for the deterministic duel slice" FORCE)
     set(HYR_BUILD_TOOLS OFF CACHE BOOL "Do not build unrelated HYR tools" FORCE)
 
+    # The host application builds and tests its own HYR integration. Do not
+    # inject the dependency's internal test executables into the consumer
+    # build; HopeYouRise runs those in its own repository CI.
+    set(RW_RESTORE_BUILD_TESTING "${BUILD_TESTING}")
+    set(BUILD_TESTING OFF CACHE BOOL "Skip dependency-owned tests in consumer builds" FORCE)
     FetchContent_Declare(
         hope_you_rise
         URL https://codeload.github.com/Ivan-VHS/HopeYouRise/zip/4b60490de42137fe700738ec619a3d401ffe991e2d9082eebd6c6ffddcbc49b5
@@ -46,6 +51,7 @@ if(RW_FETCH_HOPE_YOU_RISE)
         DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     )
     FetchContent_MakeAvailable(hope_you_rise)
+    set(BUILD_TESTING "${RW_RESTORE_BUILD_TESTING}" CACHE BOOL "Build Rift Warden tests" FORCE)
 endif()
 
 add_library(rift_warden_core STATIC
