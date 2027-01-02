@@ -1355,6 +1355,11 @@ static int capture_one(RwDesktopApp *app, const wchar_t *directory, const wchar_
     count = _snwprintf_s(path, MAX_PATH, _TRUNCATE, L"%ls\\%ls", directory, filename);
     if (count < 0) return 0;
     if (render_frame(app) == 0) return 0;
+    if (app->window != NULL) {
+        (void)InvalidateRect(app->window, NULL, FALSE);
+        UpdateWindow(app->window);
+    }
+    (void)GdiFlush();
     return write_bmp_file(app, path);
 }
 
@@ -1435,7 +1440,7 @@ static int run_capture_all(RwDesktopApp *app, const wchar_t *directory)
         "  \"schema\": \"rift-warden.capture.v1\",\n"
         "  \"build_sha\": \"%s\",\n"
         "  \"renderer\": \"HopeYouRise software 3D + native GDI compositor\",\n"
-        "  \"capture_mode\": \"deterministic runtime screen-state fixtures\",\n"
+        "  \"capture_mode\": \"native Win32 window; deterministic runtime screen-state fixtures\",\n"
         "  \"world_assets_ready\": %s,\n"
         "  \"runtime_art_ready\": %s,\n"
         "  \"width\": %u,\n"
@@ -1512,7 +1517,29 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command_line, 
             destroy_desktop_app(&app);
             result = 1;
         } else {
-            result = run_capture_all(&app, argv[2]) != 0 ? 0 : 3;
+            RECT window_rect = { 0, 0, (LONG)RW_FRAME_WIDTH, (LONG)RW_FRAME_HEIGHT };
+            DWORD style = WS_OVERLAPPEDWINDOW;
+            app.instance = instance;
+            if (register_window_class(instance) == 0) {
+                result = 4;
+            } else {
+                (void)AdjustWindowRect(&window_rect, style, FALSE);
+                app.window = CreateWindowExW(0, RW_WINDOW_CLASS,
+                    L"RIFT WARDEN — Native Frame Capture",
+                    style, CW_USEDEFAULT, CW_USEDEFAULT,
+                    window_rect.right - window_rect.left,
+                    window_rect.bottom - window_rect.top,
+                    NULL, NULL, instance, &app);
+                if (app.window == NULL) {
+                    result = 5;
+                } else {
+                    ShowWindow(app.window, SW_SHOW);
+                    UpdateWindow(app.window);
+                    result = run_capture_all(&app, argv[2]) != 0 ? 0 : 3;
+                    DestroyWindow(app.window);
+                    app.window = NULL;
+                }
+            }
             destroy_desktop_app(&app);
         }
     } else {
